@@ -611,6 +611,26 @@ Route::prefix('/app/website')->middleware('auth')->name('website.')->group(funct
     Route::post('/license/nonaktif', [App\Http\Controllers\WebsiteController::class, 'licenseDeactivate'])->name('license.deactivate');
 });
 
+// Resto: aksi tulis meja, dapur, reservasi, modifier, resep.
+Route::prefix('/app/resto')->middleware('auth')->name('resto.')->group(function () {
+    Route::post('/sessions/open', [App\Http\Controllers\RestaurantController::class, 'openSession'])->name('sessions.open');
+    Route::post('/sessions/{id}/close', [App\Http\Controllers\RestaurantController::class, 'closeSession'])->name('sessions.close');
+    Route::post('/sessions/{id}/transfer', [App\Http\Controllers\RestaurantController::class, 'transferSession'])->name('sessions.transfer');
+    Route::post('/kitchen/{id}/advance', [App\Http\Controllers\RestaurantController::class, 'advanceTicket'])->name('kitchen.advance');
+    Route::post('/kitchen/{id}/recall', [App\Http\Controllers\RestaurantController::class, 'recallTicket'])->name('kitchen.recall');
+    Route::post('/kitchen-items/{id}', [App\Http\Controllers\RestaurantController::class, 'updateTicketItem'])->name('kitchen.item');
+    Route::post('/reservations', [App\Http\Controllers\RestaurantController::class, 'storeReservation'])->name('reservations.store');
+    Route::post('/reservations/{id}/status', [App\Http\Controllers\RestaurantController::class, 'updateReservationStatus'])->name('reservations.status');
+    Route::post('/waiting', [App\Http\Controllers\RestaurantController::class, 'storeWaiting'])->name('waiting.store');
+    Route::post('/waiting/{id}/call', [App\Http\Controllers\RestaurantController::class, 'callWaiting'])->name('waiting.call');
+    Route::post('/waiting/{id}/seat', [App\Http\Controllers\RestaurantController::class, 'seatWaiting'])->name('waiting.seat');
+    Route::post('/modifiers/groups', [App\Http\Controllers\RestaurantController::class, 'storeModifierGroup'])->name('modifiers.groups');
+    Route::post('/modifiers/options', [App\Http\Controllers\RestaurantController::class, 'storeModifierOption'])->name('modifiers.options');
+    Route::post('/modifiers/attach', [App\Http\Controllers\RestaurantController::class, 'attachModifier'])->name('modifiers.attach');
+    Route::post('/combos', [App\Http\Controllers\RestaurantController::class, 'storeCombo'])->name('combos.store');
+    Route::post('/recipes/{id}/recalc', [App\Http\Controllers\RestaurantController::class, 'recalcRecipe'])->name('recipes.recalc');
+});
+
 // Catch-all halaman Tillora: HARUS di bawah semua grup /app/* agar tidak
 // menelan rute satu-segmen seperti /app/website.
 Route::get('/app/{page}', [App\Http\Controllers\RetailPageController::class, 'show'])->name('tillora.page')->middleware('auth');

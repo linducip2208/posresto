@@ -42,6 +42,26 @@
                         </div>
                     </div>
                 </div>
+                @if(auth()->user() && auth()->user()->hasAnyPermission(['view-transaksi', 'pos-access', 'view-inventori']))
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-resto" aria-expanded="false" aria-controls="mnav-resto">
+                            <span class="dd-icon"><i class="bi bi-cup-hot"></i></span>Resto
+                        </button>
+                    </h2>
+                    <div id="mnav-resto" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
+                        <div class="accordion-body">
+                            <div class="mega-title">Operasional</div>
+                            <a class="mobile-nav-link" href="/app/floor-plan"><i class="bi bi-grid-1x2"></i>Floor plan</a>
+                            <a class="mobile-nav-link" href="/app/kitchen-display"><i class="bi bi-fire"></i>Kitchen display</a>
+                            <a class="mobile-nav-link" href="/app/reservations"><i class="bi bi-calendar-check"></i>Reservasi & antrean</a>
+                            <div class="mega-title">Menu & resep</div>
+                            <a class="mobile-nav-link" href="/app/menu-modifiers"><i class="bi bi-sliders"></i>Modifier & kombo</a>
+                            <a class="mobile-nav-link" href="/app/recipes"><i class="bi bi-journal-text"></i>Resep & food cost</a>
+                        </div>
+                    </div>
+                </div>
+                @endif
                 @if(auth()->user() && auth()->user()->hasPermission('pos-access'))
                 <div class="accordion-item">
                     <h2 class="accordion-header">

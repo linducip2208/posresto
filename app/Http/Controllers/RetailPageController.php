@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\OverviewData;
+use App\Services\Retail\RestaurantData;
 use App\Services\SalesOverviewData;
 use App\Services\Retail\CatalogData;
 use App\Services\Retail\MarketingData;
@@ -107,6 +108,9 @@ class RetailPageController extends Controller
             'sales-list' => $t, 'sale-details' => $t,
             'sales-returns' => $t, 'sales-invoices' => $t, 'sales-payments' => $t,
             'supplier-returns' => $beli, 'cash-management' => $t, 'registers-list' => $t, 'shift-management' => $t,
+            // Resto: operasional restoran (kasir, waiter, dapur)
+            'floor-plan' => $t, 'reservations' => $t,
+            'kitchen-display' => $pos, 'menu-modifiers' => $inv, 'recipes' => $inv,
             // POS
             'sales-create' => $pos, 'pos' => $pos, 'pos-product-search' => $pos,
             'pos-cart' => $pos, 'pos-payment' => $pos, 'pos-receipt' => $pos,
@@ -245,6 +249,12 @@ class RetailPageController extends Controller
             'broadcast-wa' => [UtilityData::class, 'broadcastWa'],
             'cetak-label' => [UtilityData::class, 'cetakLabel'],
             'stock-take-mobile' => [UtilityData::class, 'stockTakeMobile'],
+            // --- Resto: floor, dapur, reservasi, menu, resep ---
+            'floor-plan' => [RestaurantData::class, 'floorPlan'],
+            'kitchen-display' => [RestaurantData::class, 'kitchenDisplay'],
+            'reservations' => [RestaurantData::class, 'reservations'],
+            'menu-modifiers' => [RestaurantData::class, 'menuModifiers'],
+            'recipes' => [RestaurantData::class, 'recipes'],
         ];
     }
 

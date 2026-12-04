@@ -5,7 +5,7 @@ dapat dilanjutkan tanpa mengulang pekerjaan.
 
 ## Status
 - [x] Phase 1: Repository & architecture audit (2026-12-05)
-- [ ] Phase 2: Database design + safe migration strategy
+- [x] Phase 2: Database design + safe migration strategy (3 migrasi, 139 tabel, commit dbc956f)
 - [ ] Phase 3: Menu and catalog
 - [ ] Phase 4: Table and reservation management
 - [ ] Phase 5: Order and cashier POS

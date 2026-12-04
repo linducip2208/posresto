@@ -13,6 +13,45 @@
                                 @endif
                             </ul>
                         </li>
+                        @if(auth()->user() && auth()->user()->hasAnyPermission(['view-transaksi', 'pos-access', 'view-inventori']))
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-cup-hot"></i><span>Resto</span></a>
+                            <div class="dropdown-menu mega-menu">
+                                <div class="mega-grid" style="--mega-cols: 2;">
+                                <div class="mega-col">
+                                    <div class="mega-title">Operasional</div>
+                                    <a class="mega-link" href="/app/floor-plan">
+                                        <span class="mega-icon"><i class="bi bi-grid-1x2"></i></span>
+                                        <span class="mega-text"><strong>Floor plan</strong><span>Denah meja & sesi</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/kitchen-display">
+                                        <span class="mega-icon"><i class="bi bi-fire"></i></span>
+                                        <span class="mega-text"><strong>Kitchen display</strong><span>Tiket dapur per stasiun</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/reservations">
+                                        <span class="mega-icon"><i class="bi bi-calendar-check"></i></span>
+                                        <span class="mega-text"><strong>Reservasi & antrean</strong><span>Booking & waiting list</span></span>
+                                    </a>
+                                </div>
+                                <div class="mega-col">
+                                    <div class="mega-title">Menu & resep</div>
+                                    <a class="mega-link" href="/app/menu-modifiers">
+                                        <span class="mega-icon"><i class="bi bi-sliders"></i></span>
+                                        <span class="mega-text"><strong>Modifier & kombo</strong><span>Varian, topping, paket</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/recipes">
+                                        <span class="mega-icon"><i class="bi bi-journal-text"></i></span>
+                                        <span class="mega-text"><strong>Resep & food cost</strong><span>Costing & margin</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/raw-materials">
+                                        <span class="mega-icon"><i class="bi bi-basket"></i></span>
+                                        <span class="mega-text"><strong>Bahan baku</strong><span>Ingredient & stok</span></span>
+                                    </a>
+                                </div>
+                                </div>
+                            </div>
+                        </li>
+                        @endif
                         @if(auth()->user() && auth()->user()->hasPermission('pos-access'))
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-upc-scan"></i><span>POS</span></a>
