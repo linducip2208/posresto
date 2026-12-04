@@ -3,6 +3,16 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.17.0] - 2026-12-05
+
+### Katalog resto lengkap + PWA
+- Isi kombo via UI (tambah/hapus); sold-out toggle; harga channel;
+  jadwal tampil menu (hari + jam) — web + validasi outlet.
+- Resep CRUD web: header + draft v1 + tambah bahan (auto-costing) +
+  approve/arsip versi; API `POST /resto/recipes|/items`.
+- PWA: shortcut Waiter/Dapur/Floor (idempotent, ikut regenerasi brand).
+- Suite 439 hijau.
+
 ## [2.16.0] - 2026-12-05
 
 ### Resto operasional: waiter, QR, laporan, batch

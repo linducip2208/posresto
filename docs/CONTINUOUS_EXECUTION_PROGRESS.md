@@ -9,7 +9,7 @@ dapat dilanjutkan tanpa mengulang pekerjaan.
 - [x] Phase 3: Menu and catalog (modifier/kombo/channel price/availability + UI + API menu)
 - [x] Phase 4: Table and reservation management (sesi/transfer/merge/reservasi/antrean + UI + API)
 - [x] Phase 5: Order and cashier POS (CheckoutService resto: channel, modifier, service charge, tip, snapshot)
-- [x] Phase 6: Waiter application (floor + sesi + order waiter + QR publik; PWA installer khusus waiter belum)
+- [x] Phase 6: Waiter application (floor + sesi + order waiter + QR publik + shortcut PWA)
 - [x] Phase 7: Kitchen Display System (routing multi-stasiun, parsial, recall, delayed + UI + API + scheduler)
 - [x] Phase 8: Recipe and ingredient costing (header/versi/batch/FIFO/waste + UI + API)
 - [x] Phase 9: Inventory and procurement (reuse + ledger bahan baru + batch/expiry)
