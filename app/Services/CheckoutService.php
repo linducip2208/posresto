@@ -78,6 +78,12 @@ class CheckoutService
                 if ($diningTableId !== (int) $tableSession->dining_table_id) {
                     throw ValidationException::withMessages(['dining_table_id' => 'Meja tidak cocok dengan sesi aktif.']);
                 }
+            } elseif ($diningTableId) {
+                // Meja tanpa sesi (mis. reservasi walk-in): pastikan milik outlet yang sama.
+                $tableOutlet = \App\Models\DiningTable::where('id', $diningTableId)->value('outlet_id');
+                if (! $tableOutlet || (int) $tableOutlet !== $outletId) {
+                    throw ValidationException::withMessages(['dining_table_id' => 'Meja tidak tersedia di outlet ini.']);
+                }
             }
 
             $orderChannel = strtolower((string) ($payload['order_channel'] ?? 'walk_in'));
@@ -518,12 +524,13 @@ class CheckoutService
                 throw ValidationException::withMessages(['splits' => 'Total split harus > 0.']);
             }
 
-            // Porsi header (diskon promo/voucher + pajak) pro-rata bruto.
+            // Porsi header (diskon promo/voucher + pajak + service) pro-rata bruto.
             $headerRatio = min(1, $childGross / $parentSubtotal);
             $childDiscount = round($childItemDiscount + $headerExtra * $headerRatio, 2);
             $childTax = round((float) ($order->tax_amount ?? 0) * $headerRatio, 2);
+            $childServiceCharge = round((float) ($order->service_charge_amount ?? 0) * $headerRatio, 2);
             $childSubtotal = round($childGross - $childItemDiscount, 2);
-            $childTotal = round($childGross - $childDiscount + $childTax, 2);
+            $childTotal = round($childGross - $childDiscount + $childTax + $childServiceCharge, 2);
 
             $child = Order::create([
                 'order_number' => $this->uniqueOrderNumber(),
@@ -532,10 +539,16 @@ class CheckoutService
                 'outlet_id' => $order->outlet_id,
                 'user_id' => $userId,
                 'order_type' => $order->order_type,
+                'order_channel' => $order->order_channel,
+                'dining_table_id' => $order->dining_table_id,
+                'table_session_id' => $order->table_session_id,
+                'guest_count' => $order->guest_count,
                 'queue_number' => $order->queue_number.'-S',
                 'subtotal' => $childGross,
                 'discount_amount' => $childDiscount,
                 'tax_amount' => $childTax,
+                'service_charge_amount' => $childServiceCharge,
+                'tip_amount' => 0,
                 'total_amount' => $childTotal,
                 'deposit_amount' => 0,
                 'remaining_amount' => $childTotal,
@@ -556,6 +569,12 @@ class CheckoutService
                     'discount_percent' => $item->discount_percent,
                     'discount_amount' => $line['discount_amount'],
                     'subtotal' => $line['subtotal'],
+                    'item_notes' => $item->item_notes,
+                    'production_status' => $item->production_status ?? 'new',
+                    'product_name_snapshot' => $item->product_name_snapshot ?? $item->product?->name,
+                    'unit_price_snapshot' => $item->unit_price_snapshot ?? $item->unit_price,
+                    'tax_snapshot' => $item->tax_snapshot ?? 0,
+                    'discount_snapshot' => $item->discount_snapshot ?? $line['discount_amount'],
                 ]);
 
                 // Kurangi induk; hapus baris yang pindah seluruhnya.
@@ -580,6 +599,7 @@ class CheckoutService
                 'subtotal' => round($parentSubtotal - $childGross, 2),
                 'discount_amount' => round((float) ($order->discount_amount ?? 0) - $childDiscount, 2),
                 'tax_amount' => round((float) ($order->tax_amount ?? 0) - $childTax, 2),
+                'service_charge_amount' => round((float) ($order->service_charge_amount ?? 0) - $childServiceCharge, 2),
                 'total_amount' => $parentTotal,
                 'remaining_amount' => max(0, round($parentTotal - $paidSoFar, 2)),
                 'payment_status' => $paidSoFar >= $parentTotal ? 'paid' : ($paidSoFar > 0 ? 'partial' : $order->payment_status),

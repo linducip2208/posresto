@@ -58,7 +58,22 @@ class Order extends Model
 
     protected static function reverseOrderCancel(Order $order): void
     {
-        $order->loadMissing('orderItems.product', 'orderItems.productVariant', 'payments', 'installments.schedules', 'taxInvoices', 'giftCardUsages.giftCard', 'loyaltyPoints.customer', 'paymentProofs');
+        $order->loadMissing('orderItems.product', 'orderItems.productVariant', 'payments', 'installments.schedules', 'taxInvoices', 'giftCardUsages.giftCard', 'loyaltyPoints.customer', 'paymentProofs', 'kitchenTickets.items');
+
+        // Batalkan tiket dapur yang belum final agar KDS tidak memproses order batal.
+        foreach ($order->kitchenTickets as $ticket) {
+            if (in_array($ticket->status, ['new', 'accepted', 'preparing'], true)) {
+                $from = $ticket->status;
+                $ticket->update(['status' => 'cancelled', 'completed_at' => now()]);
+                $ticket->items()->whereNotIn('status', ['served', 'cancelled'])->update(['status' => 'cancelled']);
+                \App\Models\KitchenTicketEvent::create([
+                    'kitchen_ticket_id' => $ticket->id,
+                    'from_status' => $from,
+                    'to_status' => 'cancelled',
+                    'notes' => 'Otomatis — order #'.$order->order_number.' dibatalkan',
+                ]);
+            }
+        }
 
         foreach ($order->orderItems as $item) {
             if ($item->product_variant_id) {
