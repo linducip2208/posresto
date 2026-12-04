@@ -3,6 +3,20 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.16.0] - 2026-12-05
+
+### Resto operasional: waiter, QR, laporan, batch
+- Waiter: halaman `/app/waiter` + detail sesi (tambah order channel=waiter,
+  pending, auto KDS) + gabung sesi (merge) di floor plan.
+- QR publik: `/qr/{outlet}/{meja?}` menu + order tanpa login (throttle,
+  CSRF exempt khusus qr/*, channel=qr, bayar di kasir).
+- Laporan resto `/app/resto-reports`: channel/jam/menu/pelayan + service
+  charge/tip/waste/refund dari data asli.
+- Batch bahan (terima + FIFO/FEFO + expiry) & food waste tercatat
+  (stok + ledger + biaya) — web + ledger.
+- Scheduler `kds:flag-delayed` tiap 5 menit; API resto tetap 16 endpoint.
+- Suite 434 hijau.
+
 ## [2.15.0] - 2026-12-05
 
 ### Transformasi Resto (fondasi operasional)

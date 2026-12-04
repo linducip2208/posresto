@@ -58,6 +58,18 @@ class RestaurantController extends Controller
         return back()->with('success', 'Sesi dipindah ke '.$target->name.'.');
     }
 
+    public function mergeSessions(Request $request, int $id)
+    {
+        $data = $request->validate(['source_session_id' => 'required|integer|exists:table_sessions,id']);
+        $target = \App\Models\TableSession::findOrFail($id);
+        $source = \App\Models\TableSession::findOrFail($data['source_session_id']);
+        $this->authorizeOutlet($target->outlet_id);
+        $this->authorizeOutlet($source->outlet_id);
+        TableService::mergeSessions($target, $source, (int) auth()->id());
+
+        return back()->with('success', 'Sesi '.$source->session_number.' digabung ke '.$target->session_number.'.');
+    }
+
     // ── Dapur ────────────────────────────────────────────
     public function advanceTicket(Request $request, int $id)
     {

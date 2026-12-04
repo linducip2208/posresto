@@ -80,6 +80,12 @@
                             </select>
                             <button class="btn btn-sm btn-outline-primary" type="submit">Pindah</button>
                         </form>
+                        <form method="POST" action="/app/resto/sessions/{{ $s->id }}/merge" class="d-inline-flex gap-1 mt-1">@csrf
+                            <select name="source_session_id" class="form-select form-select-sm" required>
+                                @foreach($openSessions->where('id','!=',$s->id) as $src)<option value="{{ $src->id }}">{{ $src->session_number }}</option>@endforeach
+                            </select>
+                            <button class="btn btn-sm btn-outline-secondary" type="submit" onclick="return confirm('Gabung sesi?')">Gabung</button>
+                        </form>
                     </td>
                 </tr>
             @empty

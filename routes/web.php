@@ -618,6 +618,7 @@ Route::prefix('/app/resto')->middleware('auth')->name('resto.')->group(function 
     Route::post('/sessions/open', [App\Http\Controllers\RestaurantController::class, 'openSession'])->name('sessions.open');
     Route::post('/sessions/{id}/close', [App\Http\Controllers\RestaurantController::class, 'closeSession'])->name('sessions.close');
     Route::post('/sessions/{id}/transfer', [App\Http\Controllers\RestaurantController::class, 'transferSession'])->name('sessions.transfer');
+    Route::post('/sessions/{id}/merge', [App\Http\Controllers\RestaurantController::class, 'mergeSessions'])->name('sessions.merge');
     Route::post('/kitchen/{id}/advance', [App\Http\Controllers\RestaurantController::class, 'advanceTicket'])->name('kitchen.advance');
     Route::post('/kitchen/{id}/recall', [App\Http\Controllers\RestaurantController::class, 'recallTicket'])->name('kitchen.recall');
     Route::post('/kitchen-items/{id}', [App\Http\Controllers\RestaurantController::class, 'updateTicketItem'])->name('kitchen.item');
