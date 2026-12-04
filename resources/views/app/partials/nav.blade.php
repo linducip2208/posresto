@@ -28,6 +28,10 @@
                                         <span class="mega-icon"><i class="bi bi-fire"></i></span>
                                         <span class="mega-text"><strong>Kitchen display</strong><span>Tiket dapur per stasiun</span></span>
                                     </a>
+                                    <a class="mega-link" href="/app/waiter">
+                                        <span class="mega-icon"><i class="bi bi-person-walking"></i></span>
+                                        <span class="mega-text"><strong>Waiter</strong><span>Order dari meja</span></span>
+                                    </a>
                                     <a class="mega-link" href="/app/reservations">
                                         <span class="mega-icon"><i class="bi bi-calendar-check"></i></span>
                                         <span class="mega-text"><strong>Reservasi & antrean</strong><span>Booking & waiting list</span></span>
@@ -42,6 +46,18 @@
                                     <a class="mega-link" href="/app/recipes">
                                         <span class="mega-icon"><i class="bi bi-journal-text"></i></span>
                                         <span class="mega-text"><strong>Resep & food cost</strong><span>Costing & margin</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/resto-reports">
+                                        <span class="mega-icon"><i class="bi bi-graph-up"></i></span>
+                                        <span class="mega-text"><strong>Laporan resto</strong><span>Channel, jam, menu</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/ingredient-batches">
+                                        <span class="mega-icon"><i class="bi bi-boxes"></i></span>
+                                        <span class="mega-text"><strong>Batch bahan</strong><span>FIFO & kedaluwarsa</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/food-wastage">
+                                        <span class="mega-icon"><i class="bi bi-trash"></i></span>
+                                        <span class="mega-text"><strong>Food waste</strong><span>Catat terbuang</span></span>
                                     </a>
                                     <a class="mega-link" href="/app/raw-materials">
                                         <span class="mega-icon"><i class="bi bi-basket"></i></span>

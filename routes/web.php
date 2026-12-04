@@ -613,6 +613,8 @@ Route::prefix('/app/website')->middleware('auth')->name('website.')->group(funct
 
 // Resto: aksi tulis meja, dapur, reservasi, modifier, resep.
 Route::prefix('/app/resto')->middleware('auth')->name('resto.')->group(function () {
+    Route::get('/waiter/sessions/{id}', [App\Http\Controllers\RestaurantController::class, 'waiterSession'])->name('waiter.session');
+    Route::post('/waiter/sessions/{id}/items', [App\Http\Controllers\RestaurantController::class, 'waiterAddItem'])->name('waiter.items');
     Route::post('/sessions/open', [App\Http\Controllers\RestaurantController::class, 'openSession'])->name('sessions.open');
     Route::post('/sessions/{id}/close', [App\Http\Controllers\RestaurantController::class, 'closeSession'])->name('sessions.close');
     Route::post('/sessions/{id}/transfer', [App\Http\Controllers\RestaurantController::class, 'transferSession'])->name('sessions.transfer');
@@ -628,6 +630,8 @@ Route::prefix('/app/resto')->middleware('auth')->name('resto.')->group(function 
     Route::post('/modifiers/options', [App\Http\Controllers\RestaurantController::class, 'storeModifierOption'])->name('modifiers.options');
     Route::post('/modifiers/attach', [App\Http\Controllers\RestaurantController::class, 'attachModifier'])->name('modifiers.attach');
     Route::post('/combos', [App\Http\Controllers\RestaurantController::class, 'storeCombo'])->name('combos.store');
+    Route::post('/batches', [App\Http\Controllers\RestaurantController::class, 'storeBatch'])->name('batches.store');
+    Route::post('/wastage', [App\Http\Controllers\RestaurantController::class, 'storeWastage'])->name('wastage.store');
     Route::post('/recipes/{id}/recalc', [App\Http\Controllers\RestaurantController::class, 'recalcRecipe'])->name('recipes.recalc');
 });
 
@@ -651,6 +655,11 @@ Route::put('/app/profile', [App\Http\Controllers\RetailStoreController::class, '
 Route::put('/app/settings', [App\Http\Controllers\RetailStoreController::class, 'settingsUpdate'])->name('tillora.settings.update')->middleware('auth');
 
 Route::redirect('/register', '/login')->name('register');
+
+// QR menu publik (tanpa login, throttle ketat, CSRF exempt).
+Route::get('/qr/{outlet}/{table?}', [App\Http\Controllers\QrMenuController::class, 'menu'])->where(['outlet' => '[A-Za-z0-9_-]+', 'table' => '[A-Za-z0-9_-]+'])->middleware('throttle:60,1');
+Route::post('/qr/{outlet}/order', [App\Http\Controllers\QrMenuController::class, 'order'])->where(['outlet' => '[A-Za-z0-9_-]+'])->middleware('throttle:30,1');
+Route::get('/qr/{outlet}/sukses/{order}', [App\Http\Controllers\QrMenuController::class, 'success'])->where(['outlet' => '[A-Za-z0-9_-]+', 'order' => '[0-9]+'])->middleware('throttle:60,1');
 
 Route::get('/forgot-password', function () {
     return auth()->check() ? redirect('/app') : view('auth.forgot-password');

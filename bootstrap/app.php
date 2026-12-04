@@ -38,7 +38,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Catatan: /pos/checkout tidak lagi di-exempt dari CSRF. Kedua pemanggil
         // (checkout langsung & PosOffline.syncQueue) sudah mengirim X-CSRF-TOKEN.
-    })
+        // QR menu publik tanpa login tidak punya token: exempt + throttle ketat.
+        $middleware->validateCsrfTokens(except: ['qr/*']);    })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->is('pos/*'),

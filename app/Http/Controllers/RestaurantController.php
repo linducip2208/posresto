@@ -257,9 +257,142 @@ class RestaurantController extends Controller
         return back()->with('success', 'Kombo dibuat. Tambahkan isi lewat API.');
     }
 
-    // ── Resep ────────────────────────────────────────────
-    public function recalcRecipe(int $id)
+    // ── Waiter ───────────────────────────────────────────────
+    public function waiterSession(int $id)
     {
+        $session = \App\Models\TableSession::findOrFail($id);
+        $this->authorizeOutlet($session->outlet_id);
+        $data = \App\Services\Retail\RestaurantData::waiterSession(request(), $session);
+
+        return view('app.pages.waiter-session', $data);
+    }
+
+    public function waiterAddItem(Request $request, int $id)
+    {
+        $data = $request->validate([
+            'product_id' => 'required|integer|exists:products,id',
+            'quantity' => 'required|integer|min:1|max:100',
+            'item_notes' => 'nullable|string|max:500',
+            'modifiers' => 'nullable|array',
+        ]);
+        $session = \App\Models\TableSession::findOrFail($id);
+        $this->authorizeOutlet($session->outlet_id);
+        if ($session->status !== 'open') {
+            return back()->withErrors(['session' => 'Sesi sudah ditutup.']);
+        }
+
+        $modifiers = [];
+        foreach ((array) ($data['modifiers'] ?? []) as $optionId => $flag) {
+            if ($flag) {
+                $modifiers[] = ['modifier_option_id' => (int) $optionId, 'quantity' => 1];
+            }
+        }
+
+        $order = app(\App\Services\CheckoutService::class)->checkout([
+            'outlet_id' => $session->outlet_id,
+            'order_channel' => 'waiter',
+            'dining_table_id' => $session->dining_table_id,
+            'table_session_id' => $session->id,
+            'guest_count' => $session->guest_count,
+            'items' => [[
+                'product_id' => $data['product_id'],
+                'quantity' => $data['quantity'],
+                'item_notes' => $data['item_notes'] ?? null,
+                'modifiers' => $modifiers,
+            ]],
+            'payments' => [],
+        ], (int) auth()->id());
+
+        return back()->with('success', 'Order #'.$order->order_number.' dikirim ke dapur.');
+    }
+
+    // ── Batch & waste ──────────────────────────────────────
+    public function storeBatch(Request $request)
+    {
+        $data = $request->validate([
+            'raw_material_id' => 'required|integer|exists:raw_materials,id',
+            'quantity' => 'required|numeric|min:0.01|max:1000000000',
+            'unit_cost' => 'required|numeric|min:0|max:1000000000',
+            'received_date' => 'nullable|date',
+            'expiry_date' => 'nullable|date|after_or_equal:today',
+            'batch_number' => 'nullable|string|max:50',
+            'notes' => 'nullable|string|max:255',
+        ]);
+        $material = \App\Models\RawMaterial::findOrFail($data['raw_material_id']);
+        $this->authorizeOutlet($material->outlet_id);
+
+        $batch = \Illuminate\Support\Facades\DB::transaction(function () use ($material, $data) {
+            $batch = \App\Models\IngredientBatch::create([
+                'raw_material_id' => $material->id,
+                'outlet_id' => $material->outlet_id,
+                'batch_number' => $data['batch_number'] ?? ('B-'.now()->format('Ymd').'-'.strtoupper(substr(uniqid(), -4))),
+                'quantity_received' => $data['quantity'],
+                'quantity_remaining' => $data['quantity'],
+                'unit_cost' => $data['unit_cost'],
+                'received_date' => $data['received_date'] ?? today(),
+                'expiry_date' => $data['expiry_date'] ?? null,
+                'status' => 'available',
+            ]);
+            $material->increment('current_stock', $data['quantity']);
+            \App\Models\IngredientMovement::create([
+                'raw_material_id' => $material->id,
+                'outlet_id' => $material->outlet_id,
+                'ingredient_batch_id' => $batch->id,
+                'type' => 'purchase',
+                'quantity' => $data['quantity'],
+                'balance_after' => (float) $material->fresh()->current_stock,
+                'notes' => 'Penerimaan batch '.$batch->batch_number.(($data['notes'] ?? null) ? ' — '.$data['notes'] : ''),
+                'created_by' => auth()->id(),
+            ]);
+
+            return $batch;
+        });
+
+        return back()->with('success', 'Batch '.$batch->batch_number.' disimpan.');
+    }
+
+    public function storeWastage(Request $request)
+    {
+        $data = $request->validate([
+            'raw_material_id' => 'required|integer|exists:raw_materials,id',
+            'quantity' => 'required|numeric|min:0.01|max:1000000000',
+            'waste_date' => 'required|date',
+            'reason' => 'required|string|in:spoiled,overcooked,expired,customer_return,prep_waste,other',
+            'notes' => 'nullable|string|max:255',
+        ]);
+        $material = \App\Models\RawMaterial::findOrFail($data['raw_material_id']);
+        $this->authorizeOutlet($material->outlet_id);
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($material, $data) {
+            $cost = round((float) $data['quantity'] * (float) $material->cost_per_unit, 2);
+            $wastage = \App\Models\FoodWastage::create([
+                'outlet_id' => $material->outlet_id,
+                'recorded_by' => auth()->id(),
+                'waste_date' => $data['waste_date'],
+                'reason' => $data['reason'],
+                'notes' => $data['notes'] ?? null,
+                'total_cost' => $cost,
+                'status' => 'recorded',
+            ]);
+            \App\Models\FoodWastageItem::create([
+                'food_wastage_id' => $wastage->id,
+                'raw_material_id' => $material->id,
+                'quantity' => $data['quantity'],
+                'unit_id' => $material->unit_id,
+                'unit_cost' => $material->cost_per_unit,
+                'total_cost' => $cost,
+            ]);
+            \App\Services\RecipeService::deductMaterial(
+                $material->outlet_id, $material->id, (float) $data['quantity'],
+                'waste', $wastage->id, 'Waste '.$data['reason'].' #'.$wastage->id
+            );
+        });
+
+        return back()->with('success', 'Waste dicatat, stok berkurang.');
+    }
+
+    // ── Resep ────────────────────────────────────────────
+    public function recalcRecipe(int $id)    {
         $version = RecipeVersion::findOrFail($id);
         RecipeService::calculateVersionCost($version);
 

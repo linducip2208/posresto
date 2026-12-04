@@ -18,4 +18,9 @@ class FoodWastageItem extends Model
     {
         return $this->belongsTo(FoodWastage::class, 'food_wastage_id');
     }
+
+    public function rawMaterial(): BelongsTo
+    {
+        return $this->belongsTo(RawMaterial::class);
+    }
 }

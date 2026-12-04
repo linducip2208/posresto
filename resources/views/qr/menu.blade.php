@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ $outlet->name }} — Menu</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#faf7f2;color:#222}
+header{position:sticky;top:0;background:#0f766e;color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:18px}header p{margin:2px 0 0;font-size:13px;opacity:.9}
+main{padding:12px 12px 120px;max-width:640px;margin:0 auto}
+.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.name{font-weight:700}.price{color:#0f766e;font-weight:700;white-space:nowrap}
+.mods{font-size:12px;color:#666;margin-top:4px}
+.qty{display:flex;align-items:center;gap:8px;margin-top:8px}
+.qty button{width:32px;height:32px;border-radius:8px;border:1px solid #0f766e;background:#fff;color:#0f766e;font-size:18px}
+.qty input{width:44px;text-align:center;border:1px solid #ddd;border-radius:8px;height:32px}
+.note{width:100%;margin-top:6px;border:1px solid #ddd;border-radius:8px;padding:6px;font-size:13px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;padding:10px 12px}
+footer .row{max-width:640px;margin:0 auto}
+#cartBtn{background:#0f766e;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;font-weight:700;width:100%}
+.buyer{width:100%;margin-bottom:8px;border:1px solid #ddd;border-radius:10px;padding:10px;font-size:15px}
+</style>
+</head>
+<body>
+<header><h1>{{ $outlet->name }}</h1><p>QR Menu @if($table)&middot; Meja {{ $table->name }}@endif &middot; bayar di kasir</p></header>
+<main>
+@foreach($items as $m)
+<div class="card" data-item="{{ $m->id }}" data-price="{{ $m->selling_price }}" data-name="{{ $m->name }}">
+    <div class="row"><span class="name">{{ $m->name }}</span><span class="price">Rp {{ number_format($m->selling_price,0,',','.') }}</span></div>
+    @if($m->modifierGroups->count())<div class="mods">Opsi: {{ $m->modifierGroups->map(fn($g)=>$g->modifierGroup->name)->join(', ') }} (pilih di kasir/waiter)</div>@endif
+    <div class="qty"><button type="button" onclick="ch({{ $m->id }},-1)">−</button><input id="q{{ $m->id }}" value="0" inputmode="numeric" readonly><button type="button" onclick="ch({{ $m->id }},1)">+</button></div>
+    <input class="note" id="n{{ $m->id }}" placeholder="Catatan (mis. es sedikit)" maxlength="200">
+</div>
+@endforeach
+</main>
+<footer><div class="row" style="display:block">
+    <input class="buyer" id="buyer" placeholder="Nama (opsional)" maxlength="100">
+    <button id="cartBtn" onclick="send()">Pesan (0)</button>
+</div></footer>
+<script>
+function ch(id,d){var e=document.getElementById('q'+id);e.value=Math.max(0,Math.min(20,parseInt(e.value||'0')+d));sum();}
+function sum(){var t=0,n=0;document.querySelectorAll('[data-item]').forEach(function(c){var q=parseInt(document.getElementById('q'+c.dataset.item).value||'0');n+=q;t+=q*parseFloat(c.dataset.price);});document.getElementById('cartBtn').textContent='Pesan ('+n+') • Rp '+t.toLocaleString('id-ID');}
+function send(){
+    var items=[];document.querySelectorAll('[data-item]').forEach(function(c){
+        var q=parseInt(document.getElementById('q'+c.dataset.item).value||'0');
+        if(q>0)items.push({product_id:parseInt(c.dataset.item),quantity:q,item_notes:document.getElementById('n'+c.dataset.item).value||null});
+    });
+    if(!items.length){alert('Pilih menu dulu.');return;}
+    fetch('',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},body:JSON.stringify({customer_name:document.getElementById('buyer').value||null,table_code:'{{ $table?->code }}',items:items})})
+    .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+    .then(function(x){if(x.ok&&x.j.redirect){window.location=x.j.redirect;}else{alert((x.j&&x.j.message)||'Gagal memesan. Coba lagi.');}})
+    .catch(function(){alert('Jaringan bermasalah. Coba lagi.');});
+}
+sum();
+</script>
+</body>
+</html>

@@ -109,8 +109,9 @@ class RetailPageController extends Controller
             'sales-returns' => $t, 'sales-invoices' => $t, 'sales-payments' => $t,
             'supplier-returns' => $beli, 'cash-management' => $t, 'registers-list' => $t, 'shift-management' => $t,
             // Resto: operasional restoran (kasir, waiter, dapur)
-            'floor-plan' => $t, 'reservations' => $t,
+            'floor-plan' => $t, 'reservations' => $t, 'waiter' => $t, 'resto-reports' => $lap,
             'kitchen-display' => $pos, 'menu-modifiers' => $inv, 'recipes' => $inv,
+            'ingredient-batches' => $inv, 'food-wastage' => $inv,
             // POS
             'sales-create' => $pos, 'pos' => $pos, 'pos-product-search' => $pos,
             'pos-cart' => $pos, 'pos-payment' => $pos, 'pos-receipt' => $pos,
@@ -249,6 +250,10 @@ class RetailPageController extends Controller
             'broadcast-wa' => [UtilityData::class, 'broadcastWa'],
             'cetak-label' => [UtilityData::class, 'cetakLabel'],
             'stock-take-mobile' => [UtilityData::class, 'stockTakeMobile'],
+            'waiter' => [RestaurantData::class, 'floorPlan'],
+            'resto-reports' => [RestaurantData::class, 'restoReports'],
+            'ingredient-batches' => [RestaurantData::class, 'ingredientBatches'],
+            'food-wastage' => [RestaurantData::class, 'foodWastage'],
             // --- Resto: floor, dapur, reservasi, menu, resep ---
             'floor-plan' => [RestaurantData::class, 'floorPlan'],
             'kitchen-display' => [RestaurantData::class, 'kitchenDisplay'],

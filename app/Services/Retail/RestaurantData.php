@@ -4,11 +4,16 @@ namespace App\Services\Retail;
 
 use App\Models\DiningArea;
 use App\Models\DiningTable;
+use App\Models\FoodWastage;
+use App\Models\IngredientBatch;
+use App\Models\IngredientMovement;
 use App\Models\KitchenStation;
 use App\Models\KitchenTicket;
 use App\Models\MenuAvailability;
 use App\Models\MenuCombo;
 use App\Models\ModifierGroup;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\RecipeHeader;
 use App\Models\Reservation;
@@ -107,5 +112,88 @@ class RestaurantData
         $headers = RecipeHeader::with(['product', 'versions' => fn ($q) => $q->latest()->take(3)])->latest()->take(100)->get();
 
         return compact('headers');
+    }
+
+    public static function waiterSession(Request $r, TableSession $session): array
+    {
+        $session->load(['table.area', 'orders.orderItems.modifiers', 'orders.payments']);
+        $menu = Product::with(['modifierGroups.modifierGroup.options'])
+            ->where('active', true)
+            ->where('is_menu_item', true)
+            ->where(function ($q) use ($session) {
+                $q->whereNull('outlet_id')->orWhere('outlet_id', $session->outlet_id);
+            })
+            ->where('is_sold_out', false)
+            ->orderBy('name')->take(300)->get();
+
+        return compact('session', 'menu');
+    }
+
+    public static function restoReports(Request $r): array
+    {
+        $from = (string) ($r->get('from', today()->toDateString()));
+        $to = (string) ($r->get('to', today()->toDateString()));
+
+        $orders = static::applyOutlet(
+            Order::whereDate('created_at', '>=', $from)->whereDate('created_at', '<=', $to),
+            $r
+        )->get();
+
+        $completed = $orders->where('order_status', 'completed');
+        $gross = (float) $completed->sum('subtotal');
+        $discount = (float) $completed->sum('discount_amount');
+        $tax = (float) $completed->sum('tax_amount');
+        $service = (float) $completed->sum('service_charge_amount');
+        $tips = (float) $completed->sum('tip_amount');
+        $net = (float) $completed->sum('total_amount');
+
+        $byChannel = $completed->groupBy('order_channel')->map(fn ($g) => [
+            'count' => $g->count(), 'total' => (float) $g->sum('total_amount'),
+        ])->sortDesc();
+
+        $byHour = $completed->groupBy(fn ($o) => $o->created_at->format('H:00'))->map(fn ($g) => [
+            'count' => $g->count(), 'total' => (float) $g->sum('total_amount'),
+        ])->sortKeys();
+
+        $orderIds = $completed->pluck('id');
+        $byMenu = \App\Models\OrderItem::whereIn('order_id', $orderIds)
+            ->selectRaw('product_id, SUM(quantity) qty, SUM(subtotal) total')
+            ->groupBy('product_id')->orderByDesc('qty')->take(10)->get()
+            ->loadMissing('product');
+
+        $byWaiter = $completed->groupBy(fn ($o) => $o->user?->name ?? '—')->map(fn ($g) => [
+            'count' => $g->count(), 'total' => (float) $g->sum('total_amount'),
+        ])->sortDesc()->take(10);
+
+        $consumeQty = (float) \App\Models\IngredientMovement::where('type', 'consume')
+            ->whereBetween('created_at', [$from.' 00:00:00', $to.' 23:59:59'])->sum('quantity');
+        $wasteCost = (float) \App\Models\FoodWastage::whereBetween('waste_date', [$from, $to])->sum('total_cost');
+        $refunds = (float) $orders->where('order_status', 'cancelled')->sum('total_amount');
+
+        $stats = compact('gross', 'discount', 'tax', 'service', 'tips', 'net');
+
+        return compact('from', 'to', 'stats', 'byChannel', 'byHour', 'byMenu', 'byWaiter', 'consumeQty', 'wasteCost', 'refunds');
+    }
+
+    public static function ingredientBatches(Request $r): array
+    {
+        $batches = static::applyOutlet(
+            IngredientBatch::with('rawMaterial')->orderBy('expiry_date')->latest('id'),
+            $r
+        )->take(150)->get();
+        $materials = \App\Models\RawMaterial::with('unit')->orderBy('name')->take(300)->get();
+
+        return compact('batches', 'materials');
+    }
+
+    public static function foodWastage(Request $r): array
+    {
+        $records = static::applyOutlet(
+            FoodWastage::with('items')->latest()->take(100),
+            $r
+        )->get();
+        $materials = \App\Models\RawMaterial::with('unit')->orderBy('name')->take(300)->get();
+
+        return compact('records', 'materials');
     }
 }

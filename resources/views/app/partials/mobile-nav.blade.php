@@ -53,6 +53,7 @@
                         <div class="accordion-body">
                             <div class="mega-title">Operasional</div>
                             <a class="mobile-nav-link" href="/app/floor-plan"><i class="bi bi-grid-1x2"></i>Floor plan</a>
+                            <a class="mobile-nav-link" href="/app/waiter"><i class="bi bi-person-walking"></i>Waiter</a>
                             <a class="mobile-nav-link" href="/app/kitchen-display"><i class="bi bi-fire"></i>Kitchen display</a>
                             <a class="mobile-nav-link" href="/app/reservations"><i class="bi bi-calendar-check"></i>Reservasi & antrean</a>
                             <div class="mega-title">Menu & resep</div>
