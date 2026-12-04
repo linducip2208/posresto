@@ -40,6 +40,21 @@ class RefreshPwaManifest extends Command
         $manifest['description'] = 'Sistem Kasir Modern ' . $name;
         $manifest['theme_color'] = (string) (BrandService::color('primary_color') ?: '#4f46e5');
 
+        // Shortcut resto (idempotent): waiter, dapur, floor.
+        $icon = [['src' => '/pwa/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png']];
+        $shortcuts = is_array($manifest['shortcuts'] ?? null) ? $manifest['shortcuts'] : [];
+        $have = collect($shortcuts)->pluck('url')->all();
+        foreach ([
+            ['name' => 'Waiter', 'short_name' => 'Waiter', 'description' => 'Order dari meja', 'url' => '/app/waiter'],
+            ['name' => 'Dapur (KDS)', 'short_name' => 'Dapur', 'description' => 'Tiket dapur per stasiun', 'url' => '/app/kitchen-display'],
+            ['name' => 'Floor Plan', 'short_name' => 'Floor', 'description' => 'Denah meja dan sesi', 'url' => '/app/floor-plan'],
+        ] as $sc) {
+            if (! in_array($sc['url'], $have, true)) {
+                $shortcuts[] = $sc + ['icons' => $icon];
+            }
+        }
+        $manifest['shortcuts'] = $shortcuts;
+
         File::put($path, json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
         $this->info('manifest.json diperbarui dari brand: ' . $name . '.');
 

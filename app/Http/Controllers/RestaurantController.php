@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\DiningTable;
 use App\Models\KitchenTicket;
 use App\Models\KitchenTicketItem;
+use App\Models\MenuAvailability;
 use App\Models\MenuCombo;
 use App\Models\MenuItemModifierGroup;
 use App\Models\ModifierGroup;
 use App\Models\ModifierOption;
+use App\Models\Product;
 use App\Models\RecipeVersion;
 use App\Models\Reservation;
 use App\Models\WaitingList;
@@ -240,8 +242,7 @@ class RestaurantController extends Controller
         return back()->with('success', 'Opsi modifier ditambah.');
     }
 
-    public function attachModifier(Request $request)
-    {
+    public function attachModifier(Request $request)    {
         $data = $request->validate([
             'modifier_group_id' => 'required|integer|exists:modifier_groups,id',
             'product_id' => 'required|integer|exists:products,id',
@@ -267,6 +268,100 @@ class RestaurantController extends Controller
         MenuCombo::create(['outlet_id' => $outletId, 'name' => $data['name'], 'combo_price' => $data['combo_price'], 'active' => true]);
 
         return back()->with('success', 'Kombo dibuat. Tambahkan isi lewat API.');
+    }
+
+    public function storeComboItem(Request $request)
+    {
+        $data = $request->validate([
+            'menu_combo_id' => 'required|integer|exists:menu_combos,id',
+            'product_id' => 'required|integer|exists:products,id',
+            'quantity' => 'nullable|integer|min:1|max:100',
+        ]);
+        $combo = MenuCombo::findOrFail($data['menu_combo_id']);
+        $this->authorizeOutlet($combo->outlet_id, false);
+        \App\Models\MenuComboItem::firstOrCreate([
+            'menu_combo_id' => $combo->id,
+            'product_id' => $data['product_id'],
+        ], ['quantity' => $data['quantity'] ?? 1]);
+
+        return back()->with('success', 'Isi kombo ditambah.');
+    }
+
+    public function deleteComboItem(int $id)
+    {
+        $item = \App\Models\MenuComboItem::with('combo')->findOrFail($id);
+        $this->authorizeOutlet($item->combo->outlet_id, false);
+        $item->delete();
+
+        return back()->with('success', 'Isi kombo dihapus.');
+    }
+
+    // ── Ketersediaan & harga channel ─────────────────────────
+    public function toggleSoldOut(int $id)
+    {
+        $product = Product::findOrFail($id);
+        $this->authorizeOutlet($product->outlet_id, false);
+        $product->update(['is_sold_out' => ! $product->is_sold_out]);
+
+        return back()->with('success', $product->name.($product->is_sold_out ? ' ditandai HABIS.' : ' tersedia kembali.'));
+    }
+
+    public function storeChannelPrice(Request $request)
+    {
+        $data = $request->validate([
+            'product_id' => 'required|integer|exists:products,id',
+            'channel' => 'required|string|in:dine_in,takeaway,pickup,delivery,qr,counter,waiter,online',
+            'price' => 'required|numeric|min:0|max:1000000000',
+        ]);
+        $product = Product::findOrFail($data['product_id']);
+        $this->authorizeOutlet($product->outlet_id, false);
+        \App\Models\MenuChannelPrice::updateOrCreate(
+            ['product_id' => $product->id, 'product_variant_id' => null, 'channel' => $data['channel']],
+            ['price' => $data['price'], 'active' => true]
+        );
+
+        return back()->with('success', 'Harga channel disimpan.');
+    }
+
+    public function deleteChannelPrice(int $id)
+    {
+        $row = \App\Models\MenuChannelPrice::findOrFail($id);
+        $this->authorizeOutlet($row->product->outlet_id ?? null, false);
+        $row->delete();
+
+        return back()->with('success', 'Harga channel dihapus.');
+    }
+
+    public function storeAvailability(Request $request)
+    {
+        $data = $request->validate([
+            'product_id' => 'required|integer|exists:products,id',
+            'day_of_week' => 'nullable|string|in:mon,tue,wed,thu,fri,sat,sun',
+            'start_time' => 'nullable|date_format:H:i',
+            'end_time' => 'nullable|date_format:H:i|after:start_time',
+            'available' => 'nullable|boolean',
+        ]);
+        $product = Product::findOrFail($data['product_id']);
+        $this->authorizeOutlet($product->outlet_id, false);
+        MenuAvailability::create([
+            'product_id' => $product->id,
+            'day_of_week' => $data['day_of_week'] ?? null,
+            'start_time' => $data['start_time'] ?? null,
+            'end_time' => $data['end_time'] ?? null,
+            'available' => (bool) ($data['available'] ?? true),
+            'sold_out' => false,
+        ]);
+
+        return back()->with('success', 'Jadwal ketersediaan disimpan.');
+    }
+
+    public function deleteAvailability(int $id)
+    {
+        $row = MenuAvailability::findOrFail($id);
+        $this->authorizeOutlet($row->product->outlet_id ?? null, false);
+        $row->delete();
+
+        return back()->with('success', 'Jadwal dihapus.');
     }
 
     // ── Waiter ───────────────────────────────────────────────
@@ -404,6 +499,81 @@ class RestaurantController extends Controller
     }
 
     // ── Resep ────────────────────────────────────────────
+    public function storeRecipe(Request $request)
+    {
+        $data = $request->validate([
+            'product_id' => 'required|integer|exists:products,id',
+            'name' => 'required|string|max:150',
+            'yield_quantity' => 'nullable|numeric|min:0.01|max:1000000',
+        ]);
+        $product = Product::findOrFail($data['product_id']);
+        $this->authorizeOutlet($product->outlet_id, false);
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($data, $product) {
+            $header = \App\Models\RecipeHeader::create([
+                'product_id' => $product->id,
+                'name' => $data['name'],
+                'yield_quantity' => $data['yield_quantity'] ?? 1,
+                'status' => 'active',
+            ]);
+            $version = \App\Models\RecipeVersion::create([
+                'recipe_header_id' => $header->id,
+                'version_number' => 1,
+                'yield_quantity' => $data['yield_quantity'] ?? 1,
+                'status' => 'draft',
+                'created_by' => auth()->id(),
+            ]);
+            foreach (\App\Models\RecipeItem::where('product_id', $product->id)->whereNull('recipe_version_id')->get() as $legacy) {
+                $legacy->update(['recipe_version_id' => $version->id]);
+            }
+        });
+
+        return back()->with('success', 'Resep dibuat (draft v1). Tambahkan bahan.');
+    }
+
+    public function storeRecipeItem(Request $request)
+    {
+        $data = $request->validate([
+            'recipe_version_id' => 'required|integer|exists:recipe_versions,id',
+            'raw_material_id' => 'required|integer|exists:raw_materials,id',
+            'quantity' => 'required|numeric|min:0.0001|max:1000000000',
+            'waste_percent' => 'nullable|numeric|min:0|max:100',
+            'is_optional' => 'nullable|boolean',
+        ]);
+        $version = \App\Models\RecipeVersion::with('header')->findOrFail($data['recipe_version_id']);
+        $material = \App\Models\RawMaterial::findOrFail($data['raw_material_id']);
+        $this->authorizeOutlet($material->outlet_id, false);
+        if ($version->status !== 'draft') {
+            return back()->withErrors(['version' => 'Hanya versi draft yang bisa diubah.']);
+        }
+
+        \App\Models\RecipeItem::create([
+            'product_id' => $version->header->product_id,
+            'raw_material_id' => $material->id,
+            'recipe_version_id' => $version->id,
+            'unit_id' => $material->unit_id,
+            'quantity' => $data['quantity'],
+            'waste_percent' => $data['waste_percent'] ?? 0,
+            'is_optional' => (bool) ($data['is_optional'] ?? false),
+        ]);
+        RecipeService::calculateVersionCost($version);
+
+        return back()->with('success', 'Bahan ditambah, costing diperbarui.');
+    }
+
+    public function approveRecipe(int $id)
+    {
+        $version = \App\Models\RecipeVersion::with('header')->findOrFail($id);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($version) {
+            \App\Models\RecipeVersion::where('recipe_header_id', $version->recipe_header_id)
+                ->where('status', 'active')->update(['status' => 'archived']);
+            $version->update(['status' => 'active', 'approved_by' => auth()->id(), 'approved_at' => now()]);
+            RecipeService::calculateVersionCost($version->fresh());
+        });
+
+        return back()->with('success', 'Resep v'.$version->version_number.' diaktifkan.');
+    }
+
     public function recalcRecipe(int $id)    {
         $version = RecipeVersion::findOrFail($id);
         RecipeService::calculateVersionCost($version);

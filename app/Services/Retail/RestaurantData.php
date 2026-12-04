@@ -101,17 +101,22 @@ class RestaurantData
     {
         $groups = ModifierGroup::with('options')->orderBy('sort_order')->get();
         $combos = MenuCombo::with('items.product')->latest()->take(50)->get();
-        $products = Product::where('active', true)->orderBy('name')->take(200)->get(['id', 'name', 'selling_price']);
+        $products = Product::where('active', true)->orderBy('name')->take(200)->get(['id', 'name', 'selling_price', 'is_sold_out']);
         $availability = MenuAvailability::with('product')->latest()->take(100)->get();
+        $channelPrices = \App\Models\MenuChannelPrice::with('product')->latest()->take(100)->get();
+        $channels = ['dine_in' => 'Dine-in', 'takeaway' => 'Takeaway', 'delivery' => 'Delivery', 'qr' => 'QR', 'online' => 'Online'];
 
-        return compact('groups', 'combos', 'products', 'availability');
+        return compact('groups', 'combos', 'products', 'availability', 'channelPrices', 'channels');
     }
 
     public static function recipes(Request $r): array
     {
-        $headers = RecipeHeader::with(['product', 'versions' => fn ($q) => $q->latest()->take(3)])->latest()->take(100)->get();
+        $headers = RecipeHeader::with(['product', 'versions' => fn ($q) => $q->withCount('preparations')->latest()->take(3)])->latest()->take(100)->get();
+        $draftVersions = \App\Models\RecipeVersion::with('header.product')->where('status', 'draft')->latest()->take(50)->get();
+        $materials = \App\Models\RawMaterial::orderBy('name')->take(300)->get(['id', 'name', 'cost_per_unit']);
+        $menus = Product::where('active', true)->where('is_menu_item', true)->orderBy('name')->take(300)->get(['id', 'name']);
 
-        return compact('headers');
+        return compact('headers', 'draftVersions', 'materials', 'menus');
     }
 
     public static function waiterSession(Request $r, TableSession $session): array

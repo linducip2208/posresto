@@ -631,9 +631,19 @@ Route::prefix('/app/resto')->middleware('auth')->name('resto.')->group(function 
     Route::post('/modifiers/options', [App\Http\Controllers\RestaurantController::class, 'storeModifierOption'])->name('modifiers.options');
     Route::post('/modifiers/attach', [App\Http\Controllers\RestaurantController::class, 'attachModifier'])->name('modifiers.attach');
     Route::post('/combos', [App\Http\Controllers\RestaurantController::class, 'storeCombo'])->name('combos.store');
+    Route::post('/combos/items', [App\Http\Controllers\RestaurantController::class, 'storeComboItem'])->name('combos.items.store');
+    Route::delete('/combos/items/{id}', [App\Http\Controllers\RestaurantController::class, 'deleteComboItem'])->name('combos.items.destroy');
+    Route::post('/products/{id}/sold-out', [App\Http\Controllers\RestaurantController::class, 'toggleSoldOut'])->name('products.soldout');
+    Route::post('/channel-prices', [App\Http\Controllers\RestaurantController::class, 'storeChannelPrice'])->name('channel-prices.store');
+    Route::delete('/channel-prices/{id}', [App\Http\Controllers\RestaurantController::class, 'deleteChannelPrice'])->name('channel-prices.destroy');
+    Route::post('/availability', [App\Http\Controllers\RestaurantController::class, 'storeAvailability'])->name('availability.store');
+    Route::delete('/availability/{id}', [App\Http\Controllers\RestaurantController::class, 'deleteAvailability'])->name('availability.destroy');
     Route::post('/batches', [App\Http\Controllers\RestaurantController::class, 'storeBatch'])->name('batches.store');
     Route::post('/wastage', [App\Http\Controllers\RestaurantController::class, 'storeWastage'])->name('wastage.store');
     Route::post('/recipes/{id}/recalc', [App\Http\Controllers\RestaurantController::class, 'recalcRecipe'])->name('recipes.recalc');
+    Route::post('/recipes', [App\Http\Controllers\RestaurantController::class, 'storeRecipe'])->name('recipes.store');
+    Route::post('/recipes/items', [App\Http\Controllers\RestaurantController::class, 'storeRecipeItem'])->name('recipes.items.store');
+    Route::post('/recipes/versions/{id}/approve', [App\Http\Controllers\RestaurantController::class, 'approveRecipe'])->name('recipes.approve');
 });
 
 // Catch-all halaman Tillora: HARUS di bawah semua grup /app/* agar tidak

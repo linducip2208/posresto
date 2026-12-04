@@ -104,6 +104,45 @@
                     "type": "image/png"
                 }
             ]
+        },
+        {
+            "name": "Waiter",
+            "short_name": "Waiter",
+            "description": "Order dari meja",
+            "url": "/app/waiter",
+            "icons": [
+                {
+                    "src": "/pwa/icon-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
+            "name": "Dapur (KDS)",
+            "short_name": "Dapur",
+            "description": "Tiket dapur per stasiun",
+            "url": "/app/kitchen-display",
+            "icons": [
+                {
+                    "src": "/pwa/icon-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
+            "name": "Floor Plan",
+            "short_name": "Floor",
+            "description": "Denah meja dan sesi",
+            "url": "/app/floor-plan",
+            "icons": [
+                {
+                    "src": "/pwa/icon-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
         }
     ],
     "categories": [

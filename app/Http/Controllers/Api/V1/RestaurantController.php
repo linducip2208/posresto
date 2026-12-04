@@ -199,6 +199,63 @@ class RestaurantController extends Controller
         return response()->json(['data' => $rows]);
     }
 
+    public function storeRecipe(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'outlet_id' => 'nullable|integer|exists:outlets,id',
+            'product_id' => 'required|integer|exists:products,id',
+            'name' => 'required|string|max:150',
+            'yield_quantity' => 'nullable|numeric|min:0.01|max:1000000',
+        ]);
+        $product = Product::findOrFail($data['product_id']);
+        $this->outletOrFail($request, $product->outlet_id);
+
+        $header = null;
+        \Illuminate\Support\Facades\DB::transaction(function () use ($data, $product, &$header) {
+            $header = RecipeHeader::create([
+                'product_id' => $product->id,
+                'name' => $data['name'],
+                'yield_quantity' => $data['yield_quantity'] ?? 1,
+                'status' => 'active',
+            ]);
+            \App\Models\RecipeVersion::create([
+                'recipe_header_id' => $header->id,
+                'version_number' => 1,
+                'yield_quantity' => $data['yield_quantity'] ?? 1,
+                'status' => 'draft',
+                'created_by' => request()->user()->id,
+            ]);
+        });
+
+        return response()->json(['data' => $header->fresh('versions')], 201);
+    }
+
+    public function storeRecipeItem(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'recipe_version_id' => 'required|integer|exists:recipe_versions,id',
+            'raw_material_id' => 'required|integer|exists:raw_materials,id',
+            'quantity' => 'required|numeric|min:0.0001|max:1000000000',
+            'waste_percent' => 'nullable|numeric|min:0|max:100',
+        ]);
+        $version = RecipeVersion::with('header')->findOrFail($data['recipe_version_id']);
+        $material = RawMaterial::findOrFail($data['raw_material_id']);
+        $this->outletOrFail($request, $material->outlet_id);
+        abort_if($version->status !== 'draft', 422, 'Hanya versi draft yang bisa diubah.');
+
+        $item = \App\Models\RecipeItem::create([
+            'product_id' => $version->header->product_id,
+            'raw_material_id' => $material->id,
+            'recipe_version_id' => $version->id,
+            'unit_id' => $material->unit_id,
+            'quantity' => $data['quantity'],
+            'waste_percent' => $data['waste_percent'] ?? 0,
+        ]);
+        RecipeService::calculateVersionCost($version->fresh());
+
+        return response()->json(['data' => $item], 201);
+    }
+
     public function calculateRecipe(Request $request, int $id): JsonResponse
     {
         $version = RecipeVersion::findOrFail($id);
