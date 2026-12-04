@@ -4,14 +4,21 @@ namespace App\Services;
 
 use App\Models\GiftCard;
 use App\Models\GiftCardUsage;
+use App\Models\KitchenTicket;
+use App\Models\MenuChannelPrice;
+use App\Models\MenuItemModifierGroup;
+use App\Models\ModifierOption;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderItemModifier;
+use App\Models\OrderStatusEvent;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\SerialNumber;
 use App\Models\StockMovement;
 use App\Models\SystemSetting;
+use App\Models\TableSession;
 use App\Scopes\OutletScope;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -23,10 +30,16 @@ class CheckoutService
      * Payload ternormalisasi:
      * [
      *   'outlet_id' => int (required),
-     *   'items' => [['product_id'=>int,'product_variant_id'=>?int,'quantity'=>int,'discount_percent'=>float]],
+     *   'items' => [['product_id'=>int,'product_variant_id'=>?int,'quantity'=>int,'discount_percent'=>float,
+     *                'item_notes'=>?string,
+     *                'modifiers'=>[['modifier_option_id'=>int,'quantity'=>int]]]],
      *   'payments' => [['payment_method_id'=>int,'amount'=>float]],
      *   'customer_id'=>?int,'employee_id'=>?int,
-     *   'order_type'=>?string,'order_notes'=>?string,'notes'=>?string,
+     *   'order_type'=>?string,'order_channel'=>?string (dine_in/takeaway/pickup/delivery/qr/counter/waiter/online/walk_in),
+     *   'dining_table_id'=>?int,'table_session_id'=>?int,'guest_count'=>?int,
+     *   'service_charge_percent'=>?float (0-100, default setting service_charge_percent),
+     *   'tip_amount'=>?float,
+     *   'order_notes'=>?string,'notes'=>?string,
      *   'voucher_code'=>?string,'use_tax'=>bool,'deposit_amount'=>float,
      *   'is_installment'=>bool,'installment_period'=>?string,'installment_count'=>int,
      *   'serial_numbers'=> [product_id => [sn,...]] (opsional, atau per-item 'serial_numbers'=>[]),
@@ -50,6 +63,39 @@ class CheckoutService
 
             $useTax = (bool) ($payload['use_tax'] ?? true);
             $taxPercent = $useTax ? (float) SystemSetting::getValue('tax_percent', '0') : 0.0;
+
+            // Resto: validasi meja/sesi (aturan: sesi open + outlet sama).
+            $tableSession = null;
+            $diningTableId = isset($payload['dining_table_id']) ? (int) $payload['dining_table_id'] : null;
+            if (! empty($payload['table_session_id'])) {
+                $tableSession = TableSession::where('id', (int) $payload['table_session_id'])
+                    ->where('outlet_id', $outletId)
+                    ->lockForUpdate()->first();
+                if (! $tableSession || $tableSession->status !== 'open') {
+                    throw ValidationException::withMessages(['table_session_id' => 'Sesi meja tidak valid atau sudah ditutup.']);
+                }
+                $diningTableId = $diningTableId ?: (int) $tableSession->dining_table_id;
+                if ($diningTableId !== (int) $tableSession->dining_table_id) {
+                    throw ValidationException::withMessages(['dining_table_id' => 'Meja tidak cocok dengan sesi aktif.']);
+                }
+            }
+
+            $orderChannel = strtolower((string) ($payload['order_channel'] ?? 'walk_in'));
+            $validChannels = ['walk_in', 'dine_in', 'takeaway', 'pickup', 'delivery', 'qr', 'counter', 'waiter', 'online'];
+            if (! in_array($orderChannel, $validChannels, true)) {
+                throw ValidationException::withMessages(['order_channel' => 'Channel order tidak dikenal.']);
+            }
+
+            $serviceChargePercent = array_key_exists('service_charge_percent', $payload)
+                ? (float) $payload['service_charge_percent']
+                : (float) SystemSetting::getValue('service_charge_percent', '0');
+            if ($serviceChargePercent < 0 || $serviceChargePercent > 100) {
+                throw ValidationException::withMessages(['service_charge_percent' => 'Service charge 0-100%.']);
+            }
+            $tipAmount = round((float) ($payload['tip_amount'] ?? 0), 2);
+            if ($tipAmount < 0) {
+                throw ValidationException::withMessages(['tip_amount' => 'Tip tidak boleh negatif.']);
+            }
 
             // 1. Kunci + validasi stok + ambil harga server
             $lines = [];
@@ -104,15 +150,71 @@ class CheckoutService
                     throw ValidationException::withMessages(["items.$idx.quantity" => "Stok \"{$product->name}\" kurang (sisa {$product->current_stock})."]);
                 }
 
-                // Harga server — abaikan harga dari client (anti price-tampering)
+                // Harga server — abaikan harga dari client (anti price-tampering).
+                // Channel resto (dine_in/delivery/...) boleh punya harga khusus.
                 $unitPrice = $variant && (float) $variant->selling_price > 0
                     ? (float) $variant->selling_price
                     : (float) $product->selling_price;
+                if ($orderChannel !== 'walk_in') {
+                    $channelPrice = MenuChannelPrice::where('product_id', $productId)
+                        ->where('product_variant_id', $variantId)
+                        ->where('channel', $orderChannel)
+                        ->where('active', true)
+                        ->value('price');
+                    if ($channelPrice !== null && (float) $channelPrice > 0) {
+                        $unitPrice = (float) $channelPrice;
+                    }
+                }
 
                 $lineSubtotal = $unitPrice * $qty;
                 $lineDisc = round($lineSubtotal * $discPct / 100, 2);
 
-                $subtotal += $lineSubtotal;
+                // Modifier resto: validasi opsi milik grup yang terpasang di produk.
+                $modifierTotal = 0.0;
+                $modifierLines = [];
+                $rawModifiers = $raw['modifiers'] ?? [];
+                if (! is_array($rawModifiers)) {
+                    throw ValidationException::withMessages(["items.$idx.modifiers" => 'Format modifier tidak valid.']);
+                }
+                $allowedGroupIds = MenuItemModifierGroup::where('product_id', $productId)->pluck('modifier_group_id')->all();
+                $groupCounts = [];
+                foreach ($rawModifiers as $mIdx => $mRaw) {
+                    $optionId = (int) ($mRaw['modifier_option_id'] ?? 0);
+                    $mQty = (float) ($mRaw['quantity'] ?? 1);
+                    if ($optionId <= 0 || $mQty <= 0) {
+                        throw ValidationException::withMessages(["items.$idx.modifiers.$mIdx" => 'Modifier tidak valid.']);
+                    }
+                    $option = ModifierOption::with('group')->find($optionId);
+                    if (! $option || ! $option->active || ! $option->group || ! $option->group->active) {
+                        throw ValidationException::withMessages(["items.$idx.modifiers.$mIdx" => 'Opsi modifier tidak tersedia.']);
+                    }
+                    if (! in_array($option->modifier_group_id, $allowedGroupIds, true)) {
+                        throw ValidationException::withMessages(["items.$idx.modifiers.$mIdx" => 'Modifier tidak berlaku untuk menu ini.']);
+                    }
+                    if ($option->group->outlet_id && (int) $option->group->outlet_id !== $outletId) {
+                        throw ValidationException::withMessages(["items.$idx.modifiers.$mIdx" => 'Modifier beda outlet.']);
+                    }
+                    $groupCounts[$option->modifier_group_id] = ($groupCounts[$option->modifier_group_id] ?? 0) + $mQty;
+                    $delta = round((float) $option->price_delta * $mQty, 2);
+                    $modifierTotal += $delta;
+                    $modifierLines[] = ['option' => $option, 'quantity' => $mQty, 'delta' => $delta];
+                }
+                // Grup wajib + batas pilihan.
+                foreach ($allowedGroupIds as $gid) {
+                    $group = \App\Models\ModifierGroup::find($gid);
+                    if (! $group) {
+                        continue;
+                    }
+                    $count = $groupCounts[$gid] ?? 0;
+                    if ($group->required && $count < max(1, (int) $group->min_select)) {
+                        throw ValidationException::withMessages(["items.$idx.modifiers" => 'Pilih '.$group->name.' (wajib).']);
+                    }
+                    if ((int) $group->max_select > 0 && $count > (int) $group->max_select) {
+                        throw ValidationException::withMessages(["items.$idx.modifiers" => $group->name.' maksimal '.$group->max_select.' pilihan.']);
+                    }
+                }
+
+                $subtotal += $lineSubtotal + $modifierTotal;
                 $discountTotal += $lineDisc;
 
                 // Validasi serial/IMEI
@@ -128,7 +230,10 @@ class CheckoutService
                     'unit_price' => $unitPrice,
                     'discount_percent' => $discPct,
                     'discount_amount' => $lineDisc,
-                    'subtotal' => $lineSubtotal - $lineDisc,
+                    'subtotal' => $lineSubtotal - $lineDisc + $modifierTotal,
+                    'modifier_total' => $modifierTotal,
+                    'modifier_lines' => $modifierLines,
+                    'item_notes' => isset($raw['item_notes']) ? (string) $raw['item_notes'] : null,
                     'serial_numbers' => is_array($serials) ? array_values($serials) : [],
                 ];
             }
@@ -159,7 +264,8 @@ class CheckoutService
             $totalDiscount = min($subtotal, $discountTotal + $promoDiscount + $voucherDiscount);
             $taxable = max(0, $subtotal - $totalDiscount);
             $taxAmount = round($taxable * $taxPercent / 100, 2);
-            $totalAmount = round($taxable + $taxAmount, 2);
+            $serviceChargeAmount = round($taxable * $serviceChargePercent / 100, 2);
+            $totalAmount = round($taxable + $taxAmount + $serviceChargeAmount, 2);
 
             $payments = collect($paymentsInput)->map(fn ($p) => [
                 'payment_method_id' => (int) ($p['payment_method_id'] ?? 0),
@@ -194,10 +300,16 @@ class CheckoutService
                 'user_id' => $userId,
                 'employee_id' => $payload['employee_id'] ?? null,
                 'order_type' => $payload['order_type'] ?? SystemSetting::getDefaultOrderType(),
+                'order_channel' => $orderChannel,
+                'dining_table_id' => $diningTableId,
+                'table_session_id' => $tableSession?->id,
+                'guest_count' => max(1, (int) ($payload['guest_count'] ?? $tableSession->guest_count ?? 1)),
                 'queue_number' => $queueNumber,
                 'subtotal' => $subtotal,
                 'discount_amount' => $totalDiscount,
                 'tax_amount' => $taxAmount,
+                'service_charge_amount' => $serviceChargeAmount,
+                'tip_amount' => $tipAmount,
                 'total_amount' => $totalAmount,
                 'deposit_amount' => $deposit,
                 'remaining_amount' => max(0, $totalAmount - $totalPaid - $deposit),
@@ -226,7 +338,26 @@ class CheckoutService
                     'discount_amount' => $line['discount_amount'],
                     'subtotal' => $line['subtotal'],
                     'serial_number' => implode(',', $line['serial_numbers']),
+                    'item_notes' => $line['item_notes'],
+                    'production_status' => 'new',
+                    'product_name_snapshot' => $product->name,
+                    'unit_price_snapshot' => $line['unit_price'],
+                    'tax_snapshot' => 0,
+                    'discount_snapshot' => $line['discount_amount'],
                 ]);
+
+                foreach ($line['modifier_lines'] as $ml) {
+                    $opt = $ml['option'];
+                    OrderItemModifier::create([
+                        'order_item_id' => $orderItem->id,
+                        'modifier_group_id' => $opt->modifier_group_id,
+                        'modifier_option_id' => $opt->id,
+                        'group_name_snapshot' => $opt->group->name,
+                        'option_name_snapshot' => $opt->name,
+                        'price_delta_snapshot' => $opt->price_delta,
+                        'quantity' => $ml['quantity'],
+                    ]);
+                }
 
                 // Tandai serial terjual
                 $warrantyMonths = (int) ($product->warranty_months ?? 0);
@@ -290,7 +421,22 @@ class CheckoutService
                 ]);
             }
 
-            return $order->fresh();
+            // 8. Resto: audit status awal + routing dapur + konsumsi resep.
+            OrderStatusEvent::create([
+                'order_id' => $order->id,
+                'user_id' => $userId,
+                'from_status' => null,
+                'to_status' => $order->order_status,
+                'notes' => 'Order dibuat via '.($orderChannel === 'walk_in' ? ($order->order_type ?? 'walk_in') : $orderChannel).($diningTableId ? ' — meja #'.$diningTableId : ''),
+            ]);
+
+            $fresh = $order->fresh();
+            KitchenService::routeOrder($fresh);
+            if ($fresh->order_status === 'completed') {
+                RecipeService::consumeForOrder($fresh);
+            }
+
+            return $fresh->fresh();
         });
     }
 

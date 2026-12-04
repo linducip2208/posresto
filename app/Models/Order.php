@@ -198,11 +198,11 @@ class Order extends Model
 
     protected $fillable = [
         'order_number', 'client_uuid', 'parent_order_id', 'customer_id', 'outlet_id', 'user_id',
-        'subtotal', 'discount_amount', 'tax_amount', 'total_amount',
+        'subtotal', 'discount_amount', 'tax_amount', 'service_charge_amount', 'tip_amount', 'total_amount',
         'commission_amount', 'currency', 'exchange_rate', 'payment_status', 'order_status', 'notes',
-        'order_type', 'queue_number', 'deposit_amount', 'remaining_amount',
+        'order_type', 'order_channel', 'queue_number', 'guest_count', 'deposit_amount', 'remaining_amount',
         'is_installment', 'installment_period', 'installment_count',
-        'employee_id', 'order_notes',
+        'employee_id', 'order_notes', 'dining_table_id', 'table_session_id',
     ];
 
     protected function casts(): array
@@ -213,6 +213,9 @@ class Order extends Model
             'outlet_id' => 'integer',
             'user_id' => 'integer',
             'employee_id' => 'integer',
+            'dining_table_id' => 'integer',
+            'table_session_id' => 'integer',
+            'guest_count' => 'integer',
             'is_installment' => 'boolean',
             'installment_count' => 'integer',
             'deposit_amount' => 'decimal:2',
@@ -221,6 +224,8 @@ class Order extends Model
             'subtotal' => 'decimal:2',
             'discount_amount' => 'decimal:2',
             'tax_amount' => 'decimal:2',
+            'service_charge_amount' => 'decimal:2',
+            'tip_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
             'exchange_rate' => 'decimal:4',
         ];
@@ -289,5 +294,45 @@ class Order extends Model
     public function children(): HasMany
     {
         return $this->hasMany(Order::class, 'parent_order_id');
+    }
+
+    public function diningTable(): BelongsTo
+    {
+        return $this->belongsTo(DiningTable::class, 'dining_table_id');
+    }
+
+    public function tableSession(): BelongsTo
+    {
+        return $this->belongsTo(TableSession::class, 'table_session_id');
+    }
+
+    public function statusEvents(): HasMany
+    {
+        return $this->hasMany(OrderStatusEvent::class);
+    }
+
+    public function fulfillments(): HasMany
+    {
+        return $this->hasMany(OrderFulfillment::class);
+    }
+
+    public function cancellations(): HasMany
+    {
+        return $this->hasMany(OrderCancellation::class);
+    }
+
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(OrderRefund::class);
+    }
+
+    public function adjustments(): HasMany
+    {
+        return $this->hasMany(OrderAdjustment::class);
+    }
+
+    public function kitchenTickets(): HasMany
+    {
+        return $this->hasMany(KitchenTicket::class);
     }
 }

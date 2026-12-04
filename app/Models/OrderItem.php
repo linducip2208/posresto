@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class OrderItem extends Model
 {
@@ -14,6 +15,8 @@ class OrderItem extends Model
         'order_id', 'product_id', 'product_variant_id', 'serial_number',
         'quantity', 'unit_price', 'discount_percent',
         'discount_amount', 'subtotal',
+        'item_notes', 'production_status',
+        'product_name_snapshot', 'unit_price_snapshot', 'tax_snapshot', 'discount_snapshot',
     ];
 
     protected function casts(): array
@@ -43,5 +46,15 @@ class OrderItem extends Model
     public function productVariant(): BelongsTo
     {
         return $this->belongsTo(ProductVariant::class);
+    }
+
+    public function modifiers(): HasMany
+    {
+        return $this->hasMany(OrderItemModifier::class);
+    }
+
+    public function kitchenTicketItems(): HasMany
+    {
+        return $this->hasMany(KitchenTicketItem::class);
     }
 }

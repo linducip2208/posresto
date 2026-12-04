@@ -16,7 +16,18 @@ class RawMaterial extends Model
     protected $fillable = [
         'name', 'code', 'outlet_id', 'unit_id',
         'cost_per_unit', 'current_stock', 'min_stock', 'active',
+        'category', 'is_semi_finished', 'valuation_method',
+        'track_batch', 'track_expiry', 'allow_negative',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'cost_per_unit' => 'decimal:2', 'current_stock' => 'decimal:2', 'min_stock' => 'decimal:2',
+            'active' => 'boolean', 'is_semi_finished' => 'boolean',
+            'track_batch' => 'boolean', 'track_expiry' => 'boolean', 'allow_negative' => 'boolean',
+        ];
+    }
 
     public function outlet(): BelongsTo
     {

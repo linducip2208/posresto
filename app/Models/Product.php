@@ -157,6 +157,7 @@ class Product extends Model
         'bin_location_id',
         'min_stock', 'max_stock', 'current_stock', 'image',
         'has_variants', 'serial_tracking', 'warranty_months', 'active', 'expired_date',
+        'is_menu_item', 'menu_type', 'preparation_time', 'is_sold_out', 'is_combo',
     ];
 
     protected $appends = ['image_url'];
@@ -299,5 +300,30 @@ class Product extends Model
     public function supplierReturnItems(): HasMany
     {
         return $this->hasMany(SupplierReturnItem::class);
+    }
+
+    public function modifierGroups(): HasMany
+    {
+        return $this->hasMany(MenuItemModifierGroup::class);
+    }
+
+    public function stations(): HasMany
+    {
+        return $this->hasMany(MenuItemStation::class);
+    }
+
+    public function channelPrices(): HasMany
+    {
+        return $this->hasMany(MenuChannelPrice::class);
+    }
+
+    public function availability(): HasMany
+    {
+        return $this->hasMany(MenuAvailability::class);
+    }
+
+    public function recipeHeaders(): HasMany
+    {
+        return $this->hasMany(RecipeHeader::class);
     }
 }
