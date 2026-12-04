@@ -3,6 +3,27 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.15.0] - 2026-12-05
+
+### Transformasi Resto (fondasi operasional)
+- Database (forward-only, 140 tabel): dining areas/tables/sessions/status-events,
+  reservasi + tamu, waiting list, table merge, modifier/kombo/channel-price/
+  availability, kitchen stations/tickets(+items/events)/station-users/printer,
+  perluasan orders (meja, sesi, channel, service charge, tip) & order_items
+  (catatan, status produksi, snapshot), order modifiers/events/fulfillment/
+  cancellation/refund/adjustment, recipe headers/versions/preparations,
+  ingredient batches/movements (ledger FIFO/FEFO), inventory locations,
+  food wastage. Seeder `RestaurantStarterSeeder` (idempotent).
+- Checkout: channel resto, validasi sesi meja, harga channel, modifier
+  tervalidasi server-side, service charge % + tip, snapshot historis,
+  audit status, auto-routing KDS, konsumsi resep idempotent.
+- UI: 5 halaman fungsional (floor-plan, kitchen-display, reservations,
+  menu-modifiers, recipes) + 16 aksi tulis + menu nav Resto desktop/mobile.
+- API v1 aditif: 16 endpoint resto + field resto opsional di orders/sync-batch
+  (kontrak Flutter lama utuh).
+- Tes: 428 hijau (17 skenario resto baru); 2 asersi retail-only lama
+  dimutakhirkan ke perilaku resto yang ditentukan.
+
 ## [2.14.0] - 2026-12-04
 
 ### Finalisasi (audit otonom penuh)

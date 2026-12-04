@@ -153,6 +153,23 @@ Route::prefix('v1')->group(function () {
         Route::post('/payment/create', [PaymentGatewayController::class, 'createTransaction']);
         Route::post('/payment/status', [PaymentGatewayController::class, 'checkStatus']);
         Route::get('/payment/presets', [PaymentGatewayController::class, 'presets']);
+
+        // Resto: menu, meja, dapur, resep (aditif)
+        Route::get('/resto/menu', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'menu']);
+        Route::get('/resto/modifiers', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'modifiers']);
+        Route::get('/resto/tables', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'tables']);
+        Route::post('/resto/sessions/open', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'openSession']);
+        Route::post('/resto/sessions/{id}/close', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'closeSession']);
+        Route::post('/resto/sessions/{id}/transfer', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'transferSession']);
+        Route::get('/resto/reservations', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'reservations']);
+        Route::get('/resto/kitchen/stations', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'stations']);
+        Route::get('/resto/kitchen/tickets', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'tickets']);
+        Route::post('/resto/kitchen/tickets/{id}/advance', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'advanceTicket']);
+        Route::post('/resto/kitchen/tickets/{id}/recall', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'recallTicket']);
+        Route::get('/resto/recipes', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'recipes']);
+        Route::post('/resto/recipes/versions/{id}/calculate', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'calculateRecipe']);
+        Route::get('/resto/ingredients', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'ingredients']);
+        Route::get('/resto/ingredients/batches', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'ingredientBatches']);
     });
 });
 

@@ -1,0 +1,38 @@
+# Restaurant API — POS RESTO (v1, aditif)
+
+Base: `/api/v1` (auth `auth:api`, throttle 120/mnt). Semua endpoint resto
+memakai isolasi outlet: `outlet_id` tidak valid/asing → 403.
+
+## Order (diperluas, kompatibel mundur)
+- `POST /orders` + field resto opsional: `order_channel`
+  (walk_in/dine_in/takeaway/pickup/delivery/qr/counter/waiter/online),
+  `dining_table_id`, `table_session_id`, `guest_count`,
+  `service_charge_percent`, `tip_amount`,
+  `items[].item_notes`, `items[].modifiers[]` (`modifier_option_id`, `quantity`).
+- `POST /orders/sync-batch` mendukung field resto yang sama per entri.
+- Respons order kini memuat `order_channel`, `service_charge_amount`,
+  `tip_amount`, `dining_table_id`, `table_session_id`, snapshot item.
+
+## Resto
+- `GET /resto/menu?outlet_id=&channel=dine_in` — menu aktif + harga channel,
+  modifier per item, stasiun dapur, flag sold-out.
+- `GET /resto/modifiers?outlet_id=`
+- `GET /resto/tables?outlet_id=` — area + meja + status.
+- `POST /resto/sessions/open` — `dining_table_id`, `guest_count?`.
+- `POST /resto/sessions/{id}/close`, `POST /resto/sessions/{id}/transfer`.
+- `GET /resto/reservations?outlet_id=&date=`
+- `GET /resto/kitchen/stations?outlet_id=`
+- `GET /resto/kitchen/tickets?outlet_id=&station_id=&status=`
+- `POST /resto/kitchen/tickets/{id}/advance` (`to`: accepted/preparing/ready/served/cancelled)
+- `POST /resto/kitchen/tickets/{id}/recall`
+- `GET /resto/recipes`, `POST /resto/recipes/versions/{id}/calculate`
+- `GET /resto/ingredients?outlet_id=`, `GET /resto/ingredients/batches?outlet_id=`
+
+## Web UI
+- `/app/floor-plan`, `/app/kitchen-display` (refresh 60 dtk),
+  `/app/reservations`, `/app/menu-modifiers`, `/app/recipes`.
+- Aksi tulis: `POST /app/resto/*` (16 rute, session auth + outlet check).
+
+## Kontrak yang TIDAK berubah
+Endpoint retail/Flutter lama (products, orders, payments, inventory,
+purchase, loyalty, reports) tetap sama; field resto semuanya opsional.

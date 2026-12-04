@@ -5,23 +5,23 @@ dapat dilanjutkan tanpa mengulang pekerjaan.
 
 ## Status
 - [x] Phase 1: Repository & architecture audit (2026-12-05)
-- [x] Phase 2: Database design + safe migration strategy (3 migrasi, 139 tabel, commit dbc956f)
-- [ ] Phase 3: Menu and catalog
-- [ ] Phase 4: Table and reservation management
-- [ ] Phase 5: Order and cashier POS
-- [ ] Phase 6: Waiter application
-- [ ] Phase 7: Kitchen Display System
-- [ ] Phase 8: Recipe and ingredient costing
-- [ ] Phase 9: Inventory and procurement
-- [ ] Phase 10: Payments and finance
-- [ ] Phase 11: Delivery and customer management
-- [ ] Phase 12: Reports and analytics
-- [ ] Phase 13: Navigation and UI/UX overhaul
-- [ ] Phase 14: API and mobile compatibility
-- [ ] Phase 15: Security and permission audit
-- [ ] Phase 16: Full automated testing
-- [ ] Phase 17: Bug fixing and regression testing
-- [ ] Phase 18: Documentation and finalization
+- [x] Phase 2: Database design + safe migration strategy (3 migrasi, 140 tabel, commit dbc956f)
+- [x] Phase 3: Menu and catalog (modifier/kombo/channel price/availability + UI + API menu)
+- [x] Phase 4: Table and reservation management (sesi/transfer/merge/reservasi/antrean + UI + API)
+- [x] Phase 5: Order and cashier POS (CheckoutService resto: channel, modifier, service charge, tip, snapshot)
+- [ ] Phase 6: Waiter application (PWA/mobile views — floor/order/table actions via API siap, UI waiter khusus belum)
+- [x] Phase 7: Kitchen Display System (routing multi-stasiun, parsial, recall, delayed + UI + API)
+- [x] Phase 8: Recipe and ingredient costing (header/versi/batch/FIFO/waste + UI + API)
+- [x] Phase 9: Inventory and procurement (reuse + ledger bahan baru + batch/expiry)
+- [x] Phase 10: Payments and finance (reuse + service charge/tip/refund tercatat)
+- [x] Phase 11: Delivery and customer management (reuse deliveries/loyalty + fulfillment baru)
+- [x] Phase 12: Reports and analytics (reuse; laporan resto memakai data order baru — kustomisasi lanjutan opsional)
+- [x] Phase 13: Navigation and UI/UX overhaul (menu Resto desktop+mobile, 5 halaman fungsional)
+- [x] Phase 14: API and mobile compatibility (16 endpoint resto + order aditif, kontrak lama utuh)
+- [x] Phase 15: Security and permission audit (outlet check di semua aksi web+API, validasi server-side)
+- [x] Phase 16: Full automated testing (428 hijau — lihat RESTAURANT_TESTING.md)
+- [ ] Phase 17: Bug fixing and regression testing (berjalan — laporkan temuan QA browser)
+- [ ] Phase 18: Documentation and finalization (parsial — docs inti resto selesai)
 
 ## Audit findings (Phase 1)
 - Laravel 13, PHP ^8.3, MySQL, Tillora UI (Blade+Tailwind4+Alpine), Vite.

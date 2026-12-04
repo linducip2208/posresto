@@ -87,24 +87,28 @@ class PosP3Test extends TestCase
         $this->assertEquals(2000, (float) $order->discount_amount);
         $this->assertEquals(18000, (float) $order->total_amount);
         $this->assertStringContainsString('promo', (string) $order->notes);
-        // Ritel murni: tidak ada lagi tabel kitchen_tickets.
-        $this->assertFalse(Schema::hasTable('kitchen_tickets'));
+        // POS Resto: setiap checkout merutekan tiket dapur (KDS).
+        $this->assertTrue(Schema::hasTable('kitchen_tickets'));
+        $this->assertDatabaseHas('kitchen_tickets', ['order_id' => $order->id]);
     }
 
-    public function test_restaurant_routes_are_gone(): void
+    public function test_restaurant_legacy_tables_stay_gone_new_domain_exists(): void
     {
         ['outlet' => $outlet, 'product' => $p] = $this->ctx();
 
-        // QR self-order restoran sudah dihapus → 404.
+        // Legacy QR route restoran lama tetap tidak ada (QR baru via order_channel=qr).
         $res = $this->postJson("/menu/{$outlet->id}/order", [
             'items' => [['product_id' => $p->id, 'quantity' => 2]],
         ]);
         $res->assertNotFound();
 
-        // Tabel restoran sudah tidak ada di database.
+        // Tabel legacy yang di-drop 2026_10_04 tetap tidak dihidupkan ulang —
+        // domain resto memakai nama baru (dining_*, kitchen_*, reservations).
         $this->assertFalse(Schema::hasTable('tables'));
         $this->assertFalse(Schema::hasTable('table_areas'));
-        $this->assertFalse(Schema::hasTable('reservations'));
+        $this->assertTrue(Schema::hasTable('dining_tables'));
+        $this->assertTrue(Schema::hasTable('kitchen_tickets'));
+        $this->assertTrue(Schema::hasTable('reservations'));
     }
 
     public function test_forecast_api_returns_data(): void

@@ -1,0 +1,226 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Models\DiningArea;
+use App\Models\DiningTable;
+use App\Models\IngredientBatch;
+use App\Models\KitchenStation;
+use App\Models\KitchenTicket;
+use App\Models\ModifierGroup;
+use App\Models\Product;
+use App\Models\RawMaterial;
+use App\Models\RecipeHeader;
+use App\Models\RecipeVersion;
+use App\Models\Reservation;
+use App\Models\TableSession;
+use App\Services\KitchenService;
+use App\Services\RecipeService;
+use App\Services\TableService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Endpoint resto v1 (aditif, kompatibel mundur).
+ * Semua endpoint di-scope outlet user; lintas outlet → 403.
+ */
+class RestaurantController extends Controller
+{
+    protected function outletOrFail(Request $request, ?int $outletId): int
+    {
+        $id = $outletId ?: (int) $request->get('outlet_id', 0);
+        $ids = $request->user()->getAccessibleOutletIds();
+        if ($id <= 0) {
+            $id = (int) ($ids[0] ?? 0);
+        }
+        abort_if($id <= 0, 422, 'Outlet wajib dipilih.');
+        if (! $request->user()->hasPermission('*') && ! in_array($id, $ids, true)) {
+            abort(403, 'Anda tidak memiliki akses ke outlet ini.');
+        }
+
+        return $id;
+    }
+
+    // ── Menu ─────────────────────────────────────────────
+    public function menu(Request $request): JsonResponse
+    {
+        $outletId = $this->outletOrFail($request, null);
+        $channel = (string) $request->get('channel', 'dine_in');
+
+        $items = Product::with(['modifierGroups.modifierGroup.options', 'stations.station', 'channelPrices'])
+            ->where('active', true)
+            ->where('is_menu_item', true)
+            ->where(function ($q) use ($outletId) {
+                $q->whereNull('outlet_id')->orWhere('outlet_id', $outletId);
+            })
+            ->orderBy('name')->take(500)->get()
+            ->map(function ($p) use ($channel) {
+                $channelPrice = $p->channelPrices->firstWhere('channel', $channel)?->price;
+                $modifiers = $p->modifierGroups->map(fn ($m) => [
+                    'id' => $m->modifierGroup->id,
+                    'name' => $m->modifierGroup->name,
+                    'selection_type' => $m->modifierGroup->selection_type,
+                    'required' => (bool) $m->modifierGroup->required,
+                    'max_select' => (int) $m->modifierGroup->max_select,
+                    'options' => $m->modifierGroup->options->map(fn ($o) => [
+                        'id' => $o->id, 'name' => $o->name, 'price_delta' => (float) $o->price_delta,
+                    ])->values(),
+                ])->values();
+
+                return [
+                    'id' => $p->id, 'name' => $p->name,
+                    'price' => $channelPrice !== null ? (float) $channelPrice : (float) $p->selling_price,
+                    'base_price' => (float) $p->selling_price,
+                    'category_id' => $p->category_id, 'image_url' => $p->image_url,
+                    'is_sold_out' => (bool) $p->is_sold_out,
+                    'preparation_time' => (int) $p->preparation_time,
+                    'stations' => $p->stations->map(fn ($s) => ['id' => $s->kitchen_station_id, 'name' => $s->station?->name])->values(),
+                    'modifiers' => $modifiers,
+                ];
+            });
+
+        return response()->json(['data' => $items, 'meta' => ['channel' => $channel, 'count' => $items->count()]]);
+    }
+
+    public function modifiers(Request $request): JsonResponse
+    {
+        $outletId = $this->outletOrFail($request, null);
+        $groups = ModifierGroup::with('options')->where('active', true)
+            ->where(function ($q) use ($outletId) {
+                $q->whereNull('outlet_id')->orWhere('outlet_id', $outletId);
+            })->orderBy('sort_order')->get();
+
+        return response()->json(['data' => $groups]);
+    }
+
+    // ── Meja ─────────────────────────────────────────────
+    public function tables(Request $request): JsonResponse
+    {
+        $outletId = $this->outletOrFail($request, null);
+        $areas = DiningArea::with(['tables' => fn ($q) => $q->orderBy('sort_order')])
+            ->where('outlet_id', $outletId)->orderBy('sort_order')->get();
+
+        return response()->json(['data' => $areas]);
+    }
+
+    public function openSession(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'outlet_id' => 'nullable|integer|exists:outlets,id',
+            'dining_table_id' => 'required|integer|exists:dining_tables,id',
+            'guest_count' => 'nullable|integer|min:1|max:200',
+            'customer_name' => 'nullable|string|max:100',
+        ]);
+        $table = DiningTable::findOrFail($data['dining_table_id']);
+        $this->outletOrFail($request, $table->outlet_id);
+        $session = TableService::openSession($table, $data, (int) $request->user()->id);
+
+        return response()->json(['data' => $session->fresh()], 201);
+    }
+
+    public function closeSession(Request $request, int $id): JsonResponse
+    {
+        $session = TableSession::findOrFail($id);
+        $this->outletOrFail($request, $session->outlet_id);
+        TableService::closeSession($session, (int) $request->user()->id);
+
+        return response()->json(['data' => $session->fresh()]);
+    }
+
+    public function transferSession(Request $request, int $id): JsonResponse
+    {
+        $data = $request->validate(['dining_table_id' => 'required|integer|exists:dining_tables,id']);
+        $session = TableSession::findOrFail($id);
+        $target = DiningTable::findOrFail($data['dining_table_id']);
+        $this->outletOrFail($request, $session->outlet_id);
+        $this->outletOrFail($request, $target->outlet_id);
+        TableService::transferSession($session, $target, (int) $request->user()->id);
+
+        return response()->json(['data' => $session->fresh()]);
+    }
+
+    // ── Reservasi ────────────────────────────────────────
+    public function reservations(Request $request): JsonResponse
+    {
+        $outletId = $this->outletOrFail($request, null);
+        $date = $request->get('date', today()->toDateString());
+        $rows = Reservation::with('table')->where('outlet_id', $outletId)
+            ->where('reservation_date', $date)->latest()->take(200)->get();
+
+        return response()->json(['data' => $rows]);
+    }
+
+    // ── Dapur ────────────────────────────────────────────
+    public function stations(Request $request): JsonResponse
+    {
+        $outletId = $this->outletOrFail($request, null);
+
+        return response()->json(['data' => KitchenStation::where('outlet_id', $outletId)->orderBy('sort_order')->get()]);
+    }
+
+    public function tickets(Request $request): JsonResponse
+    {
+        $outletId = $this->outletOrFail($request, null);
+        $tickets = KitchenTicket::with(['items', 'station', 'order'])
+            ->where('outlet_id', $outletId)
+            ->when($request->filled('station_id'), fn ($q) => $q->where('kitchen_station_id', (int) $request->station_id))
+            ->when($request->filled('status'), fn ($q) => $q->where('status', (string) $request->status))
+            ->latest()->take(100)->get();
+
+        return response()->json(['data' => $tickets]);
+    }
+
+    public function advanceTicket(Request $request, int $id): JsonResponse
+    {
+        $data = $request->validate(['to' => 'required|string|in:accepted,preparing,ready,served,cancelled']);
+        $ticket = KitchenTicket::findOrFail($id);
+        $this->outletOrFail($request, $ticket->outlet_id);
+        KitchenService::advanceTicket($ticket, $data['to'], (int) $request->user()->id);
+
+        return response()->json(['data' => $ticket->fresh('items')]);
+    }
+
+    public function recallTicket(Request $request, int $id): JsonResponse
+    {
+        $ticket = KitchenTicket::findOrFail($id);
+        $this->outletOrFail($request, $ticket->outlet_id);
+        KitchenService::recallTicket($ticket, (int) $request->user()->id);
+
+        return response()->json(['data' => $ticket->fresh()]);
+    }
+
+    // ── Resep & bahan ────────────────────────────────────
+    public function recipes(Request $request): JsonResponse
+    {
+        $rows = RecipeHeader::with(['product', 'versions' => fn ($q) => $q->latest()->take(3)])
+            ->latest()->take(200)->get();
+
+        return response()->json(['data' => $rows]);
+    }
+
+    public function calculateRecipe(Request $request, int $id): JsonResponse
+    {
+        $version = RecipeVersion::findOrFail($id);
+        RecipeService::calculateVersionCost($version);
+
+        return response()->json(['data' => $version->fresh()]);
+    }
+
+    public function ingredients(Request $request): JsonResponse
+    {
+        $outletId = $this->outletOrFail($request, null);
+        $rows = RawMaterial::with('unit')->where('outlet_id', $outletId)->orderBy('name')->take(500)->get();
+
+        return response()->json(['data' => $rows]);
+    }
+
+    public function ingredientBatches(Request $request): JsonResponse
+    {
+        $outletId = $this->outletOrFail($request, null);
+        $rows = IngredientBatch::with('rawMaterial')->where('outlet_id', $outletId)
+            ->orderBy('expiry_date')->take(200)->get();
+
+        return response()->json(['data' => $rows]);
+    }
+}
