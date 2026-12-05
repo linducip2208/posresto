@@ -372,10 +372,16 @@ class RetailStoreController extends Controller
         $v = $request->validate([
             'app_name' => ['required', 'string', 'max:100'],
             'serial_tracking_default' => ['required', 'in:none,optional,required'],
+            'tax_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'service_charge_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'delivery_flat_fee' => ['nullable', 'numeric', 'min:0', 'max:100000000'],
         ]);
 
         SystemSetting::setValue('app_name', $v['app_name']);
         SystemSetting::setValue('serial_tracking_default', $v['serial_tracking_default']);
+        SystemSetting::setValue('tax_percent', (string) ($v['tax_percent'] ?? SystemSetting::getValue('tax_percent', '0')));
+        SystemSetting::setValue('service_charge_percent', (string) ($v['service_charge_percent'] ?? SystemSetting::getValue('service_charge_percent', '0')));
+        SystemSetting::setValue('delivery_flat_fee', (string) ($v['delivery_flat_fee'] ?? SystemSetting::getValue('delivery_flat_fee', '0')));
 
         return back()->with('success', 'Pengaturan berhasil disimpan.');
     }

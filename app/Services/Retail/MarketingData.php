@@ -296,6 +296,9 @@ class MarketingData
             'orderTypes' => SystemSetting::getOrderTypes(),
             'serialDefault' => SystemSetting::getSerialTrackingDefault(),
             'logoUrl' => SystemSetting::getLogoUrl(),
+            'taxPercent' => (float) SystemSetting::getValue('tax_percent', '0'),
+            'serviceChargePercent' => (float) SystemSetting::getValue('service_charge_percent', '0'),
+            'deliveryFlatFee' => (float) SystemSetting::getValue('delivery_flat_fee', '0'),
         ];
     }
 

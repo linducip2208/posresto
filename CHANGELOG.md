@@ -3,6 +3,13 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.22.0] - 2026-12-05
+
+### Pengaturan resto di UI
+- Pengaturan umum: pajak %, service charge %, ongkir flat (tersimpan +
+  langsung dipakai checkout) + tes.
+- Suite 450 hijau.
+
 ## [2.21.0] - 2026-12-05
 
 ### Delivery + dapur + QR modifier

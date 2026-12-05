@@ -33,6 +33,9 @@
                     <li><span><i class="legend-dot" style="background: var(--app-primary);"></i>Nama aplikasi</span><strong>{{ $appName }}</strong></li>
                     <li><span><i class="legend-dot" style="background: #06B6D4;"></i>Tipe order</span><strong>{{ collect($orderTypes)->pluck('label')->join(', ') }}</strong></li>
                     <li><span><i class="legend-dot" style="background: #10B981;"></i>Serial tracking default</span><strong>{{ $serialDefault }}</strong></li>
+                    <li><span><i class="legend-dot" style="background: #F59E0B;"></i>Pajak (%)</span><strong>{{ $taxPercent }}</strong></li>
+                    <li><span><i class="legend-dot" style="background: #EF4444;"></i>Service charge (%)</span><strong>{{ $serviceChargePercent }}</strong></li>
+                    <li><span><i class="legend-dot" style="background: #8B5CF6;"></i>Ongkir flat (Rp)</span><strong>{{ number_format($deliveryFlatFee, 0, ',', '.') }}</strong></li>
                 </ul>
             </div>
         </div>
@@ -56,6 +59,11 @@
                             @endforeach
                         </select>
                         @error('serial_tracking_default')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-4"><label class="form-label" for="sgTax">Pajak (%)</label><input id="sgTax" name="tax_percent" type="number" min="0" max="100" step="0.01" class="form-control" value="{{ old('tax_percent', $taxPercent) }}"></div>
+                        <div class="col-4"><label class="form-label" for="sgSc">Service charge (%)</label><input id="sgSc" name="service_charge_percent" type="number" min="0" max="100" step="0.01" class="form-control" value="{{ old('service_charge_percent', $serviceChargePercent) }}"></div>
+                        <div class="col-4"><label class="form-label" for="sgFee">Ongkir flat (Rp)</label><input id="sgFee" name="delivery_flat_fee" type="number" min="0" step="500" class="form-control" value="{{ old('delivery_flat_fee', $deliveryFlatFee) }}"></div>
                     </div>
                     <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i>Simpan pengaturan</button>
                 </form>
