@@ -19,9 +19,9 @@ dapat dilanjutkan tanpa mengulang pekerjaan.
 - [x] Phase 13: Navigation and UI/UX overhaul (menu Resto desktop+mobile, 10 halaman fungsional)
 - [x] Phase 14: API and mobile compatibility (16 endpoint resto + order aditif, kontrak lama utuh)
 - [x] Phase 15: Security and permission audit (outlet check di semua aksi web+API, validasi server-side)
-- [x] Phase 16: Full automated testing (428 hijau — lihat RESTAURANT_TESTING.md)
-- [ ] Phase 17: Bug fixing and regression testing (berjalan — laporkan temuan QA browser)
-- [ ] Phase 18: Documentation and finalization (parsial — docs inti resto selesai)
+- [x] Phase 16: Full automated testing (454 hijau — lihat docs/audit/EXECUTION_PROGRESS.md)
+- [x] Phase 17: Bug fixing and regression testing (relasi-basi, race lock, validasi — suite tetap hijau)
+- [x] Phase 18: Documentation and finalization (audit set + panduan komersial + FINAL_RELEASE_REPORT)
 
 ## Audit findings (Phase 1)
 - Laravel 13, PHP ^8.3, MySQL, Tillora UI (Blade+Tailwind4+Alpine), Vite.
