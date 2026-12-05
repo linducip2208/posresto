@@ -139,6 +139,15 @@ class RestaurantData
         $from = (string) ($r->get('from', today()->toDateString()));
         $to = (string) ($r->get('to', today()->toDateString()));
 
+        // Batas 93 hari seperti laporan existing (anti OOM).
+        try {
+            if (\Carbon\Carbon::parse($from)->diffInDays(\Carbon\Carbon::parse($to)) > 93) {
+                $from = $to;
+            }
+        } catch (\Throwable) {
+            $from = $to = today()->toDateString();
+        }
+
         $orders = static::applyOutlet(
             Order::with('user')->whereDate('created_at', '>=', $from)->whereDate('created_at', '<=', $to),
             $r

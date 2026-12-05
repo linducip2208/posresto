@@ -3,7 +3,7 @@
 Suite: PHPUnit 12, sqlite :memory:, `LICENSE_DEV_BYPASS=true`.
 
 ## Hasil terakhir
-428 tests / 1900 assertions — SEMUA HIJAU (42 detik).
+445 tests / 1994 assertions — SEMUA HIJAU.
 
 ## Tes resto baru (17)
 - `TableSessionTest` (3): buka sesi, tolak sesi ganda, transfer+merge,

@@ -28,14 +28,15 @@ memakai isolasi outlet: `outlet_id` tidak valid/asing → 403.
 - `GET /resto/recipes`, `POST /resto/recipes/versions/{id}/calculate`
 - `POST /resto/recipes`, `POST /resto/recipes/items`
 - `GET /resto/ingredients?outlet_id=`, `GET /resto/ingredients/batches?outlet_id=`
+- Total 17 endpoint resto (lihat `route:list --path=resto`).
 
 ## Web UI
 - `/app/floor-plan`, `/app/waiter`, `/app/kitchen-display` (refresh 60 dtk),
   `/app/reservations`, `/app/menu-modifiers`, `/app/recipes`,
   `/app/resto-reports`, `/app/ingredient-batches`, `/app/food-wastage`.
-- Aksi tulis: `POST /app/resto/*` (30+ rute, session auth + outlet check),
-  termasuk PIN waiter, distribusi tip, isi kombo, sold-out, harga channel,
-  jadwal tampil, batch/waste, merge sesi.
+- Aksi tulis: `POST/DELETE /app/resto/*` (26 aksi tulis + 2 halaman waiter,
+  session auth + outlet check), termasuk PIN waiter, distribusi tip,
+  isi kombo, sold-out, harga channel, jadwal tampil, batch/waste, merge sesi.
 - Publik tanpa login: `/qr/{outlet}/{meja?}` + order (throttle ketat).
 
 ## Kontrak yang TIDAK berubah
