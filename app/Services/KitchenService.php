@@ -207,8 +207,15 @@ class KitchenService
     protected static function nextTicketNumber(int $outletId): string
     {
         $date = now()->format('Ymd');
-        $count = KitchenTicket::where('outlet_id', $outletId)->whereDate('created_at', today())->count() + 1;
+        $base = KitchenTicket::where('outlet_id', $outletId)->whereDate('created_at', today())->count();
 
-        return sprintf('KDS-%d-%s-%04d', $outletId, $date, $count);
+        for ($i = 1; $i <= 5; $i++) {
+            $candidate = sprintf('KDS-%d-%s-%04d', $outletId, $date, $base + $i);
+            if (! KitchenTicket::where('ticket_number', $candidate)->exists()) {
+                return $candidate;
+            }
+        }
+
+        return sprintf('KDS-%d-%s-%04d-%s', $outletId, $date, $base + 1, strtoupper(substr(uniqid(), -4)));
     }
 }

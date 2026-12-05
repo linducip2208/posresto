@@ -22,12 +22,13 @@ class TableService
             throw ValidationException::withMessages(['dining_table_id' => 'Meja tidak aktif.']);
         }
 
-        $existing = TableSession::where('dining_table_id', $table->id)->where('status', 'open')->first();
-        if ($existing) {
-            throw ValidationException::withMessages(['dining_table_id' => 'Meja sudah dipakai sesi '.$existing->session_number.'.']);
-        }
-
         return DB::transaction(function () use ($table, $data, $userId) {
+            // Cek di dalam transaksi + kunci baris (anti race dua sesi paralel).
+            $existing = TableSession::where('dining_table_id', $table->id)->where('status', 'open')->lockForUpdate()->first();
+            if ($existing) {
+                throw ValidationException::withMessages(['dining_table_id' => 'Meja sudah dipakai sesi '.$existing->session_number.'.']);
+            }
+
             $session = TableSession::create([
                 'outlet_id' => $table->outlet_id,
                 'dining_table_id' => $table->id,
@@ -143,8 +144,16 @@ class TableService
     protected static function nextSessionNumber(int $outletId): string
     {
         $date = now()->format('Ymd');
-        $count = TableSession::where('outlet_id', $outletId)->whereDate('created_at', today())->count() + 1;
+        $base = TableSession::where('outlet_id', $outletId)->whereDate('created_at', today())->count();
 
-        return sprintf('TS-%d-%s-%03d', $outletId, $date, $count);
+        // Retry anti-race: nomor unik, tabrakan paralel dicoba ulang.
+        for ($i = 1; $i <= 5; $i++) {
+            $candidate = sprintf('TS-%d-%s-%03d', $outletId, $date, $base + $i);
+            if (! TableSession::where('session_number', $candidate)->exists()) {
+                return $candidate;
+            }
+        }
+
+        return sprintf('TS-%d-%s-%03d-%s', $outletId, $date, $base + 1, strtoupper(substr(uniqid(), -4)));
     }
 }
