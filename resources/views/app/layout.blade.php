@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title','Retail Dashboard') · {{ \App\Services\BrandService::name() }}</title>
+    <title>@yield('title','Resto Dashboard') · {{ \App\Services\BrandService::name() }}</title>
     <link rel="icon" href="{{ \App\Services\BrandService::faviconUrl() }}">
     {{-- PWA: manifest + ikon iOS + status bar warna tema --}}
     <link rel="manifest" href="{{ asset('manifest.json') }}">
@@ -60,7 +60,7 @@
             <a class="topbar-brand" href="{{ url('/app') }}" aria-label="Home">
                 @php($brandLogo = \App\Services\BrandService::logoUrl())
                 <span class="brand-mark"><img src="{{ $brandLogo ?: asset('app-assets/images/logo-mark.svg') }}" alt="" width="34" height="34"></span>
-                <span class="brand-text"><span class="brand-name">{{ \App\Services\BrandService::name() }}</span><span class="brand-sub">Retail OS</span></span>
+                <span class="brand-text"><span class="brand-name">{{ \App\Services\BrandService::name() }}</span><span class="brand-sub">Resto OS</span></span>
             </a>
             <span class="topbar-divider d-none d-md-block" aria-hidden="true"></span>
             <div class="dropdown store-selector d-none d-md-block">
@@ -101,7 +101,7 @@
                         </div>
                     </div>
                 </div>
-                <a class="topbar-icon-btn" href="{{ url('/app') }}" title="Retail dashboard"><i class="bi bi-grid-1x2"></i></a>
+                <a class="topbar-icon-btn" href="{{ url('/app') }}" title="Resto dashboard"><i class="bi bi-grid-1x2"></i></a>
                 <button class="topbar-icon-btn" type="button" data-theme-toggle title="Gelap / Terang"><i class="bi bi-moon-stars"></i></button>
                 <button class="topbar-icon-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#customizer" aria-controls="customizer" title="Customize"><i class="bi bi-palette2"></i></button>
                 <div class="dropdown topbar-profile">
@@ -115,7 +115,7 @@
                             <div class="min-w-0"><strong>{{ auth()->user()?->name }}</strong><small>{{ auth()->user()?->email }}</small></div>
                         </div>
                         <div class="profile-links">
-                            <a class="dropdown-item" href="{{ url('/app') }}"><i class="bi bi-speedometer2"></i>Retail dashboard</a>
+                            <a class="dropdown-item" href="{{ url('/app') }}"><i class="bi bi-speedometer2"></i>Resto dashboard</a>
                             <a class="dropdown-item" href="{{ url('/pos') }}"><i class="bi bi-upc-scan"></i>Buka POS</a>
                             <form method="POST" action="{{ url('/logout') }}" class="d-inline">@csrf<button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right"></i>Keluar</button></form>
                         </div>

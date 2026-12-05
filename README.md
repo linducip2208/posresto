@@ -1,6 +1,6 @@
-# POS Retail
+# POS Resto
 
-**Sistem Point of Sale untuk Toko Ritel** — aplikasi kasir + admin Tillora terintegrasi untuk mengelola toko ritel modern.
+**Sistem Point of Sale untuk Restoran** — aplikasi kasir resto + admin Tillora terintegrasi: floor plan, dapur (KDS), reservasi, resep & food cost, QR order, dan laporan resto.
 
 ![Laravel](https://img.shields.io/badge/Laravel-13.x-FF2D20?logo=laravel)
 ![PHP](https://img.shields.io/badge/PHP-8.3+-777BB4?logo=php)
@@ -13,7 +13,7 @@
 
 ## Overview
 
-POS Retail adalah sistem manajemen toko ritel lengkap yang mencakup:
+POS Resto adalah sistem manajemen restoran lengkap yang mencakup:
 
 - **Admin Panel (Web)** — dashboard, manajemen produk, stok, customer, supplier, laporan
 - **Kasir App (Android / Flutter)** — scan barcode, transaksi, cetak struk, hold order
@@ -46,8 +46,8 @@ POS Retail adalah sistem manajemen toko ritel lengkap yang mencakup:
 
 ```bash
 # 1. Clone repository
-git clone <repo-url> pos-retail
-cd pos-retail
+git clone <repo-url> posresto
+cd posresto
 
 # 2. Install dependencies
 composer install
@@ -60,7 +60,7 @@ php artisan key:generate
 
 # 4. Edit .env — set database credentials
 # DB_CONNECTION=mysql
-# DB_DATABASE=pos_retail
+# DB_DATABASE=posresto
 # DB_USERNAME=root
 # DB_PASSWORD=
 

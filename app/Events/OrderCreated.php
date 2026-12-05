@@ -17,7 +17,9 @@ class OrderCreated implements ShouldBroadcast
 
     public function __construct(Order $order)
     {
-        $this->order = $order->load(['customer', 'outlet', 'user', 'orderItems.product']);
+        // Clone: jangan mutasi instance asli (orderItems saat dispatch
+        // masih kosong — item dibuat setelah Order::create).
+        $this->order = (clone $order)->load(['customer', 'outlet', 'user', 'orderItems.product']);
     }
 
     public function broadcastOn(): array

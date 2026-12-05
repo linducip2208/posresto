@@ -53,7 +53,7 @@
             </div>
 
             <div class="relative text-white">
-                <h2 class="text-5xl font-extrabold leading-tight mb-4">Kelola Bisnis Retail<br>Dalam Satu Aplikasi</h2>
+                <h2 class="text-5xl font-extrabold leading-tight mb-4">Kelola Bisnis Resto<br>Dalam Satu Aplikasi</h2>
                 <p class="text-blue-200 text-lg leading-relaxed mb-10 max-w-md">Point of Sale lengkap dengan inventori, pembelian, laporan keuangan, dan program loyalitas pelanggan.</p>
                 <div class="grid grid-cols-3 gap-4 max-w-md">
                     <div class="bg-white/10 backdrop-blur p-4 rounded-2xl animate-fade-slide">

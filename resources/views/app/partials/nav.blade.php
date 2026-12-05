@@ -5,7 +5,7 @@
                             <a class="nav-link dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-current="true"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
                             <ul class="dropdown-menu nav-dropdown">
                                 <li class="dd-heading">Overview</li>
-                                <li><a class="dropdown-item nav-dd-item active" href="/app" aria-current="page"><span class="dd-icon"><i class="bi bi-speedometer2"></i></span><span><strong>Retail dashboard</strong><small>Today's sales, orders and alerts</small></span></a></li>
+                                <li><a class="dropdown-item nav-dd-item active" href="/app" aria-current="page"><span class="dd-icon"><i class="bi bi-speedometer2"></i></span><span><strong>Resto dashboard</strong><small>Today's sales, orders and alerts</small></span></a></li>
                                 @if(auth()->user() && auth()->user()->hasPermission('view-laporan'))
                                 <li><a class="dropdown-item nav-dd-item" href="/app/sales-overview"><span class="dd-icon"><i class="bi bi-graph-up-arrow"></i></span><span><strong>Sales overview</strong><small>Revenue, channels and basket size</small></span></a></li>
                                 <li><a class="dropdown-item nav-dd-item" href="/app/store-performance"><span class="dd-icon"><i class="bi bi-shop"></i></span><span><strong>Store performance</strong><small>Branch targets and comparisons</small></span></a></li>

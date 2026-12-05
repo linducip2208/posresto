@@ -140,7 +140,7 @@ class RestaurantData
         $to = (string) ($r->get('to', today()->toDateString()));
 
         $orders = static::applyOutlet(
-            Order::whereDate('created_at', '>=', $from)->whereDate('created_at', '<=', $to),
+            Order::with('user')->whereDate('created_at', '>=', $from)->whereDate('created_at', '<=', $to),
             $r
         )->get();
 

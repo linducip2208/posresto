@@ -37,9 +37,4 @@ class DiningTable extends Model
     {
         return $this->hasMany(TableStatusEvent::class);
     }
-
-    public function activeSession(): BelongsTo
-    {
-        return $this->belongsTo(TableSession::class, 'id', 'dining_table_id')->where('status', 'open')->latestOfMany();
-    }
 }

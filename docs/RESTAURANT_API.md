@@ -26,6 +26,7 @@ memakai isolasi outlet: `outlet_id` tidak valid/asing → 403.
 - `POST /resto/kitchen/tickets/{id}/advance` (`to`: accepted/preparing/ready/served/cancelled)
 - `POST /resto/kitchen/tickets/{id}/recall`
 - `GET /resto/recipes`, `POST /resto/recipes/versions/{id}/calculate`
+- `POST /resto/recipes`, `POST /resto/recipes/items`
 - `GET /resto/ingredients?outlet_id=`, `GET /resto/ingredients/batches?outlet_id=`
 
 ## Web UI

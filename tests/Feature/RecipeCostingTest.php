@@ -70,4 +70,27 @@ class RecipeCostingTest extends TestCase
         $this->expectException(\Illuminate\Validation\ValidationException::class);
         RecipeService::consumeForOrder($order->fresh());
     }
+
+    public function test_pending_lunas_memakai_resep_otomatis(): void
+    {
+        $outlet = Outlet::create(['name' => 'Outlet QR', 'code' => 'QRX', 'active' => true]);
+        $user = User::factory()->create(['role' => 'kasir']);
+        $user->outlets()->attach($outlet->id);
+        $unit = Unit::create(['name' => 'Gram', 'code' => 'GQR']);
+        $ayam = RawMaterial::create(['outlet_id' => $outlet->id, 'unit_id' => $unit->id, 'name' => 'Ayam', 'code' => 'RM-QR', 'cost_per_unit' => 100, 'current_stock' => 1000, 'active' => true]);
+        $menu = Product::create(['name' => 'QR Geprek', 'slug' => 'qr-'.uniqid(), 'sku' => 'SKU'.uniqid(), 'barcode' => '861'.random_int(1000000000, 9999999999), 'selling_price' => 15000, 'current_stock' => 99, 'active' => true, 'outlet_id' => $outlet->id]);
+        $header = RecipeHeader::create(['product_id' => $menu->id, 'name' => 'R QR', 'yield_quantity' => 1, 'status' => 'active']);
+        $version = RecipeVersion::create(['recipe_header_id' => $header->id, 'version_number' => 1, 'yield_quantity' => 1, 'status' => 'active']);
+        RecipeItem::create(['product_id' => $menu->id, 'raw_material_id' => $ayam->id, 'recipe_version_id' => $version->id, 'quantity' => 100]);
+
+        // Order QR pending: belum konsumsi.
+        $order = Order::create(['order_number' => 'ORD-QR-1', 'outlet_id' => $outlet->id, 'user_id' => $user->id, 'subtotal' => 15000, 'total_amount' => 15000, 'payment_status' => 'pending', 'order_status' => 'pending']);
+        OrderItem::create(['order_id' => $order->id, 'product_id' => $menu->id, 'quantity' => 1, 'unit_price' => 15000, 'subtotal' => 15000]);
+        $this->assertEquals(1000, (float) $ayam->fresh()->current_stock);
+
+        // Lunas belakangan → hook updated mengkonsumsi otomatis.
+        $order->update(['order_status' => 'completed', 'payment_status' => 'paid']);
+        $this->assertEquals(900, (float) $ayam->fresh()->current_stock);
+        $this->assertDatabaseHas('ingredient_movements', ['reference_type' => 'recipe_consume', 'reference_id' => $order->id]);
+    }
 }

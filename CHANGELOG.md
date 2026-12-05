@@ -3,6 +3,17 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.19.0] - 2026-12-05
+
+### Kebenaran data & identitas resto
+- Perbaikan akar: `OrderCreated` tidak lagi memutasi instance asli
+  (relasi basi orderItems kosong); hook konsumsi + cancel memakai fresh.
+- Order pending (QR/waiter) yang lunas belakangan kini memakai resep
+  otomatis via hook `updated` (idempotent, gagal stok hanya warning).
+- Rebrand UI: Resto dashboard/OS, login resto, README + APP_NAME POS Resto.
+- N+1 laporan resto; throttle PIN waiter.
+- Suite 442 hijau.
+
 ## [2.18.0] - 2026-12-05
 
 ### PIN waiter + distribusi tip

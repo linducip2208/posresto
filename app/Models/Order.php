@@ -48,6 +48,18 @@ class Order extends Model
             if ($order->wasChanged('order_status') && $order->order_status === 'completed') {
                 JournalService::postOrderRevenue($order);
                 ReferralService::awardIfEligible($order);
+                // QR/waiter pending → bayar belakangan: konsumsi resep saat lunas.
+                // Pakai fresh: instance pemanggil bisa membawa relasi basi
+                // (mis. orderItems ter-load kosong saat OrderCreated dispatch).
+                // Idempotent; stok kurang dicatat tanpa menggagalkan pembayaran.
+                try {
+                    $fresh = $order->fresh();
+                    if ($fresh) {
+                        \App\Services\RecipeService::consumeForOrder($fresh);
+                    }
+                } catch (\Throwable $e) {
+                    \Log::warning('Konsumsi resep tertunda untuk order #'.$order->order_number.': '.$e->getMessage());
+                }
             }
 
             if ($order->wasChanged('order_status') && $order->order_status === 'cancelled') {
@@ -58,6 +70,8 @@ class Order extends Model
 
     protected static function reverseOrderCancel(Order $order): void
     {
+        // Fresh dulu: instance pemanggil bisa membawa relasi basi.
+        $order = $order->fresh() ?? $order;
         $order->loadMissing('orderItems.product', 'orderItems.productVariant', 'payments', 'installments.schedules', 'taxInvoices', 'giftCardUsages.giftCard', 'loyaltyPoints.customer', 'paymentProofs', 'kitchenTickets.items');
 
         // Batalkan tiket dapur yang belum final agar KDS tidak memproses order batal.

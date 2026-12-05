@@ -2,7 +2,7 @@
         <div class="offcanvas-header">
             <a class="topbar-brand" href="/app" id="mobileNavLabel">
                 <span class="brand-mark"><img src="{{ \App\Services\BrandService::logoUrl() ?: '/app-assets/images/logo-mark.svg' }}" alt="" width="32" height="32"></span>
-                <span class="brand-text"><span class="brand-name">{{ \App\Services\BrandService::name() }}</span><span class="brand-sub">Retail OS</span></span>
+                <span class="brand-text"><span class="brand-name">{{ \App\Services\BrandService::name() }}</span><span class="brand-sub">Resto OS</span></span>
             </a>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
         </div>
@@ -33,7 +33,7 @@
                     </h2>
                     <div id="mnav-dashboard" class="accordion-collapse collapse show" data-bs-parent="#mobileNavAccordion">
                         <div class="accordion-body">
-                            <a class="mobile-nav-link active" href="/app"><i class="bi bi-speedometer2"></i>Retail dashboard</a>
+                            <a class="mobile-nav-link active" href="/app"><i class="bi bi-speedometer2"></i>Resto dashboard</a>
                             @if(auth()->user() && auth()->user()->hasPermission('view-laporan'))
                             <a class="mobile-nav-link" href="/app/sales-overview"><i class="bi bi-graph-up-arrow"></i>Sales overview</a>
                             <a class="mobile-nav-link" href="/app/store-performance"><i class="bi bi-shop"></i>Store performance</a>

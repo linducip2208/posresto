@@ -1,5 +1,5 @@
 @extends('app.layout')
-@section('title','Retail Dashboard')
+@section('title','Resto Dashboard')
 
 @section('content')
 @include('app.partials.dashboard-content')
