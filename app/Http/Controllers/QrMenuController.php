@@ -55,6 +55,9 @@ class QrMenuController extends Controller
             'items.*.product_id' => 'required|integer|exists:products,id',
             'items.*.quantity' => 'required|integer|min:1|max:20',
             'items.*.item_notes' => 'nullable|string|max:200',
+            'items.*.modifiers' => 'nullable|array|max:10',
+            'items.*.modifiers.*.modifier_option_id' => 'required|integer|exists:modifier_options,id',
+            'items.*.modifiers.*.quantity' => 'nullable|numeric|min:1|max:10',
         ]);
 
         $session = null;
@@ -81,6 +84,7 @@ class QrMenuController extends Controller
                 'product_id' => $product->id,
                 'quantity' => $raw['quantity'],
                 'item_notes' => $raw['item_notes'] ?? null,
+                'modifiers' => $raw['modifiers'] ?? [],
             ];
         }
         abort_if(empty($items), 422, 'Tidak ada menu valid yang dipesan.');

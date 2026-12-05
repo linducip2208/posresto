@@ -3,6 +3,15 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.21.0] - 2026-12-05
+
+### Delivery + dapur + QR modifier
+- Delivery: alamat wajib + ongkir flat setting; auto `deliveries` +
+  `order_fulfillments`; halaman `/app/delivery-orders` (kurir, maju status).
+- Stasiun dapur + printer bisa ditambah dari KDS.
+- QR tamu bisa pilih modifier (radio/checkbox); validasi server tetap.
+- Suite 449 hijau.
+
 ## [2.20.1] - 2026-12-05
 
 ### Rapian

@@ -619,12 +619,16 @@ Route::prefix('/app/resto')->middleware('auth')->name('resto.')->group(function 
     Route::get('/waiter/sessions/{id}', [App\Http\Controllers\RestaurantController::class, 'waiterSession'])->name('waiter.session');
     Route::post('/waiter/sessions/{id}/items', [App\Http\Controllers\RestaurantController::class, 'waiterAddItem'])->name('waiter.items');
     Route::post('/tips/distribute', [App\Http\Controllers\RestaurantController::class, 'distributeTip'])->name('tips.distribute');
+    Route::post('/deliveries/{id}/assign', [App\Http\Controllers\RestaurantController::class, 'assignDriver'])->name('deliveries.assign');
+    Route::post('/deliveries/{id}/advance', [App\Http\Controllers\RestaurantController::class, 'advanceDelivery'])->name('deliveries.advance');
     Route::post('/sessions/open', [App\Http\Controllers\RestaurantController::class, 'openSession'])->name('sessions.open');
     Route::post('/sessions/{id}/close', [App\Http\Controllers\RestaurantController::class, 'closeSession'])->name('sessions.close');
     Route::post('/sessions/{id}/transfer', [App\Http\Controllers\RestaurantController::class, 'transferSession'])->name('sessions.transfer');
     Route::post('/sessions/{id}/merge', [App\Http\Controllers\RestaurantController::class, 'mergeSessions'])->name('sessions.merge');
     Route::post('/kitchen/{id}/advance', [App\Http\Controllers\RestaurantController::class, 'advanceTicket'])->name('kitchen.advance');
     Route::post('/kitchen/{id}/recall', [App\Http\Controllers\RestaurantController::class, 'recallTicket'])->name('kitchen.recall');
+    Route::post('/kitchen/stations', [App\Http\Controllers\RestaurantController::class, 'storeStation'])->name('kitchen.stations.store');
+    Route::post('/kitchen/printers', [App\Http\Controllers\RestaurantController::class, 'storePrinter'])->name('kitchen.printers.store');
     Route::post('/kitchen-items/{id}', [App\Http\Controllers\RestaurantController::class, 'updateTicketItem'])->name('kitchen.item');
     Route::post('/reservations', [App\Http\Controllers\RestaurantController::class, 'storeReservation'])->name('reservations.store');
     Route::post('/reservations/{id}/status', [App\Http\Controllers\RestaurantController::class, 'updateReservationStatus'])->name('reservations.status');

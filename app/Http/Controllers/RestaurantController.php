@@ -94,6 +94,48 @@ class RestaurantController extends Controller
         return back()->with('success', 'Tiket '.$ticket->ticket_number.' → '.$data['to'].'.');
     }
 
+    // ── Dapur: stasiun & printer ─────────────────────────────
+    public function storeStation(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:100',
+            'code' => 'nullable|string|max:20',
+        ]);
+        $outletId = $this->defaultOutletId();
+        $this->authorizeOutlet($outletId);
+        \App\Models\KitchenStation::firstOrCreate(
+            ['outlet_id' => $outletId, 'code' => strtoupper($data['code'] ?? substr(preg_replace('/[^A-Za-z]/', '', $data['name']), 0, 5))],
+            ['name' => $data['name'], 'active' => true]
+        );
+
+        return back()->with('success', 'Stasiun dapur disimpan.');
+    }
+
+    public function storePrinter(Request $request)
+    {
+        $data = $request->validate([
+            'printer_name' => 'required|string|max:100',
+            'kitchen_station_id' => 'nullable|integer|exists:kitchen_stations,id',
+            'copies' => 'nullable|integer|min:1|max:5',
+        ]);
+        $outletId = $this->defaultOutletId();
+        $this->authorizeOutlet($outletId);
+        if (! empty($data['kitchen_station_id'])) {
+            $station = \App\Models\KitchenStation::findOrFail($data['kitchen_station_id']);
+            $this->authorizeOutlet($station->outlet_id);
+        }
+        \App\Models\KitchenPrinterSetting::create([
+            'outlet_id' => $outletId,
+            'kitchen_station_id' => $data['kitchen_station_id'] ?? null,
+            'printer_name' => $data['printer_name'],
+            'auto_print' => true,
+            'copies' => $data['copies'] ?? 1,
+            'active' => true,
+        ]);
+
+        return back()->with('success', 'Printer dapur disimpan.');
+    }
+
     public function recallTicket(int $id)
     {
         $ticket = KitchenTicket::findOrFail($id);
@@ -604,6 +646,37 @@ class RestaurantController extends Controller
         });
 
         return back()->with('success', 'Waste dicatat, stok berkurang.');
+    }
+
+    // ── Antar (delivery) ───────────────────────────────────
+    public function assignDriver(Request $request, int $id)
+    {
+        $data = $request->validate(['driver_id' => 'required|integer|exists:users,id']);
+        $delivery = \App\Models\Delivery::findOrFail($id);
+        $this->authorizeOutlet($delivery->outlet_id);
+        $delivery->update(['driver_id' => $data['driver_id']]);
+        $fulfillment = \App\Models\OrderFulfillment::where('order_id', $delivery->order_id)->where('fulfillment_type', 'delivery')->latest()->first();
+        $fulfillment?->update(['driver_id' => $data['driver_id'], 'status' => 'assigned', 'assigned_at' => now()]);
+
+        return back()->with('success', 'Kurir ditetapkan.');
+    }
+
+    public function advanceDelivery(int $id)
+    {
+        $delivery = \App\Models\Delivery::findOrFail($id);
+        $this->authorizeOutlet($delivery->outlet_id);
+        $next = match ($delivery->status) {
+            'pending' => ['status' => 'packed', 'packed_at' => now(), 'fstatus' => 'preparing'],
+            'packed' => ['status' => 'shipped', 'shipped_at' => now(), 'fstatus' => 'on_the_way'],
+            'shipped' => ['status' => 'delivered', 'delivered_at' => now(), 'fstatus' => 'delivered'],
+            default => null,
+        };
+        abort_if($next === null, 422, 'Pengiriman sudah final.');
+        $delivery->update(['status' => $next['status'], 'packed_at' => $next['packed_at'] ?? $delivery->packed_at, 'shipped_at' => $next['shipped_at'] ?? $delivery->shipped_at, 'delivered_at' => $next['delivered_at'] ?? $delivery->delivered_at]);
+        \App\Models\OrderFulfillment::where('order_id', $delivery->order_id)->where('fulfillment_type', 'delivery')
+            ->update(['status' => $next['fstatus'], 'completed_at' => $next['fstatus'] === 'delivered' ? now() : null]);
+
+        return back()->with('success', 'Pengiriman → '.$next['status'].'.');
     }
 
     // ── Resep ────────────────────────────────────────────

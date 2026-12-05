@@ -29,7 +29,16 @@ footer .row{max-width:640px;margin:0 auto}
 @foreach($items as $m)
 <div class="card" data-item="{{ $m->id }}" data-price="{{ $m->selling_price }}" data-name="{{ $m->name }}">
     <div class="row"><span class="name">{{ $m->name }}</span><span class="price">Rp {{ number_format($m->selling_price,0,',','.') }}</span></div>
-    @if($m->modifierGroups->count())<div class="mods">Opsi: {{ $m->modifierGroups->map(fn($g)=>$g->modifierGroup->name)->join(', ') }} (pilih di kasir/waiter)</div>@endif
+    @foreach($m->modifierGroups as $mg)
+    @php $g = $mg->modifierGroup; @endphp
+    @if($g && $g->active)
+    <div class="mods"><strong>{{ $g->name }}</strong>{{ $g->required ? ' (wajib)' : '' }}<br>
+        @foreach($g->options->where('active', true) as $o)
+        <label style="display:block;font-size:13px;margin:2px 0"><input type="{{ $g->selection_type === 'multiple' ? 'checkbox' : 'radio' }}" name="mod_{{ $m->id }}_{{ $g->id }}" value="{{ $o->id }}" data-mid="{{ $m->id }}"> {{ $o->name }}{{ $o->price_delta > 0 ? ' (+Rp '.number_format($o->price_delta,0,',','.').')' : '' }}</label>
+        @endforeach
+    </div>
+    @endif
+    @endforeach
     <div class="qty"><button type="button" onclick="ch({{ $m->id }},-1)">−</button><input id="q{{ $m->id }}" value="0" inputmode="numeric" readonly><button type="button" onclick="ch({{ $m->id }},1)">+</button></div>
     <input class="note" id="n{{ $m->id }}" placeholder="Catatan (mis. es sedikit)" maxlength="200">
 </div>
@@ -44,8 +53,13 @@ function ch(id,d){var e=document.getElementById('q'+id);e.value=Math.max(0,Math.
 function sum(){var t=0,n=0;document.querySelectorAll('[data-item]').forEach(function(c){var q=parseInt(document.getElementById('q'+c.dataset.item).value||'0');n+=q;t+=q*parseFloat(c.dataset.price);});document.getElementById('cartBtn').textContent='Pesan ('+n+') • Rp '+t.toLocaleString('id-ID');}
 function send(){
     var items=[];document.querySelectorAll('[data-item]').forEach(function(c){
-        var q=parseInt(document.getElementById('q'+c.dataset.item).value||'0');
-        if(q>0)items.push({product_id:parseInt(c.dataset.item),quantity:q,item_notes:document.getElementById('n'+c.dataset.item).value||null});
+        var id=c.dataset.item;
+        var q=parseInt(document.getElementById('q'+id).value||'0');
+        if(q>0){
+            var mods=[];
+            document.querySelectorAll('input[data-mid="'+id+'"]:checked').forEach(function(el){mods.push({modifier_option_id:parseInt(el.value),quantity:1});});
+            items.push({product_id:parseInt(id),quantity:q,item_notes:document.getElementById('n'+id).value||null,modifiers:mods});
+        }
     });
     if(!items.length){alert('Pilih menu dulu.');return;}
     fetch('',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},body:JSON.stringify({customer_name:document.getElementById('buyer').value||null,table_code:'{{ $table?->code }}',items:items})})

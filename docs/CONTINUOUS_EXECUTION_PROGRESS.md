@@ -14,7 +14,7 @@ dapat dilanjutkan tanpa mengulang pekerjaan.
 - [x] Phase 8: Recipe and ingredient costing (header/versi/batch/FIFO/waste + UI + API)
 - [x] Phase 9: Inventory and procurement (reuse + ledger bahan baru + batch/expiry)
 - [x] Phase 10: Payments and finance (reuse + service charge/tip tercatat + distribusi tip)
-- [x] Phase 11: Delivery and customer management (reuse deliveries/loyalty + fulfillment baru)
+- [x] Phase 11: Delivery and customer management (delivery terintegrasi + kurir + UI; reuse loyalty)
 - [x] Phase 12: Reports and analytics (laporan resto channel/jam/menu/pelayan + reuse laporan existing)
 - [x] Phase 13: Navigation and UI/UX overhaul (menu Resto desktop+mobile, 10 halaman fungsional)
 - [x] Phase 14: API and mobile compatibility (16 endpoint resto + order aditif, kontrak lama utuh)

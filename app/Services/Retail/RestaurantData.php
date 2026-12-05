@@ -80,8 +80,9 @@ class RestaurantData
             'ready' => KitchenTicket::where('status', 'ready')->count(),
             'delayed' => KitchenTicket::where('is_delayed', true)->whereIn('status', ['new', 'accepted', 'preparing'])->count(),
         ];
+        $printers = \App\Models\KitchenPrinterSetting::with('station')->latest()->take(50)->get();
 
-        return compact('stations', 'tickets', 'stats', 'stationId', 'status');
+        return compact('stations', 'tickets', 'stats', 'stationId', 'status', 'printers');
     }
 
     public static function reservations(Request $r): array
@@ -215,5 +216,27 @@ class RestaurantData
         $materials = \App\Models\RawMaterial::with('unit')->orderBy('name')->take(300)->get();
 
         return compact('records', 'materials');
+    }
+
+    public static function deliveries(Request $r): array
+    {
+        $status = (string) $r->get('status', 'active');
+        $deliveries = static::applyOutlet(
+            \App\Models\Delivery::with(['order', 'driver'])->latest()->take(150),
+            $r
+        )->get();
+        if ($status === 'active') {
+            $deliveries = $deliveries->whereNotIn('status', ['delivered', 'cancelled']);
+        } elseif ($status !== 'all') {
+            $deliveries = $deliveries->where('status', $status);
+        }
+        $drivers = \App\Models\User::where('active', true)->orderBy('name')->take(200)->get(['id', 'name']);
+        $stats = [
+            'pending' => \App\Models\Delivery::where('status', 'pending')->count(),
+            'on_the_way' => \App\Models\Delivery::whereIn('status', ['packed', 'shipped'])->count(),
+            'delivered' => \App\Models\Delivery::where('status', 'delivered')->count(),
+        ];
+
+        return compact('deliveries', 'drivers', 'stats', 'status');
     }
 }

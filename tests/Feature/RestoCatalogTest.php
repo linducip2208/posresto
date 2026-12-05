@@ -49,6 +49,7 @@ class RestoCatalogTest extends TestCase
         $pm = \App\Models\PaymentMethod::create(['name' => 'Tunai', 'code' => 'CC', 'active' => true]);
         $order = app(\App\Services\CheckoutService::class)->checkout([
             'outlet_id' => $outlet->id, 'order_channel' => 'delivery',
+            'delivery_address' => 'Jl. Tes 1',
             'items' => [['product_id' => $p2->id, 'quantity' => 1]],
             'payments' => [['payment_method_id' => $pm->id, 'amount' => 7000]],
         ], $user->id);

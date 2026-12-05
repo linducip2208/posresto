@@ -36,6 +36,10 @@
                                         <span class="mega-icon"><i class="bi bi-calendar-check"></i></span>
                                         <span class="mega-text"><strong>Reservasi & antrean</strong><span>Booking & waiting list</span></span>
                                     </a>
+                                    <a class="mega-link" href="/app/delivery-orders">
+                                        <span class="mega-icon"><i class="bi bi-truck"></i></span>
+                                        <span class="mega-text"><strong>Delivery</strong><span>Kurir & status antar</span></span>
+                                    </a>
                                 </div>
                                 <div class="mega-col">
                                     <div class="mega-title">Menu & resep</div>

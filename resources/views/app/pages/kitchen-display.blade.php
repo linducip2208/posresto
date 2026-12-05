@@ -34,6 +34,28 @@
 @if(session('error'))<div class="alert alert-danger">{{ session('error') }}</div>@endif
 @if($errors->any())<div class="alert alert-danger"><ul class="mb-0">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
 
+<div class="row g-app mb-3">
+    <div class="col-xl-6">
+        <div class="card"><div class="card-body py-2">
+            <form method="POST" action="/app/resto/kitchen/stations" class="d-flex gap-2">@csrf
+                <input name="name" class="form-control" placeholder="Stasiun baru (mis. Grill)" required maxlength="100">
+                <input name="code" class="form-control" placeholder="Kode" maxlength="20" style="max-width:110px">
+                <button class="btn btn-outline-primary" type="submit">Tambah</button>
+            </form>
+        </div></div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card"><div class="card-body py-2">
+            <form method="POST" action="/app/resto/kitchen/printers" class="d-flex gap-2">@csrf
+                <select name="kitchen_station_id" class="form-select"><option value="">Semua stasiun</option>@foreach($stations as $st)<option value="{{ $st->id }}">{{ $st->name }}</option>@endforeach</select>
+                <input name="printer_name" class="form-control" placeholder="Nama printer" required maxlength="100">
+                <button class="btn btn-outline-primary" type="submit">Printer</button>
+            </form>
+            @if($printers->count())<div class="small text-muted mt-1">Printer: {{ $printers->map(fn($p)=>($p->station?->name ?? 'Semua').' → '.$p->printer_name)->join(', ') }}</div>@endif
+        </div></div>
+    </div>
+</div>
+
 <div class="row g-app mb-4">
     <div class="col-6 col-xl-3"><div class="card kpi-card grad-indigo"><div class="kpi-top"><div class="min-w-0"><div class="kpi-label">Baru / diterima</div><div class="kpi-value">{{ number_format($stats['new']) }}</div></div><span class="icon-box tone-primary"><i class="bi bi-bell"></i></span></div></div></div>
     <div class="col-6 col-xl-3"><div class="card kpi-card grad-amber"><div class="kpi-top"><div class="min-w-0"><div class="kpi-label">Dimasak</div><div class="kpi-value">{{ number_format($stats['preparing']) }}</div></div><span class="icon-box tone-warning"><i class="bi bi-fire"></i></span></div></div></div>

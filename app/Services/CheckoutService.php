@@ -37,6 +37,7 @@ class CheckoutService
      *   'customer_id'=>?int,'employee_id'=>?int,
      *   'order_type'=>?string,'order_channel'=>?string (dine_in/takeaway/pickup/delivery/qr/counter/waiter/online/walk_in),
      *   'dining_table_id'=>?int,'table_session_id'=>?int,'guest_count'=>?int,
+     *   'delivery_address'=>?string (wajib bila delivery),'recipient_name'=>?string,'recipient_phone'=>?string,
      *   'service_charge_percent'=>?float (0-100, default setting service_charge_percent),
      *   'tip_amount'=>?float,
      *   'order_notes'=>?string,'notes'=>?string,
@@ -90,6 +91,16 @@ class CheckoutService
             $validChannels = ['walk_in', 'dine_in', 'takeaway', 'pickup', 'delivery', 'qr', 'counter', 'waiter', 'online'];
             if (! in_array($orderChannel, $validChannels, true)) {
                 throw ValidationException::withMessages(['order_channel' => 'Channel order tidak dikenal.']);
+            }
+
+            // Delivery: alamat wajib + ongkir flat dari setting outlet.
+            $deliveryFee = 0.0;
+            $deliveryAddress = trim((string) ($payload['delivery_address'] ?? ''));
+            if ($orderChannel === 'delivery') {
+                if ($deliveryAddress === '') {
+                    throw ValidationException::withMessages(['delivery_address' => 'Alamat antar wajib diisi.']);
+                }
+                $deliveryFee = round(max(0, (float) SystemSetting::getValue('delivery_flat_fee', '0')), 2);
             }
 
             $serviceChargePercent = array_key_exists('service_charge_percent', $payload)
@@ -281,7 +292,7 @@ class CheckoutService
             $taxable = max(0, $subtotal - $totalDiscount);
             $taxAmount = round($taxable * $taxPercent / 100, 2);
             $serviceChargeAmount = round($taxable * $serviceChargePercent / 100, 2);
-            $totalAmount = round($taxable + $taxAmount + $serviceChargeAmount, 2);
+            $totalAmount = round($taxable + $taxAmount + $serviceChargeAmount + $deliveryFee, 2);
 
             $payments = collect($paymentsInput)->map(fn ($p) => [
                 'payment_method_id' => (int) ($p['payment_method_id'] ?? 0),
@@ -445,6 +456,33 @@ class CheckoutService
                 'to_status' => $order->order_status,
                 'notes' => 'Order dibuat via '.($orderChannel === 'walk_in' ? ($order->order_type ?? 'walk_in') : $orderChannel).($diningTableId ? ' — meja #'.$diningTableId : ''),
             ]);
+
+            // Delivery: buat pengiriman (kurir di-assign dari halaman delivery).
+            if ($orderChannel === 'delivery') {
+                \App\Models\Delivery::create([
+                    'delivery_number' => 'DLV-'.$order->outlet_id.'-'.now()->format('Ymd').'-'.strtoupper(substr(uniqid(), -4)),
+                    'order_id' => $order->id,
+                    'outlet_id' => $outletId,
+                    'status' => 'pending',
+                    'shipping_address' => $deliveryAddress,
+                    'recipient_name' => $payload['recipient_name'] ?? $payload['customer_name'] ?? null,
+                    'recipient_phone' => $payload['recipient_phone'] ?? null,
+                    'delivery_notes' => 'Ongkir Rp '.number_format($deliveryFee, 0, ',', '.'),
+                ]);
+                \App\Models\OrderFulfillment::create([
+                    'order_id' => $order->id,
+                    'fulfillment_type' => 'delivery',
+                    'status' => 'pending',
+                    'delivery_fee' => $deliveryFee,
+                    'delivery_address' => $deliveryAddress,
+                ]);
+            } elseif (in_array($orderChannel, ['pickup', 'takeaway'], true)) {
+                \App\Models\OrderFulfillment::create([
+                    'order_id' => $order->id,
+                    'fulfillment_type' => 'pickup',
+                    'status' => 'pending',
+                ]);
+            }
 
             $fresh = $order->fresh();
             KitchenService::routeOrder($fresh);
