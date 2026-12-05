@@ -614,8 +614,8 @@ Route::prefix('/app/website')->middleware('auth')->name('website.')->group(funct
 // Resto: aksi tulis meja, dapur, reservasi, modifier, resep.
 Route::prefix('/app/resto')->middleware('auth')->name('resto.')->group(function () {
     Route::get('/waiter', [App\Http\Controllers\RestaurantController::class, 'waiterFloor'])->name('waiter.floor');
-    Route::post('/waiter/pin', [App\Http\Controllers\RestaurantController::class, 'unlockWaiterPin'])->name('waiter.pin');
-    Route::post('/waiter/pin/set', [App\Http\Controllers\RestaurantController::class, 'storeWaiterPin'])->name('waiter.pin.set');
+    Route::post('/waiter/pin', [App\Http\Controllers\RestaurantController::class, 'unlockWaiterPin'])->name('waiter.pin')->middleware('throttle:30,1');
+    Route::post('/waiter/pin/set', [App\Http\Controllers\RestaurantController::class, 'storeWaiterPin'])->name('waiter.pin.set')->middleware('throttle:30,1');
     Route::get('/waiter/sessions/{id}', [App\Http\Controllers\RestaurantController::class, 'waiterSession'])->name('waiter.session');
     Route::post('/waiter/sessions/{id}/items', [App\Http\Controllers\RestaurantController::class, 'waiterAddItem'])->name('waiter.items');
     Route::post('/tips/distribute', [App\Http\Controllers\RestaurantController::class, 'distributeTip'])->name('tips.distribute');
