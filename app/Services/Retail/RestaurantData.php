@@ -174,10 +174,16 @@ class RestaurantData
             ->whereBetween('created_at', [$from.' 00:00:00', $to.' 23:59:59'])->sum('quantity');
         $wasteCost = (float) \App\Models\FoodWastage::whereBetween('waste_date', [$from, $to])->sum('total_cost');
         $refunds = (float) $orders->where('order_status', 'cancelled')->sum('total_amount');
+        $tipRows = static::applyOutlet(
+            \App\Models\TipDistribution::with('waiter')->whereBetween('distribution_date', [$from, $to])->latest()->take(50),
+            $r
+        )->get();
+        $waiters = \App\Models\User::where('active', true)->orderBy('name')->take(200)->get(['id', 'name']);
+        $outletId = static::outletId($r) ?? (int) (auth()->user()?->getAccessibleOutletIds()[0] ?? 0);
 
         $stats = compact('gross', 'discount', 'tax', 'service', 'tips', 'net');
 
-        return compact('from', 'to', 'stats', 'byChannel', 'byHour', 'byMenu', 'byWaiter', 'consumeQty', 'wasteCost', 'refunds');
+        return compact('from', 'to', 'stats', 'byChannel', 'byHour', 'byMenu', 'byWaiter', 'consumeQty', 'wasteCost', 'refunds', 'tipRows', 'waiters', 'outletId');
     }
 
     public static function ingredientBatches(Request $r): array

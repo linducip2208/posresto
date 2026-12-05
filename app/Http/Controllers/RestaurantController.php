@@ -34,6 +34,17 @@ class RestaurantController extends Controller
         ]);
         $table = DiningTable::findOrFail($data['dining_table_id']);
         $this->authorizeOutlet($table->outlet_id);
+
+        // Perangkat waiter bersama: wajib PIN bila outlet mengaktifkannya.
+        if (($request->input('via') === 'waiter') && static::waiterPinLocked($table->outlet_id) && ! static::waiterUnlocked($table->outlet_id)) {
+            $pin = (string) $request->input('waiter_pin', '');
+            $hash = (string) \App\Models\SystemSetting::getValue('waiter_pin_hash', '', $table->outlet_id);
+            if (! $pin || ! \Illuminate\Support\Facades\Hash::check($pin, $hash)) {
+                return back()->withErrors(['waiter_pin' => 'PIN waiter salah — sesi tidak dibuka.']);
+            }
+            static::waiterUnlock($table->outlet_id);
+        }
+
         TableService::openSession($table, $data, (int) auth()->id());
 
         return back()->with('success', 'Sesi meja '.$table->name.' dibuka.');
@@ -365,13 +376,92 @@ class RestaurantController extends Controller
     }
 
     // ── Waiter ───────────────────────────────────────────────
+    protected static function waiterPinLocked(int $outletId): bool
+    {
+        return (bool) \App\Models\SystemSetting::getValue('waiter_pin_hash', null, $outletId);
+    }
+
+    protected static function waiterUnlocked(int $outletId): bool
+    {
+        return (bool) session()->get('waiter_unlocked_'.$outletId, false);
+    }
+
+    protected static function waiterUnlock(int $outletId): void
+    {
+        session()->put('waiter_unlocked_'.$outletId, true);
+    }
+
+    public function waiterFloor(Request $request)
+    {
+        $data = \App\Services\Retail\RestaurantData::floorPlan($request);
+        $outlets = \App\Models\Outlet::whereIn('id', auth()->user()->getAccessibleOutletIds())->get(['id', 'name']);
+        $locked = [];
+        foreach ($outlets as $o) {
+            $locked[$o->id] = static::waiterPinLocked($o->id) && ! static::waiterUnlocked($o->id);
+        }
+        $data['locked'] = $locked;
+        $data['canManagePin'] = (bool) auth()->user()->hasPermission('view-sistem');
+        $data['outlets'] = $outlets;
+
+        return view('app.pages.waiter', $data);
+    }
+
     public function waiterSession(int $id)
     {
         $session = \App\Models\TableSession::findOrFail($id);
         $this->authorizeOutlet($session->outlet_id);
+        if (static::waiterPinLocked($session->outlet_id) && ! static::waiterUnlocked($session->outlet_id)) {
+            return view('app.pages.waiter-pin', ['session' => $session]);
+        }
         $data = \App\Services\Retail\RestaurantData::waiterSession(request(), $session);
 
         return view('app.pages.waiter-session', $data);
+    }
+
+    public function unlockWaiterPin(Request $request)
+    {
+        $data = $request->validate([
+            'outlet_id' => 'nullable|integer|exists:outlets,id',
+            'session_id' => 'nullable|integer|exists:table_sessions,id',
+            'pin' => 'required|string|max:20',
+        ]);
+        $outletId = $data['outlet_id'] ?? null;
+        $session = null;
+        if (! empty($data['session_id'])) {
+            $session = \App\Models\TableSession::findOrFail($data['session_id']);
+            $outletId = $session->outlet_id;
+        }
+        $this->authorizeOutlet($outletId);
+        $hash = (string) \App\Models\SystemSetting::getValue('waiter_pin_hash', '', (int) $outletId);
+        if (! $hash || ! \Illuminate\Support\Facades\Hash::check($data['pin'], $hash)) {
+            return back()->withErrors(['pin' => 'PIN salah.']);
+        }
+        static::waiterUnlock((int) $outletId);
+
+        if ($session) {
+            return redirect('/app/resto/waiter/sessions/'.$session->id)->with('success', 'Perangkat waiter dibuka.');
+        }
+
+        return back()->with('success', 'Perangkat waiter dibuka.');
+    }
+
+    public function storeWaiterPin(Request $request)
+    {
+        abort_unless(auth()->user()->hasPermission('view-sistem'), 403);
+        $data = $request->validate([
+            'outlet_id' => 'required|integer|exists:outlets,id',
+            'pin' => 'nullable|string|min:4|max:8',
+        ]);
+        $this->authorizeOutlet($data['outlet_id']);
+        if (empty($data['pin'])) {
+            \App\Models\SystemSetting::where('key', 'waiter_pin_hash')->where('outlet_id', $data['outlet_id'])->delete();
+            session()->forget('waiter_unlocked_'.$data['outlet_id']);
+
+            return back()->with('success', 'PIN waiter dinonaktifkan.');
+        }
+        \App\Models\SystemSetting::setValue('waiter_pin_hash', \Illuminate\Support\Facades\Hash::make($data['pin']), (int) $data['outlet_id']);
+
+        return back()->with('success', 'PIN waiter disimpan.');
     }
 
     public function waiterAddItem(Request $request, int $id)
@@ -384,6 +474,9 @@ class RestaurantController extends Controller
         ]);
         $session = \App\Models\TableSession::findOrFail($id);
         $this->authorizeOutlet($session->outlet_id);
+        if (static::waiterPinLocked($session->outlet_id) && ! static::waiterUnlocked($session->outlet_id)) {
+            return back()->withErrors(['pin' => 'Buka kunci PIN waiter dulu.']);
+        }
         if ($session->status !== 'open') {
             return back()->withErrors(['session' => 'Sesi sudah ditutup.']);
         }
@@ -499,6 +592,28 @@ class RestaurantController extends Controller
     }
 
     // ── Resep ────────────────────────────────────────────
+    public function distributeTip(Request $request)
+    {
+        $data = $request->validate([
+            'outlet_id' => 'required|integer|exists:outlets,id',
+            'user_id' => 'required|integer|exists:users,id',
+            'amount' => 'required|numeric|min:1|max:1000000000',
+            'distribution_date' => 'nullable|date',
+            'notes' => 'nullable|string|max:255',
+        ]);
+        $this->authorizeOutlet($data['outlet_id']);
+        \App\Models\TipDistribution::create([
+            'outlet_id' => $data['outlet_id'],
+            'user_id' => $data['user_id'],
+            'amount' => $data['amount'],
+            'distribution_date' => $data['distribution_date'] ?? today(),
+            'distributed_by' => auth()->id(),
+            'notes' => $data['notes'] ?? null,
+        ]);
+
+        return back()->with('success', 'Pembagian tip dicatat.');
+    }
+
     public function storeRecipe(Request $request)
     {
         $data = $request->validate([

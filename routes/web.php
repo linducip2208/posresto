@@ -613,8 +613,12 @@ Route::prefix('/app/website')->middleware('auth')->name('website.')->group(funct
 
 // Resto: aksi tulis meja, dapur, reservasi, modifier, resep.
 Route::prefix('/app/resto')->middleware('auth')->name('resto.')->group(function () {
+    Route::get('/waiter', [App\Http\Controllers\RestaurantController::class, 'waiterFloor'])->name('waiter.floor');
+    Route::post('/waiter/pin', [App\Http\Controllers\RestaurantController::class, 'unlockWaiterPin'])->name('waiter.pin');
+    Route::post('/waiter/pin/set', [App\Http\Controllers\RestaurantController::class, 'storeWaiterPin'])->name('waiter.pin.set');
     Route::get('/waiter/sessions/{id}', [App\Http\Controllers\RestaurantController::class, 'waiterSession'])->name('waiter.session');
     Route::post('/waiter/sessions/{id}/items', [App\Http\Controllers\RestaurantController::class, 'waiterAddItem'])->name('waiter.items');
+    Route::post('/tips/distribute', [App\Http\Controllers\RestaurantController::class, 'distributeTip'])->name('tips.distribute');
     Route::post('/sessions/open', [App\Http\Controllers\RestaurantController::class, 'openSession'])->name('sessions.open');
     Route::post('/sessions/{id}/close', [App\Http\Controllers\RestaurantController::class, 'closeSession'])->name('sessions.close');
     Route::post('/sessions/{id}/transfer', [App\Http\Controllers\RestaurantController::class, 'transferSession'])->name('sessions.transfer');
@@ -645,6 +649,9 @@ Route::prefix('/app/resto')->middleware('auth')->name('resto.')->group(function 
     Route::post('/recipes/items', [App\Http\Controllers\RestaurantController::class, 'storeRecipeItem'])->name('recipes.items.store');
     Route::post('/recipes/versions/{id}/approve', [App\Http\Controllers\RestaurantController::class, 'approveRecipe'])->name('recipes.approve');
 });
+
+// Resto: halaman waiter eksplisit (PIN-gated) — harus sebelum catch-all /app/{page}.
+Route::get('/app/waiter', [App\Http\Controllers\RestaurantController::class, 'waiterFloor'])->middleware('auth')->name('resto.waiter.floor');
 
 // Catch-all halaman Tillora: HARUS di bawah semua grup /app/* agar tidak
 // menelan rute satu-segmen seperti /app/website.

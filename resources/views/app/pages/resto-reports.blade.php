@@ -56,4 +56,25 @@
         </div></div>
     </div>
 </div>
+
+<div class="row g-app mt-3">
+    <div class="col-xl-5">
+        <div class="card"><div class="card-header"><h2 class="card-title h6 mb-0">Bagikan tip</h2></div>
+        <div class="card-body"><form method="POST" action="/app/resto/tips/distribute">@csrf
+            <input type="hidden" name="outlet_id" value="{{ $outletId }}">
+            <div class="mb-2"><label class="form-label">Pelayan</label><select name="user_id" class="form-select" required><option value="">—</option>@foreach($waiters as $w)<option value="{{ $w->id }}">{{ $w->name }}</option>@endforeach</select></div>
+            <div class="row g-2 mb-2">
+                <div class="col-6"><label class="form-label">Nominal</label><input type="number" name="amount" min="1" step="500" class="form-control" required></div>
+                <div class="col-6"><label class="form-label">Tanggal</label><input type="date" name="distribution_date" value="{{ $to }}" class="form-control"></div>
+            </div>
+            <button class="btn btn-primary w-100" type="submit">Catat pembagian</button>
+        </form></div></div>
+    </div>
+    <div class="col-xl-7">
+        <div class="card table-card"><div class="table-toolbar"><strong>Riwayat pembagian tip</strong></div>
+        <div class="card-body p-0"><table class="table mb-0"><thead><tr><th>Tanggal</th><th>Pelayan</th><th class="text-end">Nominal</th></tr></thead><tbody>
+        @forelse($tipRows as $t)<tr><td>{{ $t->distribution_date->format('d/m/y') }}</td><td>{{ $t->waiter?->name }}</td><td class="text-end">Rp {{ number_format($t->amount,0,',','.') }}</td></tr>@empty<tr><td colspan="3" class="text-center text-muted">Belum ada pembagian.</td></tr>@endforelse
+        </tbody></table></div></div>
+    </div>
+</div>
 @endsection

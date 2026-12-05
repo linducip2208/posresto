@@ -3,6 +3,16 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.18.0] - 2026-12-05
+
+### PIN waiter + distribusi tip
+- PIN waiter per outlet (hash, 4–8 digit, kelola via view-sistem):
+  kunci buka sesi & tambah order di perangkat bersama; kasir floor plan
+  tidak terpengaruh.
+- Distribusi tip: catat pembagian per pelayan + riwayat di laporan resto.
+- PWA: shortcut Waiter/Dapur/Floor (v2.17.0).
+- Suite 441 hijau.
+
 ## [2.17.0] - 2026-12-05
 
 ### Katalog resto lengkap + PWA
