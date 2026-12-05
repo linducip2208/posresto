@@ -1,4 +1,4 @@
-{{-- Branded Two-Column Login — POS Retail --}}
+{{-- Branded Two-Column Login — POS Resto --}}
 @php
     $brandName = \App\Services\BrandService::name();
     $logoUrl = \App\Models\SystemSetting::getLogoUrl();

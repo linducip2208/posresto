@@ -3,6 +3,14 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.20.1] - 2026-12-05
+
+### Rapian
+- Hapus entri map mati `/app/waiter` (rute eksplisit PIN-gated yang berlaku).
+- Default fresh-install `.env.example` → domain `posresto.test`.
+- Docs API/workflows sinkron (halaman, rute web, QR publik).
+- Suite 445 hijau.
+
 ## [2.20.0] - 2026-12-05
 
 ### Enforcement & kombo jual

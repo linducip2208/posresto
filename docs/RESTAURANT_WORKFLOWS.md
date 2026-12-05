@@ -18,9 +18,11 @@
 ## Kasir
 - Service charge % (setting `service_charge_percent`, override per order),
   tip tercatat terpisah, pajak existing, voucher/promo existing tetap jalan.
-- Split bill existing (`parent_order_id`) + merge/transfer meja tercatat.
+- Split bill existing (`parent_order_id`) + warisan channel/meja/sesi +
+  service charge pro-rata dua sisi + merge/transfer meja tercatat.
+- Checkout menolak menu habis & jadwal blokir. Kombo terjual sebagai produk.
 - Refund butuh permission + tercatat `order_refunds` + audit; stok bahan
-  matang TIDAK dikembalikan otomatis.
+  matang TIDAK dikembalikan otomatis. Tip bisa dibagikan per pelayan.
 
 ## Dapur
 - Satu order → N tiket (satu per stasiun; item tanpa stasiun → stasiun default).

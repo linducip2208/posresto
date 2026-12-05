@@ -30,9 +30,13 @@ memakai isolasi outlet: `outlet_id` tidak valid/asing → 403.
 - `GET /resto/ingredients?outlet_id=`, `GET /resto/ingredients/batches?outlet_id=`
 
 ## Web UI
-- `/app/floor-plan`, `/app/kitchen-display` (refresh 60 dtk),
-  `/app/reservations`, `/app/menu-modifiers`, `/app/recipes`.
-- Aksi tulis: `POST /app/resto/*` (16 rute, session auth + outlet check).
+- `/app/floor-plan`, `/app/waiter`, `/app/kitchen-display` (refresh 60 dtk),
+  `/app/reservations`, `/app/menu-modifiers`, `/app/recipes`,
+  `/app/resto-reports`, `/app/ingredient-batches`, `/app/food-wastage`.
+- Aksi tulis: `POST /app/resto/*` (30+ rute, session auth + outlet check),
+  termasuk PIN waiter, distribusi tip, isi kombo, sold-out, harga channel,
+  jadwal tampil, batch/waste, merge sesi.
+- Publik tanpa login: `/qr/{outlet}/{meja?}` + order (throttle ketat).
 
 ## Kontrak yang TIDAK berubah
 Endpoint retail/Flutter lama (products, orders, payments, inventory,

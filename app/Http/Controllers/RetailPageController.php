@@ -250,7 +250,8 @@ class RetailPageController extends Controller
             'broadcast-wa' => [UtilityData::class, 'broadcastWa'],
             'cetak-label' => [UtilityData::class, 'cetakLabel'],
             'stock-take-mobile' => [UtilityData::class, 'stockTakeMobile'],
-            'waiter' => [RestaurantData::class, 'floorPlan'],
+            // Catatan: /app/waiter dilayani rute eksplisit (PIN-gated),
+            // bukan catch-all map ini.
             'resto-reports' => [RestaurantData::class, 'restoReports'],
             'ingredient-batches' => [RestaurantData::class, 'ingredientBatches'],
             'food-wastage' => [RestaurantData::class, 'foodWastage'],
