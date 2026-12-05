@@ -276,9 +276,24 @@ class RestaurantController extends Controller
         ]);
         $outletId = $this->defaultOutletId();
         $this->authorizeOutlet($outletId);
-        MenuCombo::create(['outlet_id' => $outletId, 'name' => $data['name'], 'combo_price' => $data['combo_price'], 'active' => true]);
+        $combo = MenuCombo::create(['outlet_id' => $outletId, 'name' => $data['name'], 'combo_price' => $data['combo_price'], 'active' => true]);
 
-        return back()->with('success', 'Kombo dibuat. Tambahkan isi lewat API.');
+        // Produk jual otomatis agar kombo bisa di-checkout normal
+        // (harga, KDS, resep mengikuti produk ini).
+        $product = Product::create([
+            'name' => $data['name'],
+            'slug' => 'kombo-'.strtolower(substr(md5($data['name'].microtime()), 0, 10)),
+            'selling_price' => $data['combo_price'],
+            'current_stock' => 999999,
+            'active' => true,
+            'outlet_id' => $outletId,
+            'is_menu_item' => true,
+            'menu_type' => 'combo',
+            'is_combo' => true,
+        ]);
+        $combo->update(['product_id' => $product->id]);
+
+        return back()->with('success', 'Kombo dibuat dan bisa langsung dijual.');
     }
 
     public function storeComboItem(Request $request)

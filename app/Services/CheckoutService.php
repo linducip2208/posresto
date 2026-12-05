@@ -136,6 +136,16 @@ class CheckoutService
                     throw ValidationException::withMessages(["items.$idx.product_id" => 'Produk tidak tersedia di outlet ini.']);
                 }
 
+                // Resto: menu habis / di luar jadwal tidak bisa dipesan.
+                if ($product->is_menu_item) {
+                    if ($product->is_sold_out) {
+                        throw ValidationException::withMessages(["items.$idx.product_id" => "Menu \"{$product->name}\" sedang habis."]);
+                    }
+                    if (\App\Models\MenuAvailability::blocksNow($product->id, $outletId)) {
+                        throw ValidationException::withMessages(["items.$idx.product_id" => "Menu \"{$product->name}\" tidak tersedia saat ini."]);
+                    }
+                }
+
                 $variant = null;
                 if ($variantId) {
                     $variant = ProductVariant::withoutGlobalScope(OutletScope::class)

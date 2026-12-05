@@ -8,11 +8,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MenuCombo extends Model
 {
-    protected $fillable = ['outlet_id', 'name', 'description', 'combo_price', 'active'];
+    protected $fillable = ['outlet_id', 'product_id', 'name', 'description', 'combo_price', 'active'];
 
     protected function casts(): array
     {
         return ['combo_price' => 'decimal:2', 'active' => 'boolean'];
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
     }
 
     public function items(): HasMany

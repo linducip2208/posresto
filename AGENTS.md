@@ -1,4 +1,4 @@
-# AGENTS.md — Konvensi kerja repo POS Retail
+# AGENTS.md — Konvensi kerja repo POS Resto
 
 Panduan untuk agen AI/kontributor yang bekerja di repo ini.
 

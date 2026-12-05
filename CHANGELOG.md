@@ -3,6 +3,16 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.20.0] - 2026-12-05
+
+### Enforcement & kombo jual
+- Checkout menolak menu habis (`is_sold_out`) dan jadwal blokir
+  (`menu_availability` cocok hari+jam dengan tidak-tersedia).
+- Kombo otomatis jadi produk jual (`is_combo`, tautan `menu_combos.product_id`)
+  sehingga bisa di-checkout/KDS normal.
+- AGENTS.md → POS Resto.
+- Suite 445 hijau.
+
 ## [2.19.0] - 2026-12-05
 
 ### Kebenaran data & identitas resto
