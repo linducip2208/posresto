@@ -18,6 +18,7 @@ use App\Models\Product;
 use App\Models\RecipeHeader;
 use App\Models\Reservation;
 use App\Models\TableSession;
+use App\Models\WaiterCall;
 use App\Models\WaitingList;
 use Illuminate\Http\Request;
 
@@ -56,8 +57,9 @@ class RestaurantData
             'reserved' => $tables->where('status', 'reserved')->count(),
             'open_sessions' => $openSessions->count(),
         ];
+        $openCalls = static::applyOutlet(WaiterCall::with('table')->where('status', 'waiting')->latest()->take(50), $r)->get();
 
-        return compact('areas', 'tables', 'openSessions', 'stats');
+        return compact('areas', 'tables', 'openSessions', 'stats', 'openCalls');
     }
 
     public static function kitchenDisplay(Request $r): array
@@ -191,9 +193,50 @@ class RestaurantData
         $waiters = \App\Models\User::where('active', true)->orderBy('name')->take(200)->get(['id', 'name']);
         $outletId = static::outletId($r) ?? (int) (auth()->user()?->getAccessibleOutletIds()[0] ?? 0);
 
+        // Kinerja dapur: rata-rata menit new → ready per stasiun.
+        $kitchenPerf = \App\Models\KitchenTicket::with('station')
+            ->whereNotNull('ready_at')
+            ->whereBetween('created_at', [$from.' 00:00:00', $to.' 23:59:59'])
+            ->when($outletId > 0, fn ($q) => $q->where('outlet_id', $outletId))
+            ->get()
+            ->groupBy(fn ($t) => $t->station?->name ?? 'Tanpa stasiun')
+            ->map(fn ($g) => [
+                'count' => $g->count(),
+                'avg_minutes' => round($g->avg(fn ($t) => $t->accepted_at ? $t->ready_at->diffInMinutes($t->accepted_at) : $t->ready_at->diffInMinutes($t->created_at)), 1),
+            ])->sortByDesc('count')->take(10);
+
+        // Turnover meja: durasi sesi closed + jumlah tamu.
+        $sessions = static::applyOutlet(
+            \App\Models\TableSession::where('status', 'closed')
+                ->whereBetween('opened_at', [$from.' 00:00:00', $to.' 23:59:59']),
+            $r
+        )->get();
+        $turnover = [
+            'sessions' => $sessions->count(),
+            'guests' => (int) $sessions->sum('guest_count'),
+            'avg_minutes' => $sessions->count() ? round($sessions->avg(fn ($s) => $s->closed_at && $s->opened_at ? $s->closed_at->diffInMinutes($s->opened_at) : 0), 1) : 0,
+        ];
+
+        // Varian food cost: teoritis (resep aktif x qty terjual) vs aktual (ledger consume).
+        $theoretical = 0.0;
+        $soldItems = \App\Models\OrderItem::whereIn('order_id', $orderIds)->with('product.recipeHeaders.versions')->get();
+        foreach ($soldItems as $si) {
+            $hv = $si->product?->recipeHeaders->firstWhere('status', 'active')?->versions->where('status', 'active')->sortByDesc('version_number')->first()
+                ?? $si->product?->recipeHeaders->first()?->versions->sortByDesc('version_number')->first();
+            if ($hv) {
+                $theoretical += (float) $hv->cost_per_serving * (float) $si->quantity;
+            }
+        }
+        $actual = (float) \App\Models\IngredientMovement::with('rawMaterial')->where('type', 'consume')
+            ->whereBetween('created_at', [$from.' 00:00:00', $to.' 23:59:59'])
+            ->when($outletId > 0, fn ($q) => $q->where('outlet_id', $outletId))
+            ->get()
+            ->sum(fn ($m) => (float) $m->quantity * (float) ($m->rawMaterial?->cost_per_unit ?? 0));
+        $foodCost = ['theoretical' => round($theoretical, 2), 'actual' => round($actual, 2), 'variance' => round($actual - $theoretical, 2)];
+
         $stats = compact('gross', 'discount', 'tax', 'service', 'tips', 'net');
 
-        return compact('from', 'to', 'stats', 'byChannel', 'byHour', 'byMenu', 'byWaiter', 'consumeQty', 'wasteCost', 'refunds', 'tipRows', 'waiters', 'outletId');
+        return compact('from', 'to', 'stats', 'byChannel', 'byHour', 'byMenu', 'byWaiter', 'consumeQty', 'wasteCost', 'refunds', 'tipRows', 'waiters', 'outletId', 'kitchenPerf', 'turnover', 'foodCost');
     }
 
     public static function ingredientBatches(Request $r): array

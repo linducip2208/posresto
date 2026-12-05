@@ -166,6 +166,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/resto/kitchen/tickets', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'tickets']);
         Route::post('/resto/kitchen/tickets/{id}/advance', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'advanceTicket']);
         Route::post('/resto/kitchen/tickets/{id}/recall', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'recallTicket']);
+        Route::delete('/resto/order-items/{id}', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'cancelOrderItem']);
         Route::get('/resto/recipes', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'recipes']);
         Route::post('/resto/recipes', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'storeRecipe']);
         Route::post('/resto/recipes/items', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'storeRecipeItem']);

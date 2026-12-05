@@ -145,6 +145,17 @@ class RestaurantController extends Controller
         return back()->with('success', 'Tiket '.$ticket->ticket_number.' di-recall.');
     }
 
+    // ── Batal item ─────────────────────────────────────────
+    public function cancelOrderItem(Request $request, int $id)
+    {
+        $data = $request->validate(['reason' => 'nullable|string|max:255']);
+        $item = \App\Models\OrderItem::with('order')->findOrFail($id);
+        $this->authorizeOutlet($item->order->outlet_id);
+        app(\App\Services\CheckoutService::class)->cancelOrderItem($item, (int) auth()->id(), $data['reason'] ?? null);
+
+        return back()->with('success', 'Item dibatalkan, stok dikembalikan.');
+    }
+
     public function updateTicketItem(Request $request, int $id)
     {
         $data = $request->validate([
@@ -176,6 +187,19 @@ class RestaurantController extends Controller
             $outletId = $table->outlet_id;
         }
         $this->authorizeOutlet($outletId);
+
+        // Guard overbooking: tamu terbooking ±2 jam >= 2x kapasitas → tolak.
+        $slot = substr((string) $data['time_slot'], 0, 5);
+        $capacity = DiningTable::where('outlet_id', $outletId)->where('active', true)->sum('capacity');
+        $booked = Reservation::where('outlet_id', $outletId)
+            ->where('reservation_date', $data['reservation_date'])
+            ->whereIn('status', ['booked', 'confirmed'])
+            ->get()
+            ->filter(fn ($r) => abs((int) str_replace(':', '', substr($r->time_slot, 0, 5)) - (int) str_replace(':', '', $slot)) <= 200)
+            ->sum('guest_count');
+        if ($capacity > 0 && $booked + (int) ($data['guest_count'] ?? 1) > $capacity * 2) {
+            return back()->withErrors(['guest_count' => 'Overbooking: kapasitas '.$capacity.' kursi, sudah terbooking '.$booked.' tamu di jam tersebut.']);
+        }
 
         Reservation::create([
             'reservation_number' => 'RSV-'.$outletId.'-'.now()->format('Ymd').'-'.strtoupper(substr(uniqid(), -4)),
@@ -646,6 +670,58 @@ class RestaurantController extends Controller
         });
 
         return back()->with('success', 'Waste dicatat, stok berkurang.');
+    }
+
+    // ── Panggilan pelayan ──────────────────────────────────
+    public function updateCall(Request $request, int $id)
+    {
+        $call = \App\Models\WaiterCall::findOrFail($id);
+        $this->authorizeOutlet($call->outlet_id);
+        $action = $request->input('action', 'ack');
+        if ($action === 'done') {
+            $call->update(['status' => 'done', 'handled_by' => $call->handled_by ?? auth()->id(), 'resolved_at' => now()]);
+        } elseif ($action === 'cancel') {
+            $call->update(['status' => 'cancelled', 'resolved_at' => now()]);
+        } else {
+            $call->update(['status' => 'acknowledged', 'handled_by' => auth()->id(), 'acknowledged_at' => now()]);
+        }
+
+        return back()->with('success', 'Panggilan diperbarui.');
+    }
+
+    public function callQr(Request $request, string $outletCode)
+    {
+        $outlet = \App\Models\Outlet::where('code', $outletCode)->where('active', true)->firstOrFail();
+        $data = $request->validate([
+            'table_code' => 'nullable|string|max:20',
+            'call_type' => 'required|string|in:waiter,bill',
+            'customer_name' => 'nullable|string|max:100',
+        ]);
+        // Anti-spam: satu panggilan aktif per meja + tipe.
+        $table = null;
+        if (! empty($data['table_code'])) {
+            $table = \App\Models\DiningTable::where('outlet_id', $outlet->id)->where('code', $data['table_code'])->first();
+        }
+        $exists = \App\Models\WaiterCall::where('outlet_id', $outlet->id)
+            ->when($table, fn ($q) => $q->where('dining_table_id', $table->id))
+            ->where('call_type', $data['call_type'])
+            ->where('status', 'waiting')
+            ->where('created_at', '>', now()->subMinutes(10))
+            ->exists();
+        if ($exists) {
+            return response()->json(['message' => 'Panggilan sudah diteruskan, pelayan segera datang.'], 200);
+        }
+        $session = $table ? \App\Models\TableSession::where('dining_table_id', $table->id)->where('status', 'open')->latest()->first() : null;
+        $call = \App\Models\WaiterCall::create([
+            'outlet_id' => $outlet->id,
+            'dining_table_id' => $table?->id,
+            'table_session_id' => $session?->id,
+            'call_type' => $data['call_type'],
+            'customer_name' => $data['customer_name'] ?? null,
+            'status' => 'waiting',
+        ]);
+
+        return response()->json(['message' => $data['call_type'] === 'bill' ? 'Minta struk diteruskan ke kasir.' : 'Pelayan segera datang.', 'id' => $call->id], 201);
     }
 
     // ── Antar (delivery) ───────────────────────────────────

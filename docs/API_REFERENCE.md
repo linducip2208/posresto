@@ -1,0 +1,26 @@
+# API REFERENCE — POS RESTO v1
+
+Rujukan otoritatif ringkas; kontrak penuh: `docs/API.md`,
+`docs/RESTAURANT_API.md`, `docs/API_CONTRACT_MOBILE_PARITY.md`.
+
+Base `/api/v1`, auth Sanctum `auth:api`, throttle 120/mnt.
+
+## Retail (kontrak lama, utuh)
+Auth, products, categories, orders (+split, sync-batch), payments, shifts,
+inventory, purchasing, loyalty, reports, deliveries, webhooks.
+
+## Resto (aditif, outlet-checked)
+- `GET /resto/menu?outlet_id=&channel=` — menu + modifier + harga channel.
+- `GET /resto/modifiers`
+- `POST /orders` + `order_channel`, `table_session_id`, `dining_table_id`,
+  `service_charge_percent`, `tip_amount`, `items[].modifiers`,
+  `items[].item_notes`, `delivery_address` — respons memuat snapshot.
+- `POST /orders/sync-batch` — field resto yang sama per entri.
+- Meja: `GET /resto/tables`, `POST /resto/sessions/open|{id}/close|transfer`.
+- Dapur: `GET /resto/kitchen/stations|tickets`,
+  `POST .../tickets/{id}/advance|recall`.
+- `POST /resto/reservations` (baca) — tulis reservasi via web.
+- Resep: `GET /resto/recipes`, `POST /resto/recipes|items|calculate`.
+- `DELETE /resto/order-items/{id}` — batal item (order aktif saja).
+
+Semua angka uang desimal string "15.00"; waktu ISO-8601 Asia/Jakarta.

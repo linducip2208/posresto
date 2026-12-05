@@ -3,6 +3,16 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.23.0] - 2026-12-06
+
+### Panggil pelayan, sub-resep, laporan dapur
+- Waiter calls: QR panggil pelayan/minta bill (anti-spam) + panel floor plan.
+- Sub-resep: bahan setengah-jadi meledak ke bahan dasar (konsumsi + costing).
+- Laporan: kinerja dapur/stasiun, turnover meja, food cost teoritis vs aktual.
+- Reservasi: guard overbooking. Batal item order aktif (+API).
+- Audit set: docs/audit (7) + panduan komersial (8) + FINAL_RELEASE_REPORT.
+- Suite 454 hijau.
+
 ## [2.22.0] - 2026-12-05
 
 ### Pengaturan resto di UI

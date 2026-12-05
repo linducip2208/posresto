@@ -47,10 +47,20 @@ footer .row{max-width:640px;margin:0 auto}
 <footer><div class="row" style="display:block">
     <input class="buyer" id="buyer" placeholder="Nama (opsional)" maxlength="100">
     <button id="cartBtn" onclick="send()">Pesan (0)</button>
+    <div style="display:flex;gap:8px;margin-top:8px">
+        <button onclick="call('waiter')" style="flex:1;border:1px solid #0f766e;background:#fff;color:#0f766e;border-radius:10px;padding:10px;font-size:14px;font-weight:700">🔔 Panggil pelayan</button>
+        <button onclick="call('bill')" style="flex:1;border:1px solid #0f766e;background:#fff;color:#0f766e;border-radius:10px;padding:10px;font-size:14px;font-weight:700">🧾 Minta bill</button>
+    </div>
 </div></footer>
 <script>
 function ch(id,d){var e=document.getElementById('q'+id);e.value=Math.max(0,Math.min(20,parseInt(e.value||'0')+d));sum();}
 function sum(){var t=0,n=0;document.querySelectorAll('[data-item]').forEach(function(c){var q=parseInt(document.getElementById('q'+c.dataset.item).value||'0');n+=q;t+=q*parseFloat(c.dataset.price);});document.getElementById('cartBtn').textContent='Pesan ('+n+') • Rp '+t.toLocaleString('id-ID');}
+function call(type){
+    fetch('call',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},body:JSON.stringify({call_type:type,table_code:'{{ $table?->code }}',customer_name:document.getElementById('buyer').value||null})})
+    .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+    .then(function(x){alert((x.j&&x.j.message)||'Gagal. Coba lagi.');})
+    .catch(function(){alert('Jaringan bermasalah. Coba lagi.');});
+}
 function send(){
     var items=[];document.querySelectorAll('[data-item]').forEach(function(c){
         var id=c.dataset.item;

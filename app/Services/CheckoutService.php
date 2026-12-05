@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\GiftCard;
 use App\Models\GiftCardUsage;
 use App\Models\KitchenTicket;
+use App\Models\KitchenTicketItem;
 use App\Models\MenuChannelPrice;
 use App\Models\MenuItemModifierGroup;
 use App\Models\ModifierOption;
@@ -503,6 +504,63 @@ class CheckoutService
      * anak auto-post via event, porsi pindah dibalik dari induk via
      * postOrderSplit — total ledger tidak berubah.
      */
+    /**
+     * Batalkan satu item order (hanya order aktif non-completed).
+     * Stok produk dikembalikan + ledger; item tiket dapur terbuka dibatalkan.
+     */
+    public function cancelOrderItem(OrderItem $orderItem, int $userId, ?string $reason = null): Order
+    {
+        return DB::transaction(function () use ($orderItem, $userId, $reason) {
+            $order = Order::whereKey($orderItem->order_id)->lockForUpdate()->firstOrFail();
+            if (in_array($order->order_status, ['completed', 'cancelled', 'refunded', 'void'], true)) {
+                throw ValidationException::withMessages(['order_item_id' => 'Item order yang sudah selesai hanya bisa via retur.']);
+            }
+
+            $item = OrderItem::whereKey($orderItem->id)->lockForUpdate()->firstOrFail();
+            if ((int) $item->order_id !== (int) $order->id) {
+                throw ValidationException::withMessages(['order_item_id' => 'Item tidak valid.']);
+            }
+
+            // Kembalikan stok produk + ledger.
+            if ($item->product_variant_id) {
+                ProductVariant::find($item->product_variant_id)?->increment('current_stock', $item->quantity);
+            }
+            Product::find($item->product_id)?->increment('current_stock', $item->quantity);
+            StockMovement::create([
+                'product_id' => $item->product_id,
+                'product_variant_id' => $item->product_variant_id,
+                'outlet_id' => $order->outlet_id,
+                'type' => 'in',
+                'quantity' => $item->quantity,
+                'reference_type' => 'order_item_cancel',
+                'reference_id' => $order->id,
+                'notes' => 'Batal item '.($item->product_name_snapshot ?? '').' — order #'.$order->order_number.($reason ? ' ('.$reason.')' : ''),
+            ]);
+
+            // Batalkan item tiket dapur yang belum final.
+            KitchenTicketItem::where('order_item_id', $item->id)
+                ->whereNotIn('status', ['served', 'cancelled'])
+                ->update(['status' => 'cancelled']);
+
+            $item->delete();
+
+            $subtotal = round((float) $order->orderItems()->sum('subtotal'), 2);
+            $order->update([
+                'subtotal' => $subtotal,
+                'total_amount' => round($subtotal - (float) $order->discount_amount + (float) $order->tax_amount + (float) $order->service_charge_amount, 2),
+            ]);
+
+            OrderStatusEvent::create([
+                'order_id' => $order->id,
+                'user_id' => $userId,
+                'to_status' => $order->order_status,
+                'notes' => 'Item dibatalkan: '.($item->product_name_snapshot ?? '').($reason ? ' — '.$reason : ''),
+            ]);
+
+            return $order->fresh();
+        });
+    }
+
     public function splitBill(Order $order, array $moves, int $userId, array $payments = []): Order
     {
         return DB::transaction(function () use ($order, $moves, $userId, $payments) {

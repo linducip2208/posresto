@@ -47,13 +47,28 @@
         <div class="card table-card mb-3"><div class="table-toolbar"><strong>Menu terlaris</strong></div><div class="card-body p-0"><table class="table mb-0"><thead><tr><th>Menu</th><th class="text-end">Qty</th><th class="text-end">Total</th></tr></thead><tbody>
         @forelse($byMenu as $m)<tr><td>{{ $m->product?->name ?? '—' }}</td><td class="text-end">{{ number_format($m->qty) }}</td><td class="text-end">Rp {{ number_format($m->total,0,',','.') }}</td></tr>@empty<tr><td colspan="3" class="text-center text-muted">Tidak ada data.</td></tr>@endforelse
         </tbody></table></div></div>
-        <div class="card"><div class="card-body">
+        <div class="card mb-3"><div class="card-body">
             <div class="row text-center">
                 <div class="col-4"><div class="text-muted small">Bahan terkonsumsi (qty)</div><strong>{{ number_format($consumeQty,1) }}</strong></div>
                 <div class="col-4"><div class="text-muted small">Biaya waste</div><strong>Rp {{ number_format($wasteCost,0,',','.') }}</strong></div>
                 <div class="col-4"><div class="text-muted small">Order dibatalkan</div><strong>Rp {{ number_format($refunds,0,',','.') }}</strong></div>
             </div>
         </div></div>
+        <div class="row g-app">
+            <div class="col-md-4"><div class="card table-card"><div class="table-toolbar"><strong>Dapur/stasiun (mnt)</strong></div><div class="card-body p-0"><table class="table mb-0"><tbody>
+                @forelse($kitchenPerf as $n => $v)<tr><td>{{ $n }}</td><td class="text-end">{{ $v['avg_minutes'] }} ({{ $v['count'] }})</td></tr>@empty<tr><td class="text-muted">—</td></tr>@endforelse
+            </tbody></table></div></div></div>
+            <div class="col-md-4"><div class="card h-100"><div class="card-body text-center">
+                <div class="text-muted small">Turnover meja</div>
+                <div><strong>{{ $turnover['sessions'] }}</strong> sesi &middot; <strong>{{ $turnover['guests'] }}</strong> tamu</div>
+                <div class="small text-muted">Rata-rata {{ $turnover['avg_minutes'] }} mnt/sesi</div>
+            </div></div></div>
+            <div class="col-md-4"><div class="card h-100"><div class="card-body text-center">
+                <div class="text-muted small">Food cost (estimasi)</div>
+                <div>Teoritis <strong>Rp {{ number_format($foodCost['theoretical'],0,',','.') }}</strong></div>
+                <div>Aktual <strong>Rp {{ number_format($foodCost['actual'],0,',','.') }}</strong> (selisih Rp {{ number_format($foodCost['variance'],0,',','.') }})</div>
+            </div></div></div>
+        </div>
     </div>
 </div>
 

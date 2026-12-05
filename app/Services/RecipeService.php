@@ -18,9 +18,9 @@ use Illuminate\Validation\ValidationException;
 class RecipeService
 {
     /** Hitung dan simpan costing versi resep dari recipe_items aktif. */
-    public static function calculateVersionCost(RecipeVersion $version): RecipeVersion
+    public static function calculateVersionCost(RecipeVersion $version, array $visited = []): RecipeVersion
     {
-        return DB::transaction(function () use ($version) {
+        return DB::transaction(function () use ($version, $visited) {
             $version->loadMissing('header');
             $items = \App\Models\RecipeItem::where('recipe_version_id', $version->id)
                 ->with('rawMaterial')
@@ -37,6 +37,17 @@ class RecipeService
             $total = 0;
             foreach ($items as $item) {
                 $cost = (float) ($item->rawMaterial?->cost_per_unit ?? 0);
+                // Bahan setengah-jadi: pakai biaya sub-resep aktif (rekursif, anti-siklus).
+                $material = $item->rawMaterial;
+                if ($material && $material->is_semi_finished && $material->product_id && ! in_array($material->id, $visited, true)) {
+                    $subVersion = \App\Models\RecipeVersion::whereHas('header', fn ($q) => $q->where('product_id', $material->product_id))
+                        ->where('status', 'active')->latest()->first()
+                        ?? \App\Models\RecipeVersion::whereHas('header', fn ($q) => $q->where('product_id', $material->product_id))->latest()->first();
+                    if ($subVersion) {
+                        $subVersion = static::calculateVersionCost($subVersion, [...$visited, $material->id]);
+                        $cost = (float) $subVersion->cost_per_serving;
+                    }
+                }
                 $qty = (float) $item->quantity * (1 + (float) $item->waste_percent / 100);
                 $line = $qty * $cost;
                 $item->update(['cost_snapshot' => round($line, 2)]);
@@ -101,10 +112,47 @@ class RecipeService
                     if ($need <= 0) {
                         continue;
                     }
-                    static::deductMaterial($order, $ri->raw_material_id, $need, 'recipe_consume', $order->id, 'Konsumsi resep '.$header->name.' untuk order #'.$order->order_number);
+                    static::consumeMaterialRecursive($order, $ri, $need, $header->name.' untuk order #'.$order->order_number, 0, []);
                 }
             }
         });
+    }
+
+    /**
+     * Konsumsi satu bahan; bila bahan setengah-jadi tertaut ke produk
+     * beresep aktif, ledakkan ke komponennya (maks 3 level, anti-siklus).
+     */
+    protected static function consumeMaterialRecursive(Order $order, \App\Models\RecipeItem $ri, float $need, string $context, int $depth, array $visited): void
+    {
+        $material = $ri->rawMaterial;
+        if ($depth < 3 && $material && $material->is_semi_finished && $material->product_id && ! in_array($material->id, $visited, true)) {
+            $subHeader = \App\Models\RecipeHeader::where('product_id', $material->product_id)->where('status', 'active')->first()
+                ?? \App\Models\RecipeHeader::where('product_id', $material->product_id)->latest()->first();
+            $subVersion = $subHeader?->versions()->where('status', 'active')->latest()->first()
+                ?? $subHeader?->versions()->latest()->first();
+            if ($subHeader && $subVersion) {
+                $yield = max((float) $subVersion->yield_quantity, 0.0001);
+                $scale = $need / $yield;
+                $components = \App\Models\RecipeItem::where('recipe_version_id', $subVersion->id)->with('rawMaterial')->get();
+                if ($components->isNotEmpty()) {
+                    foreach ($components as $comp) {
+                        if ($comp->is_optional) {
+                            continue;
+                        }
+                        // Waste tiap komponen diterapkan di level leaf (sekali saja).
+                        $compNeed = (float) $comp->quantity * $scale;
+                        if ($compNeed > 0) {
+                            static::consumeMaterialRecursive($order, $comp, $compNeed, $subHeader->name.' (sub-resep '.$context.')', $depth + 1, [...$visited, $material->id]);
+                        }
+                    }
+
+                    return;
+                }
+            }
+        }
+
+        $need *= (1 + (float) $ri->waste_percent / 100);
+        static::deductMaterial($order, $ri->raw_material_id, $need, 'recipe_consume', $order->id, 'Konsumsi resep '.$context);
     }
 
     /** Kurangi stok bahan dengan FIFO/FEFO batch bila dilacak, else current_stock. */

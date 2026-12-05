@@ -19,6 +19,10 @@
 @if(session('error'))<div class="alert alert-danger">{{ session('error') }}</div>@endif
 @if($errors->any())<div class="alert alert-danger"><ul class="mb-0">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
 
+@if(($openCalls ?? collect())->count())
+<div class="alert alert-warning">🔔 {{ $openCalls->count() }} panggilan aktif — lihat <a href="/app/floor-plan">floor plan</a> untuk menindaklanjuti.</div>
+@endif
+
 @foreach($areas as $area)<div class="card table-card mb-3">
     <div class="table-toolbar"><strong>{{ $area->name }}</strong></div>
     <div class="card-body">

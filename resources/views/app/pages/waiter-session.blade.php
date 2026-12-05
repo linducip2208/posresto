@@ -36,6 +36,9 @@
                         <li>{{ $it->quantity }} &times; {{ $it->product_name_snapshot ?? $it->product?->name }} ({{ $it->production_status }})
                             @if($it->modifiers->count())<span class="text-muted">+ {{ $it->modifiers->pluck('option_name_snapshot')->join(', ') }}</span>@endif
                             @if($it->item_notes)<br><em>{{ $it->item_notes }}</em>@endif
+                            @if(!in_array($o->order_status, ['completed','cancelled']))
+                            <form method="POST" action="/app/resto/order-items/{{ $it->id }}" class="d-inline">@csrf @method('DELETE')<button class="btn btn-sm btn-link text-danger p-0" type="submit" onclick="return confirm('Batalkan item ini?')">batal</button></form>
+                            @endif
                         </li>
                         @endforeach
                     </ul>

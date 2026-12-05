@@ -9,12 +9,14 @@ use App\Models\IngredientBatch;
 use App\Models\KitchenStation;
 use App\Models\KitchenTicket;
 use App\Models\ModifierGroup;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\RawMaterial;
 use App\Models\RecipeHeader;
 use App\Models\RecipeVersion;
 use App\Models\Reservation;
 use App\Models\TableSession;
+use App\Services\CheckoutService;
 use App\Services\KitchenService;
 use App\Services\RecipeService;
 use App\Services\TableService;
@@ -188,6 +190,16 @@ class RestaurantController extends Controller
         KitchenService::recallTicket($ticket, (int) $request->user()->id);
 
         return response()->json(['data' => $ticket->fresh()]);
+    }
+
+    public function cancelOrderItem(Request $request, int $id, CheckoutService $checkout): JsonResponse
+    {
+        $data = $request->validate(['reason' => 'nullable|string|max:255']);
+        $item = OrderItem::with('order')->findOrFail($id);
+        $this->outletOrFail($request, $item->order->outlet_id);
+        $order = $checkout->cancelOrderItem($item, (int) $request->user()->id, $data['reason'] ?? null);
+
+        return response()->json(['data' => $order->fresh('orderItems')]);
     }
 
     // ── Resep & bahan ────────────────────────────────────

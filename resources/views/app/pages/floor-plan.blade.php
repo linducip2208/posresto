@@ -26,8 +26,7 @@
     <div class="col-6 col-xl-3"><div class="card kpi-card grad-rose"><div class="kpi-top"><div class="min-w-0"><div class="kpi-label">Sesi open</div><div class="kpi-value">{{ number_format($stats['open_sessions']) }}</div></div><span class="icon-box tone-danger"><i class="bi bi-receipt"></i></span></div></div></div>
 </div>
 
-@foreach($areas as $area)
-<div class="card table-card mb-4">
+@foreach($areas as $area)<div class="card table-card mb-4">
     <div class="table-toolbar"><strong>{{ $area->name }}</strong><span class="text-muted ms-2">{{ ucfirst($area->area_type) }} &middot; lantai {{ $area->floor }}</span></div>
     <div class="card-body">
         <div class="row g-3">
@@ -95,4 +94,26 @@
         </table></div>
     </div>
 </div>
+
+@if(($openCalls ?? collect())->count())
+<div class="card table-card border-warning">
+    <div class="table-toolbar"><strong>🔔 Panggilan aktif ({{ $openCalls->count() }})</strong></div>
+    <div class="card-body p-0"><div class="table-responsive"><table class="table mb-0">
+        <thead><tr><th>Waktu</th><th>Meja</th><th>Jenis</th><th>Aksi</th></tr></thead>
+        <tbody>
+        @foreach($openCalls as $c)
+            <tr>
+                <td>{{ $c->created_at?->format('H:i') }}</td>
+                <td>{{ $c->table?->name ?? '—' }}</td>
+                <td><span class="badge bg-warning">{{ $c->call_type === 'bill' ? 'Minta bill' : 'Panggil pelayan' }}</span></td>
+                <td class="text-nowrap">
+                    <form method="POST" action="/app/resto/calls/{{ $c->id }}" class="d-inline">@csrf<input type="hidden" name="action" value="ack"><button class="btn btn-sm btn-primary" type="submit">Terima</button></form>
+                    <form method="POST" action="/app/resto/calls/{{ $c->id }}" class="d-inline">@csrf<input type="hidden" name="action" value="done"><button class="btn btn-sm btn-success" type="submit">Selesai</button></form>
+                </td>
+            </tr>
+        @endforeach
+        </tbody>
+    </table></div></div>
+</div>
+@endif
 @endsection

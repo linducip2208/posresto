@@ -619,6 +619,7 @@ Route::prefix('/app/resto')->middleware('auth')->name('resto.')->group(function 
     Route::get('/waiter/sessions/{id}', [App\Http\Controllers\RestaurantController::class, 'waiterSession'])->name('waiter.session');
     Route::post('/waiter/sessions/{id}/items', [App\Http\Controllers\RestaurantController::class, 'waiterAddItem'])->name('waiter.items');
     Route::post('/tips/distribute', [App\Http\Controllers\RestaurantController::class, 'distributeTip'])->name('tips.distribute');
+    Route::post('/calls/{id}', [App\Http\Controllers\RestaurantController::class, 'updateCall'])->name('calls.update');
     Route::post('/deliveries/{id}/assign', [App\Http\Controllers\RestaurantController::class, 'assignDriver'])->name('deliveries.assign');
     Route::post('/deliveries/{id}/advance', [App\Http\Controllers\RestaurantController::class, 'advanceDelivery'])->name('deliveries.advance');
     Route::post('/sessions/open', [App\Http\Controllers\RestaurantController::class, 'openSession'])->name('sessions.open');
@@ -630,6 +631,7 @@ Route::prefix('/app/resto')->middleware('auth')->name('resto.')->group(function 
     Route::post('/kitchen/stations', [App\Http\Controllers\RestaurantController::class, 'storeStation'])->name('kitchen.stations.store');
     Route::post('/kitchen/printers', [App\Http\Controllers\RestaurantController::class, 'storePrinter'])->name('kitchen.printers.store');
     Route::post('/kitchen-items/{id}', [App\Http\Controllers\RestaurantController::class, 'updateTicketItem'])->name('kitchen.item');
+    Route::delete('/order-items/{id}', [App\Http\Controllers\RestaurantController::class, 'cancelOrderItem'])->name('order-items.cancel');
     Route::post('/reservations', [App\Http\Controllers\RestaurantController::class, 'storeReservation'])->name('reservations.store');
     Route::post('/reservations/{id}/status', [App\Http\Controllers\RestaurantController::class, 'updateReservationStatus'])->name('reservations.status');
     Route::post('/waiting', [App\Http\Controllers\RestaurantController::class, 'storeWaiting'])->name('waiting.store');
@@ -681,6 +683,7 @@ Route::redirect('/register', '/login')->name('register');
 // QR menu publik (tanpa login, throttle ketat, CSRF exempt).
 Route::get('/qr/{outlet}/{table?}', [App\Http\Controllers\QrMenuController::class, 'menu'])->where(['outlet' => '[A-Za-z0-9_-]+', 'table' => '[A-Za-z0-9_-]+'])->middleware('throttle:60,1');
 Route::post('/qr/{outlet}/order', [App\Http\Controllers\QrMenuController::class, 'order'])->where(['outlet' => '[A-Za-z0-9_-]+'])->middleware('throttle:30,1');
+Route::post('/qr/{outlet}/call', [App\Http\Controllers\RestaurantController::class, 'callQr'])->where(['outlet' => '[A-Za-z0-9_-]+'])->middleware('throttle:20,1');
 Route::get('/qr/{outlet}/sukses/{order}', [App\Http\Controllers\QrMenuController::class, 'success'])->where(['outlet' => '[A-Za-z0-9_-]+', 'order' => '[0-9]+'])->middleware('throttle:60,1');
 
 Route::get('/forgot-password', function () {

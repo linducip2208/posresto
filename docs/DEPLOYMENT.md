@@ -46,3 +46,12 @@ php artisan optimize:clear
 
 Backup database sebelum rilis besar (`mysqldump`) — tidak ada snapshot
 otomatis di level aplikasi.
+
+## Rilis resto (tambahan)
+
+```bash
+php artisan migrate --force   # 8 migrasi resto, forward-only
+php artisan db:seed --class=RestaurantStarterSeeder --force  # idempotent
+```
+
+Detail: `docs/RESTAURANT_DEPLOYMENT.md`.

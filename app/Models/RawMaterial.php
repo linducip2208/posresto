@@ -14,7 +14,7 @@ class RawMaterial extends Model
     use HasFactory, SoftDeletes, HasOutletScope;
 
     protected $fillable = [
-        'name', 'code', 'outlet_id', 'unit_id',
+        'name', 'code', 'outlet_id', 'unit_id', 'product_id',
         'cost_per_unit', 'current_stock', 'min_stock', 'active',
         'category', 'is_semi_finished', 'valuation_method',
         'track_batch', 'track_expiry', 'allow_negative',
@@ -37,6 +37,11 @@ class RawMaterial extends Model
     public function unit(): BelongsTo
     {
         return $this->belongsTo(Unit::class);
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
     }
 
     public function recipeItems(): HasMany
