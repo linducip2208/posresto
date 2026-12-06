@@ -645,6 +645,8 @@ Route::prefix('/app/resto')->middleware('auth')->name('resto.')->group(function 
     Route::post('/modifiers/options', [App\Http\Controllers\RestaurantController::class, 'storeModifierOption'])->name('modifiers.options');
     Route::post('/modifiers/attach', [App\Http\Controllers\RestaurantController::class, 'attachModifier'])->name('modifiers.attach');
     Route::post('/combos', [App\Http\Controllers\RestaurantController::class, 'storeCombo'])->name('combos.store');
+    Route::get('/menu/template', [App\Http\Controllers\RestaurantController::class, 'menuTemplate'])->name('menu.template');
+    Route::post('/menu/import', [App\Http\Controllers\RestaurantController::class, 'importMenu'])->name('menu.import');
     Route::post('/combos/items', [App\Http\Controllers\RestaurantController::class, 'storeComboItem'])->name('combos.items.store');
     Route::delete('/combos/items/{id}', [App\Http\Controllers\RestaurantController::class, 'deleteComboItem'])->name('combos.items.destroy');
     Route::post('/products/{id}/sold-out', [App\Http\Controllers\RestaurantController::class, 'toggleSoldOut'])->name('products.soldout');

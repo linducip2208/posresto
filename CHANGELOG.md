@@ -3,6 +3,13 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.26.0] - 2026-12-06
+
+### Impor menu massal
+- Template + impor CSV menu (kategori/satuan otomatis, baris gagal tercatat
+  di imports/failed_import_rows) + tes.
+- Suite 460 hijau.
+
 ## [2.25.0] - 2026-12-06
 
 ### Zona tarif delivery

@@ -88,6 +88,14 @@
                 </form>
             </div>
         </div>
+        <div class="card table-card"><div class="table-toolbar"><strong>Impor menu (CSV)</strong></div>
+        <div class="card-body">
+            <p class="small text-muted">Kolom: nama, kategori, harga_jual, harga_modal, stok, satuan, tipe_menu(food/beverage/dessert/snack/combo), waktu_masak_menit, habis(0/1). <a href="/app/resto/menu/template">Unduh template</a></p>
+            <form method="POST" action="/app/resto/menu/import" enctype="multipart/form-data" class="d-flex gap-2">@csrf
+                <input type="file" name="file" accept=".csv,.txt" class="form-control" required>
+                <button class="btn btn-outline-primary" type="submit">Impor</button>
+            </form>
+        </div></div>
     </div>
 </div>
 

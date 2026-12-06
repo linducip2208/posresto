@@ -799,6 +799,118 @@ class RestaurantController extends Controller
         return response()->json(['message' => $data['call_type'] === 'bill' ? 'Minta struk diteruskan ke kasir.' : 'Pelayan segera datang.', 'id' => $call->id], 201);
     }
 
+    // ── Impor menu CSV ─────────────────────────────────────
+    public function menuTemplate()
+    {
+        $rows = [
+            ['nama', 'kategori', 'harga_jual', 'harga_modal', 'stok', 'satuan', 'tipe_menu', 'waktu_masak_menit', 'habis'],
+            ['Ayam Geprek', 'Makanan', '15000', '8000', '100', 'Porsi', 'food', '10', '0'],
+            ['Es Teh', 'Minuman', '5000', '1500', '100', 'Gelas', 'beverage', '2', '0'],
+        ];
+        $out = fopen('php://temp', 'r+');
+        foreach ($rows as $r) {
+            fputcsv($out, $r);
+        }
+        rewind($out);
+        $csv = stream_get_contents($out);
+        fclose($out);
+
+        return response($csv, 200, [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="template-menu.csv"',
+        ]);
+    }
+
+    public function importMenu(Request $request)
+    {
+        $data = $request->validate([
+            'file' => 'required|file|mimes:csv,txt|max:5120',
+        ]);
+        $outletId = $this->defaultOutletId();
+        $this->authorizeOutlet($outletId);
+
+        $import = \App\Models\Import::create([
+            'file_name' => $request->file('file')->getClientOriginalName(),
+            'file_path' => $request->file('file')->store('imports'),
+            'importer' => 'menu',
+            'total_rows' => 0,
+            'processed_rows' => 0,
+            'successful_rows' => 0,
+            'user_id' => auth()->id(),
+        ]);
+
+        $handle = fopen($request->file('file')->getRealPath(), 'r');
+        $first = true;
+        $total = 0;
+        $success = 0;
+        while (($row = fgetcsv($handle)) !== false) {
+            if ($first) {
+                $first = false;
+                $joined = strtolower(implode(' ', $row));
+                if (str_contains($joined, 'nama') || str_contains($joined, 'name')) {
+                    continue;
+                }
+            }
+            $row = array_map('trim', $row);
+            if (count(array_filter($row, fn ($v) => $v !== '')) === 0) {
+                continue;
+            }
+            $total++;
+            try {
+                $name = (string) ($row[0] ?? '');
+                $price = (float) str_replace([',', ' '], '', $row[2] ?? 0);
+                if ($name === '' || $price <= 0) {
+                    throw new \Exception('Nama dan harga_jual wajib diisi.');
+                }
+                $category = null;
+                $catName = trim((string) ($row[1] ?? ''));
+                if ($catName !== '') {
+                    $category = \App\Models\Category::firstOrCreate(
+                        ['outlet_id' => $outletId, 'name' => $catName],
+                        ['slug' => \Illuminate\Support\Str::slug($catName).'-'.substr(uniqid(), -4), 'active' => true]
+                    );
+                }
+                $unit = null;
+                $unitName = trim((string) ($row[5] ?? ''));
+                if ($unitName !== '') {
+                    $unit = \App\Models\Unit::firstOrCreate(
+                        ['code' => strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $unitName), 0, 10) ?: 'PCS')],
+                        ['name' => $unitName]
+                    );
+                }
+                $menuType = strtolower(trim((string) ($row[6] ?? 'food')));
+                if (! in_array($menuType, ['food', 'beverage', 'dessert', 'snack', 'combo'], true)) {
+                    $menuType = 'food';
+                }
+                \App\Models\Product::create([
+                    'name' => $name,
+                    'category_id' => $category?->id,
+                    'unit_id' => $unit?->id,
+                    'outlet_id' => $outletId,
+                    'selling_price' => $price,
+                    'cost_price' => (float) str_replace([',', ' '], '', $row[3] ?? 0),
+                    'current_stock' => (int) ($row[4] ?? 0),
+                    'menu_type' => $menuType,
+                    'preparation_time' => max(0, (int) ($row[7] ?? 0)),
+                    'is_sold_out' => ((string) ($row[8] ?? '0')) === '1',
+                    'is_menu_item' => true,
+                    'active' => true,
+                ]);
+                $success++;
+            } catch (\Throwable $e) {
+                \App\Models\FailedImportRow::create([
+                    'import_id' => $import->id,
+                    'data' => array_slice($row, 0, 9),
+                    'validation_error' => $e->getMessage(),
+                ]);
+            }
+        }
+        fclose($handle);
+        $import->update(['total_rows' => $total, 'processed_rows' => $total, 'successful_rows' => $success, 'completed_at' => now()]);
+
+        return back()->with('success', "Impor selesai: {$success}/{$total} menu masuk.");
+    }
+
     // ── Zona tarif ─────────────────────────────────────────
     public function storeZone(Request $request)
     {

@@ -28,7 +28,7 @@ Skor 0–10 + bukti (file/tes).
 ## Menu (8)
 - Modifier/kombo/channel/availability/sold-out CRUD — A (RestoCatalogTest, AvailabilityComboTest)
 - Enforcement saat checkout — A (AvailabilityComboTest)
-- Impor massal menu — C (impor produk existing, belum khusus resto)
+- Impor massal menu (CSV + template + baris gagal tercatat) — A (MenuImportTest)
 
 ## Resep (9)
 - Header/versi/bahan/approve/costing — A (RecipeCostingTest, RestoCatalogTest)
