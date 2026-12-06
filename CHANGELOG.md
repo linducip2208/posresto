@@ -3,6 +3,13 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.25.0] - 2026-12-06
+
+### Zona tarif delivery
+- `delivery_zones` per outlet (CRUD web) + checkout pakai tarif zona
+  (fallback ongkir flat) + validasi outlet; API terima `delivery_zone_id`.
+- Suite 459 hijau.
+
 ## [2.24.0] - 2026-12-06
 
 ### Operasional lanjutan

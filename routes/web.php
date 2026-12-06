@@ -622,6 +622,8 @@ Route::prefix('/app/resto')->middleware('auth')->name('resto.')->group(function 
     Route::post('/calls/{id}', [App\Http\Controllers\RestaurantController::class, 'updateCall'])->name('calls.update');
     Route::post('/tables/positions', [App\Http\Controllers\RestaurantController::class, 'updatePositions'])->name('tables.positions');
     Route::post('/deliveries/{id}/assign', [App\Http\Controllers\RestaurantController::class, 'assignDriver'])->name('deliveries.assign');
+    Route::post('/zones', [App\Http\Controllers\RestaurantController::class, 'storeZone'])->name('zones.store');
+    Route::delete('/zones/{id}', [App\Http\Controllers\RestaurantController::class, 'deleteZone'])->name('zones.destroy');
     Route::post('/deliveries/{id}/advance', [App\Http\Controllers\RestaurantController::class, 'advanceDelivery'])->name('deliveries.advance');
     Route::post('/sessions/open', [App\Http\Controllers\RestaurantController::class, 'openSession'])->name('sessions.open');
     Route::post('/sessions/{id}/close', [App\Http\Controllers\RestaurantController::class, 'closeSession'])->name('sessions.close');

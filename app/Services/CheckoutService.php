@@ -94,14 +94,24 @@ class CheckoutService
                 throw ValidationException::withMessages(['order_channel' => 'Channel order tidak dikenal.']);
             }
 
-            // Delivery: alamat wajib + ongkir flat dari setting outlet.
+            // Delivery: alamat wajib + ongkir (zona dipilih > flat setting).
             $deliveryFee = 0.0;
+            $deliveryZone = null;
             $deliveryAddress = trim((string) ($payload['delivery_address'] ?? ''));
             if ($orderChannel === 'delivery') {
                 if ($deliveryAddress === '') {
                     throw ValidationException::withMessages(['delivery_address' => 'Alamat antar wajib diisi.']);
                 }
-                $deliveryFee = round(max(0, (float) SystemSetting::getValue('delivery_flat_fee', '0')), 2);
+                if (! empty($payload['delivery_zone_id'])) {
+                    $deliveryZone = \App\Models\DeliveryZone::where('id', (int) $payload['delivery_zone_id'])
+                        ->where('outlet_id', $outletId)->where('active', true)->first();
+                    if (! $deliveryZone) {
+                        throw ValidationException::withMessages(['delivery_zone_id' => 'Zona antar tidak valid.']);
+                    }
+                }
+                $deliveryFee = $deliveryZone
+                    ? round((float) $deliveryZone->fee, 2)
+                    : round(max(0, (float) SystemSetting::getValue('delivery_flat_fee', '0')), 2);
             }
 
             $serviceChargePercent = array_key_exists('service_charge_percent', $payload)
@@ -468,7 +478,7 @@ class CheckoutService
                     'shipping_address' => $deliveryAddress,
                     'recipient_name' => $payload['recipient_name'] ?? $payload['customer_name'] ?? null,
                     'recipient_phone' => $payload['recipient_phone'] ?? null,
-                    'delivery_notes' => 'Ongkir Rp '.number_format($deliveryFee, 0, ',', '.'),
+                    'delivery_notes' => 'Ongkir Rp '.number_format($deliveryFee, 0, ',', '.').($deliveryZone ? ' ('.$deliveryZone->name.')' : ''),
                 ]);
                 \App\Models\OrderFulfillment::create([
                     'order_id' => $order->id,

@@ -61,4 +61,19 @@
     @endforelse
     </tbody>
 </table></div></div></div>
+
+<div class="card mt-3"><div class="table-toolbar"><strong>Zona tarif</strong></div>
+<div class="card-body">
+    <form method="POST" action="/app/resto/zones" class="d-flex gap-2 mb-2">@csrf
+        <input name="name" class="form-control" placeholder="Nama zona" required maxlength="100">
+        <input type="number" name="fee" min="0" step="500" class="form-control" placeholder="Ongkir" required style="max-width:140px">
+        <button class="btn btn-outline-primary" type="submit">Tambah</button>
+    </form>
+    <ul class="list-group list-group-flush">
+    @forelse($zones as $z)
+        <li class="list-group-item d-flex justify-content-between align-items-center px-0">{{ $z->name }} — <strong>Rp {{ number_format($z->fee,0,',','.') }}</strong>
+        <form method="POST" action="/app/resto/zones/{{ $z->id }}">@csrf @method('DELETE')<button class="btn btn-sm btn-link text-danger" type="submit">&times;</button></form></li>
+    @empty<li class="list-group-item px-0 text-muted">Belum ada zona (pakai ongkir flat).</li>@endforelse
+    </ul>
+</div></div>
 @endsection

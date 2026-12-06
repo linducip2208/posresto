@@ -799,6 +799,33 @@ class RestaurantController extends Controller
         return response()->json(['message' => $data['call_type'] === 'bill' ? 'Minta struk diteruskan ke kasir.' : 'Pelayan segera datang.', 'id' => $call->id], 201);
     }
 
+    // ── Zona tarif ─────────────────────────────────────────
+    public function storeZone(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:100',
+            'fee' => 'required|numeric|min:0|max:100000000',
+            'min_order' => 'nullable|numeric|min:0|max:1000000000',
+        ]);
+        $outletId = $this->defaultOutletId();
+        $this->authorizeOutlet($outletId);
+        \App\Models\DeliveryZone::create([
+            'outlet_id' => $outletId, 'name' => $data['name'],
+            'fee' => $data['fee'], 'min_order' => $data['min_order'] ?? 0, 'active' => true,
+        ]);
+
+        return back()->with('success', 'Zona delivery disimpan.');
+    }
+
+    public function deleteZone(int $id)
+    {
+        $zone = \App\Models\DeliveryZone::findOrFail($id);
+        $this->authorizeOutlet($zone->outlet_id);
+        $zone->delete();
+
+        return back()->with('success', 'Zona dihapus.');
+    }
+
     // ── Antar (delivery) ───────────────────────────────────
     public function assignDriver(Request $request, int $id)
     {

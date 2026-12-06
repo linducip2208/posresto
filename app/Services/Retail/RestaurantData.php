@@ -275,12 +275,13 @@ class RestaurantData
             $deliveries = $deliveries->where('status', $status);
         }
         $drivers = \App\Models\User::where('active', true)->orderBy('name')->take(200)->get(['id', 'name']);
+        $zones = static::applyOutlet(\App\Models\DeliveryZone::orderBy('sort_order')->latest()->take(50), $r)->get();
         $stats = [
             'pending' => \App\Models\Delivery::where('status', 'pending')->count(),
             'on_the_way' => \App\Models\Delivery::whereIn('status', ['packed', 'shipped'])->count(),
             'delivered' => \App\Models\Delivery::where('status', 'delivered')->count(),
         ];
 
-        return compact('deliveries', 'drivers', 'stats', 'status');
+        return compact('deliveries', 'drivers', 'zones', 'stats', 'status');
     }
 }

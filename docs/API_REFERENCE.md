@@ -14,7 +14,7 @@ inventory, purchasing, loyalty, reports, deliveries, webhooks.
 - `GET /resto/modifiers`
 - `POST /orders` + `order_channel`, `table_session_id`, `dining_table_id`,
   `service_charge_percent`, `tip_amount`, `items[].modifiers`,
-  `items[].item_notes`, `delivery_address` — respons memuat snapshot.
+  `items[].item_notes`, `delivery_address`, `delivery_zone_id` — respons memuat snapshot.
 - `POST /orders/sync-batch` — field resto yang sama per entri.
 - Meja: `GET /resto/tables`, `POST /resto/sessions/open|{id}/close|transfer`.
 - Dapur: `GET /resto/kitchen/stations|tickets`,
@@ -22,5 +22,6 @@ inventory, purchasing, loyalty, reports, deliveries, webhooks.
 - `POST /resto/reservations` (baca) — tulis reservasi via web.
 - Resep: `GET /resto/recipes`, `POST /resto/recipes|items|calculate`.
 - `DELETE /resto/order-items/{id}` — batal item (order aktif saja).
+- `PATCH /resto/order-items/{id}` — ubah qty item (order aktif saja).
 
 Semua angka uang desimal string "15.00"; waktu ISO-8601 Asia/Jakarta.
