@@ -112,6 +112,7 @@ class RetailPageController extends Controller
             'floor-plan' => $t, 'reservations' => $t, 'waiter' => $t, 'resto-reports' => $lap,
             'kitchen-display' => $pos, 'menu-modifiers' => $inv, 'recipes' => $inv,
             'ingredient-batches' => $inv, 'food-wastage' => $inv, 'delivery-orders' => $t,
+            'floor-editor' => $t,
             // POS
             'sales-create' => $pos, 'pos' => $pos, 'pos-product-search' => $pos,
             'pos-cart' => $pos, 'pos-payment' => $pos, 'pos-receipt' => $pos,
@@ -256,6 +257,7 @@ class RetailPageController extends Controller
             'ingredient-batches' => [RestaurantData::class, 'ingredientBatches'],
             'food-wastage' => [RestaurantData::class, 'foodWastage'],
             'delivery-orders' => [RestaurantData::class, 'deliveries'],
+            'floor-editor' => [RestaurantData::class, 'floorPlan'],
             // --- Resto: floor, dapur, reservasi, menu, resep ---
             'floor-plan' => [RestaurantData::class, 'floorPlan'],
             'kitchen-display' => [RestaurantData::class, 'kitchenDisplay'],

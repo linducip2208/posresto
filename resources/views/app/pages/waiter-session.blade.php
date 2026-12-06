@@ -37,6 +37,7 @@
                             @if($it->modifiers->count())<span class="text-muted">+ {{ $it->modifiers->pluck('option_name_snapshot')->join(', ') }}</span>@endif
                             @if($it->item_notes)<br><em>{{ $it->item_notes }}</em>@endif
                             @if(!in_array($o->order_status, ['completed','cancelled']))
+                            <form method="POST" action="/app/resto/order-items/{{ $it->id }}" class="d-inline-flex gap-1">@csrf @method('PATCH')<input type="number" name="quantity" value="{{ $it->quantity }}" min="1" max="100" class="form-control form-control-sm" style="max-width:60px"><button class="btn btn-sm btn-outline-primary" type="submit">Qty</button></form>
                             <form method="POST" action="/app/resto/order-items/{{ $it->id }}" class="d-inline">@csrf @method('DELETE')<button class="btn btn-sm btn-link text-danger p-0" type="submit" onclick="return confirm('Batalkan item ini?')">batal</button></form>
                             @endif
                         </li>

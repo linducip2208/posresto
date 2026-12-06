@@ -117,4 +117,23 @@ class QrMenuController extends Controller
 
         return view('qr.success', compact('outlet', 'order'));
     }
+
+    public function status(string $outletCode, int $orderId)
+    {
+        $outlet = $this->resolveOutlet($outletCode);
+        $order = \App\Models\Order::with('kitchenTickets')->where('id', $orderId)->where('outlet_id', $outlet->id)->first();
+        abort_if(! $order, 404);
+
+        $tickets = $order->kitchenTickets->map(fn ($t) => ['ticket' => $t->ticket_number, 'station' => $t->station?->name, 'status' => $t->status]);
+        $allServed = $order->kitchenTickets->isNotEmpty() && $order->kitchenTickets->every(fn ($t) => in_array($t->status, ['served', 'cancelled'], true));
+
+        return response()->json([
+            'order_number' => $order->order_number,
+            'order_status' => $order->order_status,
+            'payment_status' => $order->payment_status,
+            'total' => (float) $order->total_amount,
+            'kitchen_ready' => $allServed,
+            'tickets' => $tickets,
+        ]);
+    }
 }

@@ -1,4 +1,4 @@
-# FEATURE MATRIX — POS RESTO v2.22.0
+# FEATURE MATRIX — POS RESTO v2.24.0
 
 Legenda: A lengkap terverifikasi · B butuh peningkatan · C parsial ·
 D hilang · E rusak · F duplikat/obsolete · G risiko keamanan · H risiko kinerja.
@@ -10,7 +10,7 @@ Skor 0–10 + bukti (file/tes).
 - Split bill warisan resto + SC pro-rata — A (RestoSplitTest)
 - Batal item + kembalikan stok — A (CancelItemTest)
 - Batal order → tiket KDS cancel — A (RestoSplitTest)
-- Edit qty item pending — C (tambah/batal ada; ubah qty belum)
+- Edit qty item pending — A (ContinuousBatchTest; web + API, tiket KDS sinkron)
 - Reprint receipt — A (pos-receipt, existing)
 
 ## Meja (9)
@@ -18,7 +18,7 @@ Skor 0–10 + bukti (file/tes).
 - Reservasi + deposit catat + guard overbooking — A/B (deposit lunas via kasir; tercatat)
 - Waiting list + seat — A (RestaurantPagesTest)
 - QR call waiter + minta bill + anti-spam — A (WaiterCallTest)
-- Denah drag-and-drop — C (grid fungsional, belum drag)
+- Denah drag-and-drop — A (ContinuousBatchTest; editor + simpan massal)
 
 ## KDS (9)
 - Routing multi-stasiun + parsial + recall + delayed — A (KitchenFlowTest)
@@ -38,7 +38,7 @@ Skor 0–10 + bukti (file/tes).
 ## Inventori/Purchasing (8)
 - Ledger ganda + opname + transfer (produk) — A (suite existing)
 - Batch/expiry bahan — A (BatchWasteTest)
-- Transfer bahan antar outlet — C (lewat stock transfer produk; bahan via adjustment)
+- Transfer bahan antar outlet — A (ContinuousBatchTest; kode unik per outlet)
 
 ## Delivery (8)
 - Ongkir flat + kurir + status + fulfillment — A (DeliveryFlowTest)
@@ -51,7 +51,7 @@ Skor 0–10 + bukti (file/tes).
 
 ## QR (8)
 - Menu + modifier + order + call + bill — A (WaiterQrTest, WaiterCallTest)
-- Tracking real-time — C (halaman sukses + KDS; tanpa websocket)
+- Tracking real-time — B (polling status dapur + bayar di halaman sukses QR; tanpa websocket)
 
 ## Keamanan (9)
 - Outlet isolation web+API — A (ApiOutletIsolation, RestoSplitTest lintas-outlet)

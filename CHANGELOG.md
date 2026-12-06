@@ -3,6 +3,15 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.24.0] - 2026-12-06
+
+### Operasional lanjutan
+- Ubah qty item order aktif (web + API, stok delta + tiket KDS sinkron).
+- Editor denah drag-and-drop + simpan posisi massal.
+- Transfer bahan antar outlet (kode unik per outlet — migrasi aman).
+- Tracking status QR (polling dapur + bayar).
+- Suite 458 hijau.
+
 ## [2.23.0] - 2026-12-06
 
 ### Panggil pelayan, sub-resep, laporan dapur

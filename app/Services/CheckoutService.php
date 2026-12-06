@@ -561,6 +561,79 @@ class CheckoutService
         });
     }
 
+    /**
+     * Ubah qty item order aktif (pending/processing). Stok disesuaikan delta.
+     */
+    public function updateOrderItemQty(OrderItem $orderItem, int $newQty, int $userId, ?string $reason = null): Order
+    {
+        return DB::transaction(function () use ($orderItem, $newQty, $userId, $reason) {
+            $order = Order::whereKey($orderItem->order_id)->lockForUpdate()->firstOrFail();
+            if (in_array($order->order_status, ['completed', 'cancelled', 'refunded', 'void'], true)) {
+                throw ValidationException::withMessages(['order_item_id' => 'Item order selesai hanya bisa via retur.']);
+            }
+            if ($newQty < 1 || $newQty > 1000) {
+                throw ValidationException::withMessages(['quantity' => 'Qty 1–1000.']);
+            }
+
+            $item = OrderItem::whereKey($orderItem->id)->lockForUpdate()->firstOrFail();
+            $delta = $newQty - (int) $item->quantity;
+            if ($delta === 0) {
+                return $order->fresh();
+            }
+
+            if ($delta > 0) {
+                $available = (int) ($item->productVariant?->current_stock ?? $item->product?->current_stock ?? 0);
+                if ($available < $delta) {
+                    throw ValidationException::withMessages(['quantity' => 'Stok tidak cukup (sisa '.$available.').']);
+                }
+            }
+
+            if ($item->product_variant_id) {
+                ProductVariant::find($item->product_variant_id)?->increment('current_stock', -$delta);
+            }
+            Product::find($item->product_id)?->increment('current_stock', -$delta);
+            StockMovement::create([
+                'product_id' => $item->product_id,
+                'product_variant_id' => $item->product_variant_id,
+                'outlet_id' => $order->outlet_id,
+                'type' => $delta > 0 ? 'out' : 'in',
+                'quantity' => abs($delta),
+                'reference_type' => 'order_item_qty',
+                'reference_id' => $order->id,
+                'notes' => 'Ubah qty '.$item->quantity.'→'.$newQty.' — order #'.$order->order_number.($reason ? ' ('.$reason.')' : ''),
+            ]);
+
+            $unitPrice = (float) $item->unit_price;
+            $lineGross = round($unitPrice * $newQty, 2);
+            $lineDisc = round($lineGross * (float) $item->discount_percent / 100, 2);
+            $item->update([
+                'quantity' => $newQty,
+                'discount_amount' => $lineDisc,
+                'subtotal' => round($lineGross - $lineDisc, 2),
+            ]);
+
+            // Samakan qty tiket dapur yang belum final.
+            KitchenTicketItem::where('order_item_id', $item->id)
+                ->whereNotIn('status', ['served', 'cancelled'])
+                ->update(['quantity' => $newQty]);
+
+            $subtotal = round((float) $order->orderItems()->sum('subtotal'), 2);
+            $order->update([
+                'subtotal' => $subtotal,
+                'total_amount' => round($subtotal - (float) $order->discount_amount + (float) $order->tax_amount + (float) $order->service_charge_amount, 2),
+            ]);
+
+            OrderStatusEvent::create([
+                'order_id' => $order->id,
+                'user_id' => $userId,
+                'to_status' => $order->order_status,
+                'notes' => 'Qty item diubah: '.($item->product_name_snapshot ?? '').' → '.$newQty.($reason ? ' — '.$reason : ''),
+            ]);
+
+            return $order->fresh();
+        });
+    }
+
     public function splitBill(Order $order, array $moves, int $userId, array $payments = []): Order
     {
         return DB::transaction(function () use ($order, $moves, $userId, $payments) {

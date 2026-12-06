@@ -620,6 +620,7 @@ Route::prefix('/app/resto')->middleware('auth')->name('resto.')->group(function 
     Route::post('/waiter/sessions/{id}/items', [App\Http\Controllers\RestaurantController::class, 'waiterAddItem'])->name('waiter.items');
     Route::post('/tips/distribute', [App\Http\Controllers\RestaurantController::class, 'distributeTip'])->name('tips.distribute');
     Route::post('/calls/{id}', [App\Http\Controllers\RestaurantController::class, 'updateCall'])->name('calls.update');
+    Route::post('/tables/positions', [App\Http\Controllers\RestaurantController::class, 'updatePositions'])->name('tables.positions');
     Route::post('/deliveries/{id}/assign', [App\Http\Controllers\RestaurantController::class, 'assignDriver'])->name('deliveries.assign');
     Route::post('/deliveries/{id}/advance', [App\Http\Controllers\RestaurantController::class, 'advanceDelivery'])->name('deliveries.advance');
     Route::post('/sessions/open', [App\Http\Controllers\RestaurantController::class, 'openSession'])->name('sessions.open');
@@ -632,6 +633,7 @@ Route::prefix('/app/resto')->middleware('auth')->name('resto.')->group(function 
     Route::post('/kitchen/printers', [App\Http\Controllers\RestaurantController::class, 'storePrinter'])->name('kitchen.printers.store');
     Route::post('/kitchen-items/{id}', [App\Http\Controllers\RestaurantController::class, 'updateTicketItem'])->name('kitchen.item');
     Route::delete('/order-items/{id}', [App\Http\Controllers\RestaurantController::class, 'cancelOrderItem'])->name('order-items.cancel');
+    Route::patch('/order-items/{id}', [App\Http\Controllers\RestaurantController::class, 'updateOrderItemQty'])->name('order-items.qty');
     Route::post('/reservations', [App\Http\Controllers\RestaurantController::class, 'storeReservation'])->name('reservations.store');
     Route::post('/reservations/{id}/status', [App\Http\Controllers\RestaurantController::class, 'updateReservationStatus'])->name('reservations.status');
     Route::post('/waiting', [App\Http\Controllers\RestaurantController::class, 'storeWaiting'])->name('waiting.store');
@@ -649,6 +651,7 @@ Route::prefix('/app/resto')->middleware('auth')->name('resto.')->group(function 
     Route::post('/availability', [App\Http\Controllers\RestaurantController::class, 'storeAvailability'])->name('availability.store');
     Route::delete('/availability/{id}', [App\Http\Controllers\RestaurantController::class, 'deleteAvailability'])->name('availability.destroy');
     Route::post('/batches', [App\Http\Controllers\RestaurantController::class, 'storeBatch'])->name('batches.store');
+    Route::post('/materials/transfer', [App\Http\Controllers\RestaurantController::class, 'transferMaterial'])->name('materials.transfer');
     Route::post('/wastage', [App\Http\Controllers\RestaurantController::class, 'storeWastage'])->name('wastage.store');
     Route::post('/recipes/{id}/recalc', [App\Http\Controllers\RestaurantController::class, 'recalcRecipe'])->name('recipes.recalc');
     Route::post('/recipes', [App\Http\Controllers\RestaurantController::class, 'storeRecipe'])->name('recipes.store');
@@ -685,6 +688,7 @@ Route::get('/qr/{outlet}/{table?}', [App\Http\Controllers\QrMenuController::clas
 Route::post('/qr/{outlet}/order', [App\Http\Controllers\QrMenuController::class, 'order'])->where(['outlet' => '[A-Za-z0-9_-]+'])->middleware('throttle:30,1');
 Route::post('/qr/{outlet}/call', [App\Http\Controllers\RestaurantController::class, 'callQr'])->where(['outlet' => '[A-Za-z0-9_-]+'])->middleware('throttle:20,1');
 Route::get('/qr/{outlet}/sukses/{order}', [App\Http\Controllers\QrMenuController::class, 'success'])->where(['outlet' => '[A-Za-z0-9_-]+', 'order' => '[0-9]+'])->middleware('throttle:60,1');
+Route::get('/qr/{outlet}/status/{order}', [App\Http\Controllers\QrMenuController::class, 'status'])->where(['outlet' => '[A-Za-z0-9_-]+', 'order' => '[0-9]+'])->middleware('throttle:60,1');
 
 Route::get('/forgot-password', function () {
     return auth()->check() ? redirect('/app') : view('auth.forgot-password');

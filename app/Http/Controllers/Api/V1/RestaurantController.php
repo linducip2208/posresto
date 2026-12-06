@@ -202,6 +202,16 @@ class RestaurantController extends Controller
         return response()->json(['data' => $order->fresh('orderItems')]);
     }
 
+    public function updateOrderItemQty(Request $request, int $id, CheckoutService $checkout): JsonResponse
+    {
+        $data = $request->validate(['quantity' => 'required|integer|min:1|max:1000', 'reason' => 'nullable|string|max:255']);
+        $item = OrderItem::with('order')->findOrFail($id);
+        $this->outletOrFail($request, $item->order->outlet_id);
+        $order = $checkout->updateOrderItemQty($item, (int) $data['quantity'], (int) $request->user()->id, $data['reason'] ?? null);
+
+        return response()->json(['data' => $order->fresh('orderItems')]);
+    }
+
     // ── Resep & bahan ────────────────────────────────────
     public function recipes(Request $request): JsonResponse
     {

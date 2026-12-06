@@ -246,8 +246,9 @@ class RestaurantData
             $r
         )->take(150)->get();
         $materials = \App\Models\RawMaterial::with('unit')->orderBy('name')->take(300)->get();
+        $outlets = \App\Models\Outlet::where('active', true)->orderBy('name')->take(100)->get(['id', 'name']);
 
-        return compact('batches', 'materials');
+        return compact('batches', 'materials', 'outlets');
     }
 
     public static function foodWastage(Request $r): array

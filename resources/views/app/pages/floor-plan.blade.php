@@ -27,7 +27,7 @@
 </div>
 
 @foreach($areas as $area)<div class="card table-card mb-4">
-    <div class="table-toolbar"><strong>{{ $area->name }}</strong><span class="text-muted ms-2">{{ ucfirst($area->area_type) }} &middot; lantai {{ $area->floor }}</span></div>
+    <div class="table-toolbar"><strong>{{ $area->name }}</strong><span class="text-muted ms-2">{{ ucfirst($area->area_type) }} &middot; lantai {{ $area->floor }}</span><a href="/app/floor-editor" class="btn btn-sm btn-outline-primary ms-auto">Editor denah</a></div>
     <div class="card-body">
         <div class="row g-3">
             @foreach($area->tables as $t)

@@ -156,6 +156,16 @@ class RestaurantController extends Controller
         return back()->with('success', 'Item dibatalkan, stok dikembalikan.');
     }
 
+    public function updateOrderItemQty(Request $request, int $id)
+    {
+        $data = $request->validate(['quantity' => 'required|integer|min:1|max:1000', 'reason' => 'nullable|string|max:255']);
+        $item = \App\Models\OrderItem::with('order')->findOrFail($id);
+        $this->authorizeOutlet($item->order->outlet_id);
+        app(\App\Services\CheckoutService::class)->updateOrderItemQty($item, (int) $data['quantity'], (int) auth()->id(), $data['reason'] ?? null);
+
+        return back()->with('success', 'Qty item diperbarui.');
+    }
+
     public function updateTicketItem(Request $request, int $id)
     {
         $data = $request->validate([
@@ -588,8 +598,51 @@ class RestaurantController extends Controller
     }
 
     // ── Batch & waste ──────────────────────────────────────
-    public function storeBatch(Request $request)
+    // ── Transfer bahan antar outlet ────────────────────────
+    public function transferMaterial(Request $request)
     {
+        $data = $request->validate([
+            'raw_material_id' => 'required|integer|exists:raw_materials,id',
+            'to_outlet_id' => 'required|integer|exists:outlets,id',
+            'quantity' => 'required|numeric|min:0.01|max:1000000000',
+        ]);
+        $material = \App\Models\RawMaterial::findOrFail($data['raw_material_id']);
+        $this->authorizeOutlet($material->outlet_id);
+        $this->authorizeOutlet($data['to_outlet_id']);
+        if ((int) $data['to_outlet_id'] === (int) $material->outlet_id) {
+            return back()->withErrors(['to_outlet_id' => 'Outlet tujuan sama dengan asal.']);
+        }
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($material, $data) {
+            \App\Services\RecipeService::deductMaterial(
+                $material->outlet_id, $material->id, (float) $data['quantity'],
+                'transfer_out', null, 'Transfer ke outlet #'.$data['to_outlet_id']
+            );
+            $dest = \App\Models\RawMaterial::where('outlet_id', $data['to_outlet_id'])
+                ->where('code', $material->code)->first();
+            if (! $dest) {
+                $dest = $material->replicate(['current_stock']);
+                $dest->outlet_id = $data['to_outlet_id'];
+                $dest->current_stock = 0;
+                $dest->save();
+            }
+            $dest->increment('current_stock', (float) $data['quantity']);
+            \App\Models\IngredientMovement::create([
+                'raw_material_id' => $dest->id,
+                'outlet_id' => $dest->outlet_id,
+                'type' => 'transfer_in',
+                'quantity' => (float) $data['quantity'],
+                'balance_after' => (float) $dest->fresh()->current_stock,
+                'reference_type' => 'transfer',
+                'notes' => 'Transfer dari outlet #'.$material->outlet_id.' ('.$material->code.')',
+                'created_by' => auth()->id(),
+            ]);
+        });
+
+        return back()->with('success', 'Transfer bahan dicatat.');
+    }
+
+    public function storeBatch(Request $request)    {
         $data = $request->validate([
             'raw_material_id' => 'required|integer|exists:raw_materials,id',
             'quantity' => 'required|numeric|min:0.01|max:1000000000',
@@ -687,6 +740,28 @@ class RestaurantController extends Controller
         }
 
         return back()->with('success', 'Panggilan diperbarui.');
+    }
+
+    public function updatePositions(Request $request)
+    {
+        $data = $request->validate([
+            'tables' => 'required|array|min:1|max:200',
+            'tables.*.id' => 'required|integer|exists:dining_tables,id',
+            'tables.*.pos_x' => 'required|integer|min:0|max:2000',
+            'tables.*.pos_y' => 'required|integer|min:0|max:2000',
+        ]);
+        $count = 0;
+        foreach ($data['tables'] as $row) {
+            $table = DiningTable::find($row['id']);
+            if (! $table) {
+                continue;
+            }
+            $this->authorizeOutlet($table->outlet_id);
+            $table->update(['pos_x' => $row['pos_x'], 'pos_y' => $row['pos_y']]);
+            $count++;
+        }
+
+        return back()->with('success', $count.' posisi meja disimpan.');
     }
 
     public function callQr(Request $request, string $outletCode)

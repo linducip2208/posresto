@@ -12,7 +12,25 @@
 <h1>Pesanan diterima!</h1>
 <p>No. order: <code>{{ $order->order_number }}</code></p>
 <p>Total: <strong>Rp {{ number_format($order->total_amount,0,',','.') }}</strong><br>Silakan bayar di kasir. Dapur sudah menerima pesanan Anda.</p>
+<p id="qrStatus" class="small">Status dapur: <span id="qrState">menyiapkan...</span></p>
 <a href="{{ url('/qr/'.$outlet->code) }}">Pesan lagi</a>
+<script>
+(function(){
+var el=document.getElementById('qrState');
+function poll(){
+    fetch('{{ url('/qr/'.$outlet->code.'/status/'.$order->id) }}',{headers:{'X-Requested-With':'XMLHttpRequest'}})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(j){
+        if(!j)return;
+        var states=j.tickets.map(function(t){return t.station+': '+t.status;}).join(' • ');
+        el.textContent=(j.kitchen_ready?'SIAP DISAJIKAN 🎉':('menyiapkan... '+states))+' | bayar: '+j.payment_status;
+        if(!j.kitchen_ready){setTimeout(poll,15000);}
+    })
+    .catch(function(){setTimeout(poll,30000);});
+}
+setTimeout(poll,10000);
+})();
+</script>
 </main>
 </body>
 </html>
