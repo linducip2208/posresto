@@ -1,16 +1,16 @@
-# RELEASE CHECKLIST — POS Resto v2.29
+# RELEASE CHECKLIST — POS Resto v2.32
 
 Gate §22. Tandai tiap baris PASS/FAIL. **Satu FAIL kritis = NOT READY.**
 
 ## A. Otomatis (lolos di mesin rilis)
 
-- [x] `php artisan test` sqlite hijau (basis 487/487; final di §E)
-- [x] Subset MySQL 8.4.9 hijau: FinancialCore(9)+InventoryApproval(3)+KdsPing(2)+KitchenFlow(3) = 17/17
-- [x] `migrate --force` bersih di MySQL kosong (000005–000009)
+- [x] `php artisan test` sqlite hijau: **525/525, 2557 assertions** (final §E)
+- [x] Full suite MySQL 8.4.9 hijau: **525/525, 2557 assertions** — parity penuh
+- [x] `migrate --force` bersih di MySQL kosong (000005–000009); seeder operasional manual & idempoten
 - [x] Backup→restore nyata 145 tabel cocok
 - [x] `view:cache` sukses; `sw.js` lolos `node --check`; CACHE_NAME `pos-resto-v8`
 - [x] `TilloraPageAuditTest`: tanpa 500/404, tanpa Filament, tanpa dead-link
-- [x] API kompatibel mundur (hanya tambah rute web ping; kontrak v1 utuh)
+- [x] API kompatibel mundur (hanya tambah rute GET; kontrak v1 utuh)
 
 ## B. Manual staging (wajib sebelum serah terima)
 
@@ -43,6 +43,6 @@ Gate §22. Tandai tiap baris PASS/FAIL. **Satu FAIL kritis = NOT READY.**
 
 ## E. Hasil final (diisi saat rilis)
 
-- Suite final: **490 / 490** passed, **2345** assertions (sqlite, 7 Des 2026)
-- MySQL kritis: **24 / 24** (FinancialCore 9 + InventoryApproval 3 + KdsPing 2 + KitchenFlow 3 + LandingCms 7)
-- Status: READY WITH DOCUMENTED LIMITATIONS (batasan: Flutter APK + hardware fisik UNVERIFIED — §C)
+- Suite final: **525 / 525** passed, **2557** assertions (sqlite + MySQL 8.4.9 identik, 7 Des 2026)
+- Tambahan v2.30–v2.32: FinancialIntelligence(21), RestoOperational(3), KdsPing(2), Broadcast(6), ShiftReconciliation(5), LandingCms §15
+- Status: READY WITH DOCUMENTED LIMITATIONS (batasan: Flutter APK — DITUNDA pemilik; hardware fisik UNVERIFIED — §C)

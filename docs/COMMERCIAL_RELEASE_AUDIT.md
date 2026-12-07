@@ -13,8 +13,8 @@ Diverifikasi via sweep kode + views + docs + migrasi: **tidak ada** tenant provi
 
 | Suite | Hasil |
 |---|---|
-| `php artisan test` (sqlite) | **490/490 hijau**, 2345 assertions |
-| Subset kritis di **MySQL 8.4.9** (`posresto_testing`): FinancialCore + InventoryApproval + KdsPing + KitchenFlow + LandingCms | **24/24 hijau** |
+| `php artisan test` (sqlite) | **525/525 hijau**, 2557 assertions |
+| Full suite **MySQL 8.4.9** (`posresto_testing`) | **525/525 hijau**, 2557 assertions — parity penuh |
 | `migrate` di MySQL kosong | bersih, semua migrasi termasuk `000005–000009` |
 | Backup/restore nyata | `mysqldump posresto_testing` → restore ke `posresto_restore`: **145 tabel** cocok |
 | `php artisan view:cache` | sukses (cache divalidasi tiap perubahan blade) |
