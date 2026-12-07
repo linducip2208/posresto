@@ -873,7 +873,16 @@ class SupplyController extends Controller
     {
         $this->need('create-inventori');
 
-        SerialNumber::create($this->serialData($request));
+        try {
+            SerialNumber::create($this->serialData($request));
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Race: validasi unique lolos bersamaan → constraint DB menang.
+            // Kembalikan sebagai error form, bukan 500.
+            if (($e->errorInfo[0] ?? '') === '23000') {
+                return back()->withErrors(['serial_number' => 'Nomor seri sudah terdaftar untuk produk ini.'])->withInput();
+            }
+            throw $e;
+        }
 
         return redirect('/app/serial-numbers')->with('success', 'Nomor seri didaftarkan.');
     }
@@ -893,7 +902,14 @@ class SupplyController extends Controller
     {
         $this->need('edit-inventori');
 
-        $serial->update($this->serialData($request, $serial->id));
+        try {
+            $serial->update($this->serialData($request, $serial->id));
+        } catch (\Illuminate\Database\QueryException $e) {
+            if (($e->errorInfo[0] ?? '') === '23000') {
+                return back()->withErrors(['serial_number' => 'Nomor seri sudah terdaftar untuk produk ini.'])->withInput();
+            }
+            throw $e;
+        }
 
         return redirect('/app/serial-numbers')->with('success', 'Nomor seri disimpan.');
     }

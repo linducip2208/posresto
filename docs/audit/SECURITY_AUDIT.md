@@ -23,6 +23,28 @@ Metode: review kode auth/autorisasi + tes isolasi (hijau) + grep pola berisiko.
 12. **Transaksi + lock** — checkout/split/cancel/session/consume dalam
     transaksi; `lockForUpdate` pada sesi & order.
 
+## Addendum v2.28.0 (7 Des 2026)
+
+13. **Kebocoran HPP di PSEO** — view `pseo/compare.blade.php` (orphan, tak
+    dirender route mana pun) menampilkan `cost_price` + `current_stock`
+    publik. **Dihapus** agar tak bisa di-wire kembali. Verifikasi: tidak ada
+    referensi view/test tersisa; suite 487 hijau.
+14. **Brute-force PIN waiter** — selain throttle route 30/mnt, ditambah
+    `RateLimiter` 5x/menit per outlet+IP dengan pesan hitung mundur;
+    hit di-reset saat PIN benar.
+15. **Webhook fail-closed** — status gateway tak dikenal kini
+    `success:false` + warning log (sebelumnya `success:true` yang
+    menyembunyikan integrasi rusak). Tanpa secret di produksi → tolak
+    (bypass dev hanya di `local`/`testing` + `LICENSE_DEV_BYPASS`).
+16. **Serial race** — `serialStore`/`serialUpdate` menangkap pelanggaran
+    unique DB (23000) menjadi error form, bukan 500. Constraint
+    `unique(product_id, serial_number)` tetap garis terakhir.
+17. **Write-off privilege** — HPP diambil dari server (input client
+    diabaikan), stok dicek terkunci, eksekusi hanya saat approve manager.
+18. **Opname anti-tampering** — `system_stock` selalu dibaca dari DB
+    (input client diabaikan); penerapan stok hanya via `applyApproval()`
+    yang terkunci + idempoten.
+
 ## Sisa (non-kritis)
 - Rate limit global API 120/mnt (bawaan) — cukup untuk tahap ini.
 - Log 192 MB berisi riwayat lama; rotasi log disarankan (`logrotate`/daily).

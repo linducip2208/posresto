@@ -18,3 +18,12 @@
 ## Dinyatakan gagal rilis bila
 Tes gagal, migrasi pending, lisensi belum pairing, atau pembayaran tunai/QRIS
 tidak terekonsiliasi di uji coba.
+
+## Delta v2.28.0 (wajib sebelum naik produksi)
+- [ ] `migrate:status` mencakup `000005`–`000009` (akurasi finansial, retur
+      varian, PO flag, soft-delete item, opname approval).
+- [ ] 1 opname bahan → approve → stok berubah + movement `opname` ada.
+- [ ] 1 write-off → pending → approve → stok berkurang + jurnal `writeoff` seimbang.
+- [ ] Reservasi: booking ganda meja sama ditolak; booked → completed langsung ditolak.
+- [ ] PIN waiter salah 5x → terkunci sementara dengan hitung mundur.
+- [ ] Halaman compare PSEO tidak menampilkan HPP/stok (view orphan dihapus).
