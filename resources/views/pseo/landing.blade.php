@@ -98,7 +98,7 @@
 
         <h3 class="text-xl font-bold text-gray-900 mb-4">Fitur Lengkap {{ $brand }}</h3>
         <div class="grid md:grid-cols-2 gap-3 text-sm">
-            <div class="flex items-start gap-2"><span class="text-emerald-500 font-bold">&check;</span> <span>Multi-Outlet — kelola banyak toko dalam satu dashboard</span></div>
+            <div class="flex items-start gap-2"><span class="text-emerald-500 font-bold">&check;</span> <span>Multi-Outlet — kelola banyak outlet dalam satu dashboard</span></div>
             <div class="flex items-start gap-2"><span class="text-emerald-500 font-bold">&check;</span> <span>Inventori real-time dengan notifikasi stok rendah</span></div>
             <div class="flex items-start gap-2"><span class="text-emerald-500 font-bold">&check;</span> <span>Payment gateway dinamis (QRIS, e-wallet, kartu)</span></div>
             <div class="flex items-start gap-2"><span class="text-emerald-500 font-bold">&check;</span> <span>Laporan penjualan, keuangan, dan stok lengkap</span></div>

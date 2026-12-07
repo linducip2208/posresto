@@ -426,19 +426,31 @@
         </div>
         <div class="lg:col-span-3 grid sm:grid-cols-2 gap-6">
             <div class="bg-white rounded-2xl border border-slate-100 shadow-sm card-hover overflow-hidden">
-                <div class="h-28 bg-gradient-to-br from-orange-100 to-amber-200 flex items-center justify-center"><x-ti name="flame" class="w-10 h-10 text-orange-500" /></div>
+                <div class="h-28 bg-gradient-to-br from-orange-100 to-amber-200 flex items-center justify-center relative">
+                    <x-ti name="flame" class="w-10 h-10 text-orange-500" />
+                    <img src="{{ asset('marketing/mockup/feat-kds.png') }}?v=20261207a" alt="Kitchen Display System" class="absolute inset-0 w-full h-full object-cover" loading="lazy" onerror="this.remove()">
+                </div>
                 <div class="p-5"><h3 class="font-bold text-slate-900 mb-1">Kitchen Display System (KDS)</h3><p class="text-sm text-slate-500">Pantau pesanan dapur secara real-time.</p></div>
             </div>
             <div class="bg-white rounded-2xl border border-slate-100 shadow-sm card-hover overflow-hidden">
-                <div class="h-28 bg-gradient-to-br from-green-100 to-emerald-200 flex items-center justify-center"><x-ti name="book" class="w-10 h-10 text-green-600" /></div>
+                <div class="h-28 bg-gradient-to-br from-green-100 to-emerald-200 flex items-center justify-center relative">
+                    <x-ti name="book" class="w-10 h-10 text-green-600" />
+                    <img src="{{ asset('marketing/mockup/feat-recipe.png') }}?v=20261207a" alt="Resep dan Food Cost" class="absolute inset-0 w-full h-full object-cover" loading="lazy" onerror="this.remove()">
+                </div>
                 <div class="p-5"><h3 class="font-bold text-slate-900 mb-1">Resep &amp; Food Cost</h3><p class="text-sm text-slate-500">Kelola resep dan hitung biaya menu.</p></div>
             </div>
             <div class="bg-white rounded-2xl border border-slate-100 shadow-sm card-hover overflow-hidden">
-                <div class="h-28 bg-gradient-to-br from-blue-100 to-indigo-200 flex items-center justify-center"><x-ti name="qrcode" class="w-10 h-10 text-[#2563eb]" /></div>
+                <div class="h-28 bg-gradient-to-br from-blue-100 to-indigo-200 flex items-center justify-center relative">
+                    <x-ti name="qrcode" class="w-10 h-10 text-[#2563eb]" />
+                    <img src="{{ asset('marketing/mockup/feat-qr.png') }}?v=20261207a" alt="QR Ordering" class="absolute inset-0 w-full h-full object-cover" loading="lazy" onerror="this.remove()">
+                </div>
                 <div class="p-5"><h3 class="font-bold text-slate-900 mb-1">QR Ordering</h3><p class="text-sm text-slate-500">Pemesanan mandiri lebih praktis.</p></div>
             </div>
             <div class="bg-white rounded-2xl border border-slate-100 shadow-sm card-hover overflow-hidden">
-                <div class="h-28 bg-gradient-to-br from-violet-100 to-purple-200 flex items-center justify-center"><x-ti name="chart-bar" class="w-10 h-10 text-violet-600" /></div>
+                <div class="h-28 bg-gradient-to-br from-violet-100 to-purple-200 flex items-center justify-center relative">
+                    <x-ti name="chart-bar" class="w-10 h-10 text-violet-600" />
+                    <img src="{{ asset('marketing/mockup/feat-report.png') }}?v=20261207a" alt="Laporan dan Analisis" class="absolute inset-0 w-full h-full object-cover" loading="lazy" onerror="this.remove()">
+                </div>
                 <div class="p-5"><h3 class="font-bold text-slate-900 mb-1">Laporan &amp; Analisis</h3><p class="text-sm text-slate-500">Pantau performa bisnis secara mendetail.</p></div>
             </div>
         </div>

@@ -1,16 +1,16 @@
 @php
 $typeLabels = [
     'home' => 'Halaman Utama',
-    'product' => 'Halaman Produk',
-    'category' => 'Kategori',
+    'product' => 'Halaman Menu',
+    'category' => 'Kategori Menu',
     'brand' => 'Brand',
-    'best-category' => 'Produk Terbaik per Kategori',
-    'best-category-year' => 'Produk Terbaik per Tahun',
-    'alternatives' => 'Alternatif Produk',
-    'compare' => 'Perbandingan Produk',
+    'best-category' => 'Menu Terbaik per Kategori',
+    'best-category-year' => 'Menu Terbaik per Tahun',
+    'alternatives' => 'Alternatif POS Resto',
+    'compare' => 'Perbandingan POS Resto',
     'price-list' => 'Daftar Harga',
     'guide' => 'Panduan & Tips',
-    'store-location' => 'Lokasi Toko',
+    'store-location' => 'Lokasi Resto',
     'docs' => 'Dokumentasi',
     'pos' => 'POS',
 ];

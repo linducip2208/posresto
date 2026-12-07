@@ -95,9 +95,9 @@ class ProgrammaticSeoController extends Controller
             $tableRows .= "<tr><td class='py-2 pr-4 font-semibold text-gray-800'>{$r[0]}</td><td class='py-2 pr-4 text-emerald-700'>{$r[1]}</td><td class='py-2 text-gray-600'>{$r[2]}</td></tr>";
         }
 
-        $content = "<p>Memilih antara <strong>{$a}</strong> dan <strong>{$b}</strong>? Berikut perbandingan lengkap aplikasi Point of Sale (POS) untuk membantu Anda memutuskan solusi kasir terbaik bagi bisnis retail di Indonesia. {$brand} hadir sebagai aplikasi POS berbasis Laravel + Tillora UI dengan source code yang bisa Anda miliki sepenuhnya.</p>";
+        $content = "<p>Memilih antara <strong>{$a}</strong> dan <strong>{$b}</strong>? Berikut perbandingan lengkap aplikasi Point of Sale (POS) untuk membantu Anda memutuskan solusi kasir terbaik bagi restoran di Indonesia. {$brand} hadir sebagai aplikasi POS resto berbasis Laravel + Tillora UI dengan source code yang bisa Anda miliki sepenuhnya.</p>";
         $content .= "<div class='overflow-x-auto my-6'><table class='w-full text-sm border-collapse'><thead><tr class='border-b-2 border-gray-200'><th class='py-2 pr-4 text-left'>Aspek</th><th class='py-2 pr-4 text-left'>{$a}</th><th class='py-2 text-left'>{$b}</th></tr></thead><tbody>{$tableRows}</tbody></table></div>";
-        $content .= "<p>Keunggulan utama <strong>{$a}</strong> adalah kepemilikan source code penuh — Anda bisa custom, rebrand, dan deploy di server sendiri tanpa biaya langganan bulanan yang terus berjalan. Cocok untuk toko retail, minimarket, restoran, hingga distributor yang ingin kontrol penuh atas sistem kasir mereka.</p>";
+        $content .= "<p>Keunggulan utama <strong>{$a}</strong> adalah kepemilikan source code penuh — Anda bisa custom, rebrand, dan deploy di server sendiri tanpa biaya langganan bulanan yang terus berjalan. Cocok untuk restoran, kafe, rumah makan, hotel, catering, hingga food court yang ingin kontrol penuh atas sistem kasir mereka.</p>";
         $content .= "<p>Sementara <strong>{$b}</strong> mungkin menawarkan kemudahan setup, model SaaS umumnya mengunci data dan biaya operasional jangka panjang lebih tinggi. Untuk bisnis yang berkembang dan ingin skalabilitas tanpa batasan lisensi per-device, memiliki source code POS adalah investasi yang jauh lebih hemat.</p>";
         $content .= "<p><strong>Kesimpulan:</strong> Jika Anda memprioritaskan kepemilikan, fleksibilitas custom, dan total biaya kepemilikan yang rendah, {$brand} adalah pilihan tepat. Hubungi kami via WhatsApp untuk demo lengkap dan penawaran source code.</p>";
 
@@ -119,9 +119,9 @@ class ProgrammaticSeoController extends Controller
         }
 
         $content = "<p>Mencari <strong>alternatif {$target}</strong> yang lebih hemat dan fleksibel? <strong>{$brand}</strong> adalah aplikasi Point of Sale (POS) berbasis Laravel + Tillora UI yang bisa Anda miliki source code-nya secara penuh — tanpa langganan bulanan dan bebas dimodifikasi sesuai kebutuhan bisnis Anda.</p>";
-        $content .= "<p>Banyak pelaku usaha retail beralih dari {$target} karena mencari solusi yang lebih terjangkau dalam jangka panjang, bisa di-custom, dan mendukung multi-outlet tanpa batasan. {$brand} dirancang khusus untuk pasar Indonesia: harga dalam Rupiah, integrasi QRIS, dan dukungan lokal.</p>";
+        $content .= "<p>Banyak pemilik restoran beralih dari {$target} karena mencari solusi yang lebih terjangkau dalam jangka panjang, bisa di-custom, dan mendukung multi-outlet tanpa batasan. {$brand} dirancang khusus untuk pasar Indonesia: harga dalam Rupiah, integrasi QRIS, dan dukungan lokal.</p>";
         $content .= "<p><strong>Mengapa {$brand} jadi alternatif {$target} terbaik:</strong></p><ul class='list-disc pl-5 space-y-1 my-4'>{$list}</ul>";
-        $content .= "<p>Dengan kepemilikan source code, Anda terhindar dari vendor lock-in dan biaya langganan yang terus naik. Cocok untuk toko, minimarket, supermarket, restoran, hingga distributor. Hubungi kami via WhatsApp untuk demo dan migrasi data dari {$target}.</p>";
+        $content .= "<p>Dengan kepemilikan source code, Anda terhindar dari vendor lock-in dan biaya langganan yang terus naik. Cocok untuk restoran, kafe, rumah makan, hotel, catering, hingga food court. Hubungi kami via WhatsApp untuk demo dan migrasi data dari {$target}.</p>";
 
         return view('pseo.generic', $this->baseData($title, $description, url("/alternatif-{$slug}"), "Alternatif {$target}: Beralih ke {$brand}", $content, 'SoftwareApplication'));
     }
@@ -151,7 +151,7 @@ class ProgrammaticSeoController extends Controller
         $content = "<p>Mencari <strong>aplikasi POS terbaik untuk {$cat}</strong>? Memilih sistem kasir yang tepat sangat penting untuk kelancaran operasional bisnis {$cat} Anda. Berikut rekomendasi aplikasi Point of Sale (POS) terbaik tahun " . date('Y') . " yang telah kami kurasi berdasarkan fitur, harga, dan kemudahan penggunaan.</p>";
         $content .= "<div class='my-6'>{$items}</div>";
         $content .= "<p>Untuk bisnis <strong>{$cat}</strong>, kebutuhan utama biasanya mencakup manajemen stok yang akurat, transaksi cepat, laporan penjualan harian, serta dukungan multi-outlet. <strong>{$brand}</strong> memenuhi semua kebutuhan tersebut dengan keunggulan kepemilikan source code penuh — bebas custom dan tanpa biaya langganan bulanan.</p>";
-        $content .= "<p>Fitur yang sangat berguna untuk {$cat} antara lain: barcode scanner, stok opname, transfer stok antar cabang, program loyalitas pelanggan, integrasi payment gateway (QRIS, GoPay, OVO), dan laporan profit margin per produk. Semua tersedia dalam satu dashboard terintegrasi.</p>";
+        $content .= "<p>Fitur yang sangat berguna untuk {$cat} antara lain: denah meja & floor plan, Kitchen Display System (KDS), QR ordering, resep & food cost otomatis, split bill & service charge, program loyalitas pelanggan, integrasi payment gateway (QRIS, GoPay, OVO), dan laporan profit margin per menu. Semua tersedia dalam satu dashboard terintegrasi.</p>";
         $content .= "<p><strong>Kesimpulan:</strong> {$brand} adalah pilihan terbaik untuk {$cat} yang menginginkan solusi POS lengkap, hemat, dan dapat dimiliki selamanya. Hubungi kami via WhatsApp untuk demo dan penawaran source code.</p>";
 
         return view('pseo.generic', $this->baseData($title, $description, url("/best-{$slug}"), "Aplikasi POS Terbaik untuk {$cat}", $content, 'ItemList'));
@@ -194,20 +194,20 @@ class ProgrammaticSeoController extends Controller
     protected function buildContent(array $data): string
     {
         $brand = $data['brand'];
-        $out = "<p><strong>{$brand}</strong> adalah aplikasi Point of Sale (POS) / sistem kasir modern yang dirancang khusus untuk bisnis retail di Indonesia. ";
+        $out = "<p><strong>{$brand}</strong> adalah aplikasi Point of Sale (POS) / sistem kasir modern yang dirancang khusus untuk restoran, kafe, dan rumah makan di Indonesia. ";
 
         if ($data['city']) {
             $out .= "Jika Anda mencari aplikasi POS di <strong>{$data['city']['name']}</strong> dan sekitarnya, {$brand} adalah solusi tepat. ";
         }
 
-        $out .= "Aplikasi ini dilengkapi fitur lengkap: multi-outlet, inventori real-time (FEFO, IMEI, bin location), approval workflow, payment gateway dinamis (QRIS, GoPay, OVO), laporan penjualan & keuangan (laba rugi, neraca, kas, komisi), demand forecast, program loyalitas pelanggan, rating supplier, target penjualan, API v1 + webhook, role-based access, dan anti-fraud.</p>";
+        $out .= "Aplikasi ini dilengkapi fitur lengkap: manajemen meja & floor plan, dapur KDS, QR ordering, resep & food cost, stok bahan FIFO/FEFO, approval workflow, payment gateway dinamis (QRIS, GoPay, OVO), laporan penjualan & keuangan (laba rugi, food cost, komisi), demand forecast, program loyalitas pelanggan, rating supplier, target penjualan, API v1 + webhook, role-based access, dan anti-fraud.</p>";
 
         if ($data['city']) {
-            $out .= "<p><strong>Butuh aplikasi POS di {$data['city']['name']}?</strong> {$brand} sudah digunakan oleh berbagai toko retail di Indonesia. Source code bisa dibeli dan di-custom sesuai kebutuhan. <strong>Lifetime update, 6 bulan support.</strong></p>";
+            $out .= "<p><strong>Butuh aplikasi POS di {$data['city']['name']}?</strong> {$brand} sudah digunakan oleh berbagai restoran di Indonesia. Source code bisa dibeli dan di-custom sesuai kebutuhan. <strong>Lifetime update, 6 bulan support.</strong></p>";
         }
 
         if ($data['industry']) {
-            $out .= "<p>Untuk bisnis <strong>{$data['industry']['name']}</strong>, {$brand} menyediakan alur kerja yang relevan: transaksi cepat di kasir, pencatatan stok yang akurat, serta laporan penjualan harian yang bisa di-export ke PDF/Excel. Mendukung multi-outlet dan multi-user dengan hak akses per peran (owner, kasir, gudang).</p>";
+            $out .= "<p>Untuk bisnis <strong>{$data['industry']['name']}</strong>, {$brand} menyediakan alur kerja yang relevan: order per meja, tiket dapur otomatis (KDS), pencatatan stok bahan yang akurat, resep & food cost terkalkulasi, serta laporan penjualan harian yang bisa di-export ke PDF/Excel. Mendukung multi-outlet dan multi-user dengan hak akses per peran (owner, kasir, waiter, dapur).</p>";
         }
 
         if ($data['feature']) {
