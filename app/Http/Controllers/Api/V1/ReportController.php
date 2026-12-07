@@ -134,6 +134,53 @@ class ReportController extends Controller
     }
 
     /**
+     * Financial Intelligence: ringkasan P&L + BEP + target harian +
+     * simulasi + kesehatan untuk satu outlet & rentang (maks 93 hari).
+     * Semua angka dari database transaksi; Flutter boleh cache per jam.
+     */
+    public function intelligence(Request $request): JsonResponse
+    {
+        if ($deny = $this->denyGroup($request, 'laporan')) {
+            return $deny;
+        }
+        if ($err = $this->period($request)) {
+            return $err;
+        }
+        $request->validate([
+            'outlet_id' => 'nullable|integer|exists:outlets,id',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date',
+        ]);
+        $outletId = $request->filled('outlet_id') ? (int) $request->outlet_id : null;
+        if ($outletId !== null && ! in_array($outletId, $this->outletIds($request), true)) {
+            return response()->json(['message' => 'Akses ditolak untuk outlet ini.'], 403);
+        }
+        $preset = (string) $request->input('preset', 'custom');
+        if (! $request->filled('start_date')) {
+            $preset = in_array($preset, ['today', 'yesterday', 'week', 'month', 'last_month', 'year'], true) ? $preset : 'month';
+        }
+        [$start, $end] = \App\Services\FinancialIntelligenceService::resolveRange(
+            $preset, $request->input('start_date'), $request->input('end_date')
+        );
+        $svc = \App\Services\FinancialIntelligenceService::class;
+        $s = $start->format('Y-m-d');
+        $e = $end->format('Y-m-d');
+        $summary = $svc::summary($outletId, $s, $e);
+        $bep = $svc::bepRange($outletId, $s, $e);
+        $now = now();
+        $target = $svc::dailyTarget($outletId, (int) $now->format('Y'), (int) $now->format('n'));
+
+        return response()->json(['data' => [
+            'start_date' => $s, 'end_date' => $e,
+            'summary' => $summary,
+            'bep' => $bep,
+            'simulation' => $svc::simulate((float) $bep['fixed_total'], (float) $bep['cm_ratio'] / 100),
+            'daily_target' => $target,
+            'health' => $svc::health($summary, $bep, $target),
+        ]]);
+    }
+
+    /**
      * Titik impas (BEP) per outlet per bulan: minimal harus terjual
      * berapa agar seluruh modal (sewa, gaji, listrik/air, bahan baku,
      * gas, dll.) tertutup.

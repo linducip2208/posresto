@@ -2,8 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\Expense;
-use App\Models\Order;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -21,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  */
 class BreakEvenService
 {
-    public const FIXED_CATEGORIES = ['sewa', 'gaji', 'utilities'];
+    public const FIXED_CATEGORIES = ['sewa', 'gaji', 'utilities', 'listrik', 'air', 'internet', 'administrasi'];
 
     /**
      * Mutasi neto sekumpulan akun jurnal pada satu basis:
@@ -62,63 +60,37 @@ class BreakEvenService
         $start = sprintf('%04d-%02d-01', $year, $month);
         $end = date('Y-m-t', strtotime($start));
 
-        // --- Omzet: neto akun pendapatan (4-1000 + kontra 4-1100 historis) ---
-        // Basis jurnal (journal_date), konsisten dengan HPP.
-        $revenue = round(static::journalNet(['4-1000', '4-1100'], $outletId, $start, $end, 'credit'), 2);
-        $cogs = round(static::journalNet(['5-1000'], $outletId, $start, $end, 'debit'), 2);
-
-        // Terjual & jumlah order tetap dari transaksi (untuk BEP porsi).
-        $orders = Order::where('order_status', 'completed')
-            ->whereDate('created_at', '>=', $start)
-            ->whereDate('created_at', '<=', $end)
-            ->when($outletId, fn ($q) => $q->where('outlet_id', $outletId));
-        $orderCount = (int) (clone $orders)->count();
-        $qty = (float) \App\Models\OrderItem::whereHas('order', fn ($q) => $q
-            ->where('order_status', 'completed')
-            ->whereDate('created_at', '>=', $start)
-            ->whereDate('created_at', '<=', $end)
-            ->when($outletId, fn ($qq) => $qq->where('outlet_id', $outletId)))
-            ->sum('quantity');
-
-        // --- Biaya: tetap (sewa/gaji/utilities) vs variabel (sisanya) ---
-        $expenses = Expense::whereDate('expense_date', '>=', $start)
-            ->whereDate('expense_date', '<=', $end)
-            ->when($outletId, fn ($q) => $q->where('outlet_id', $outletId));
-        $fixed = (float) (clone $expenses)->whereIn('category', self::FIXED_CATEGORIES)->sum('amount');
-        $variableExp = (float) (clone $expenses)->whereNotIn('category', self::FIXED_CATEGORIES)->sum('amount');
-        $fixedDetail = (clone $expenses)->whereIn('category', self::FIXED_CATEGORIES)
-            ->selectRaw('category, COALESCE(SUM(amount),0) as total')
-            ->groupBy('category')->pluck('total', 'category')->toArray();
-
-        $variable = $cogs + $variableExp;
-        $contribution = $revenue - $variable;
-        $cmRatio = $revenue > 0 ? $contribution / $revenue : 0;
-        $bepRupiah = $cmRatio > 0 ? $fixed / $cmRatio : null;
-        $avgPrice = $qty > 0 ? $revenue / $qty : 0;
-        $bepUnits = ($bepRupiah !== null && $avgPrice > 0) ? $bepRupiah / $avgPrice : null;
-        $progress = ($bepRupiah && $bepRupiah > 0) ? min(100, $revenue / $bepRupiah * 100) : ($revenue > 0 && $fixed == 0 ? 100 : 0);
-
-        return [
-            'outlet_id' => $outletId,
-            'year' => $year,
-            'month' => $month,
+        // Delegasi ke Financial Intelligence Engine (matematika identik:
+        // jurnal neto + order completed + expense kategori tetap). Output
+        // disamakan persis (tanpa kunci start/end) demi kompatibilitas API.
+        $r = \App\Services\FinancialIntelligenceService::bepRange($outletId, $start, $end);
+        unset($r['start'], $r['end']);
+        $r['year'] = $year;
+        $r['month'] = $month;
+        // Urutan kunci disamakan dengan format lama.
+        $ordered = [
+            'outlet_id' => $r['outlet_id'],
+            'year' => $r['year'],
+            'month' => $r['month'],
             'period' => date('F Y', strtotime($start)),
-            'revenue' => round($revenue, 2),
-            'cogs' => round($cogs, 2),
-            'variable_expenses' => round($variableExp, 2),
-            'variable_total' => round($variable, 2),
-            'fixed_total' => round($fixed, 2),
-            'fixed_detail' => $fixedDetail,
-            'contribution' => round($contribution, 2),
-            'cm_ratio' => round($cmRatio * 100, 2),
-            'bep_rupiah' => $bepRupiah === null ? null : round($bepRupiah, 2),
-            'avg_price' => round($avgPrice, 2),
-            'bep_units' => $bepUnits === null ? null : (int) ceil($bepUnits),
-            'sold_units' => (int) $qty,
-            'order_count' => $orderCount,
-            'progress' => round($progress, 1),
-            'achieved' => $bepRupiah !== null && $revenue >= $bepRupiah,
-            'shortage' => $bepRupiah === null ? null : round(max(0, $bepRupiah - $revenue), 2),
+            'revenue' => $r['revenue'],
+            'cogs' => $r['cogs'],
+            'variable_expenses' => $r['variable_expenses'],
+            'variable_total' => $r['variable_total'],
+            'fixed_total' => $r['fixed_total'],
+            'fixed_detail' => $r['fixed_detail'],
+            'contribution' => $r['contribution'],
+            'cm_ratio' => $r['cm_ratio'],
+            'bep_rupiah' => $r['bep_rupiah'],
+            'avg_price' => $r['avg_price'],
+            'bep_units' => $r['bep_units'],
+            'sold_units' => $r['sold_units'],
+            'order_count' => $r['order_count'],
+            'progress' => $r['progress'],
+            'achieved' => $r['achieved'],
+            'shortage' => $r['shortage'],
         ];
+
+        return $ordered;
     }
 }

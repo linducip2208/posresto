@@ -247,7 +247,7 @@ class FinanceController extends Controller
         return redirect('/app/journal-entries')->with('success', "Jurnal {$journal->journal_number} di-void.");
     }
 
-    public const EXPENSE_CATEGORIES = ['operasional', 'utilities', 'sewa', 'gaji', 'marketing', 'maintenance', 'lainnya'];
+    public const EXPENSE_CATEGORIES = ['operasional', 'utilities', 'listrik', 'air', 'internet', 'gas', 'sewa', 'gaji', 'marketing', 'maintenance', 'perawatan', 'transportasi', 'peralatan', 'administrasi', 'lainnya'];
 
     // ── Biaya operasional (auto-post jurnal saat dibuat) ──────────
 
@@ -409,6 +409,41 @@ class FinanceController extends Controller
         $data = \App\Services\BreakEvenService::compute($outletId ?: null, $year, $month);
 
         return view('app.pages.break-even', compact('data', 'outlets', 'outletId', 'year', 'month'));
+    }
+
+    public function financialDashboard(Request $request)
+    {
+        $this->need('view-finance');
+
+        $outlets = Outlet::where('active', true)->orderBy('name')->get(['id', 'name']);
+        $outletId = $request->integer('outlet_id') ?: ($outlets->first()?->id);
+        if ($outletId) {
+            $this->authorizeOutlet($outletId, false);
+        }
+        $preset = (string) $request->input('preset', 'month');
+        if (! in_array($preset, ['today', 'yesterday', 'week', 'month', 'last_month', 'year', 'custom'], true)) {
+            $preset = 'month';
+        }
+        [$start, $end] = \App\Services\FinancialIntelligenceService::resolveRange(
+            $preset, $request->input('start_date'), $request->input('end_date')
+        );
+        $svc = \App\Services\FinancialIntelligenceService::class;
+        $s = $start->format('Y-m-d');
+        $e = $end->format('Y-m-d');
+
+        $summary = $svc::summary($outletId ?: null, $s, $e);
+        $bep = $svc::bepRange($outletId ?: null, $s, $e, $start->format('d M Y') . ' – ' . $end->format('d M Y'));
+        $history = $svc::history($outletId ?: null, 6);
+        $sim = $svc::simulate((float) $bep['fixed_total'], (float) $bep['cm_ratio'] / 100);
+        $now = now();
+        $target = $svc::dailyTarget($outletId ?: null, (int) $now->format('Y'), (int) $now->format('n'));
+        $menu = $svc::menuProfit($outletId ?: null, $s, $e);
+        $health = $svc::health($summary, $bep, $target);
+
+        return view('app.pages.financial-dashboard', compact(
+            'outlets', 'outletId', 'preset', 'summary', 'bep', 'history', 'sim',
+            'target', 'menu', 'health', 'start', 'end'
+        ));
     }
 
     // ── Payroll restoran ────────────────────────────────────────────

@@ -369,6 +369,9 @@ class JournalService
         $categoryMap = [
             'operasional' => '5-2000', 'utilities' => '5-3000', 'sewa' => '5-4000',
             'gaji' => '5-5000', 'marketing' => '5-6000', 'maintenance' => '5-7000',
+            'listrik' => '5-3000', 'air' => '5-3000', 'internet' => '5-3000', 'gas' => '5-3000',
+            'perawatan' => '5-7000', 'transportasi' => '5-2000', 'peralatan' => '5-7000',
+            'administrasi' => '5-2000',
             'lainnya' => '5-8000',
         ];
 
@@ -413,6 +416,9 @@ class JournalService
         $categoryMap = [
             'operasional' => '5-2000', 'utilities' => '5-3000', 'sewa' => '5-4000',
             'gaji' => '5-5000', 'marketing' => '5-6000', 'maintenance' => '5-7000',
+            'listrik' => '5-3000', 'air' => '5-3000', 'internet' => '5-3000', 'gas' => '5-3000',
+            'perawatan' => '5-7000', 'transportasi' => '5-2000', 'peralatan' => '5-7000',
+            'administrasi' => '5-2000',
             'lainnya' => '5-8000',
         ];
         $expenseCode = $categoryMap[$old['category'] ?? $expense->category] ?? '5-8000';

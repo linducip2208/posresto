@@ -3,6 +3,25 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.30.0] - 2026-12-07
+
+### Financial Intelligence: BEP, target harian, simulasi, kesehatan, profit menu
+- Engine tunggal `FinancialIntelligenceService`: ringkasan P&L (gross,
+  diskon, refund, net, pajak, SC, HPP, laba kotor/bersih, kas masuk/keluar,
+  nilai persediaan), BEP rentang arbitrer, riwayat 6 bulan, simulasi
+  25–200%, target harian, profitabilitas menu, kesehatan + alert.
+  `BreakEvenService::compute` delegasi ke engine (output identik, teruji).
+- Dashboard `/app/financial-dashboard`: 8 KPI, grafik omzet-vs-BEP &
+  kas (Chart.js), tabel simulasi, target harian + proyeksi + ETA,
+  rekonsiliasi operasional vs jurnal, profit menu + rekomendasi.
+- API Flutter (aditif): `GET /api/v1/reports/intelligence`; export baru
+  `/export/laporan/bep` & `/export/laporan/profit-menu` (CSV/XLSX).
+- Zona waktu laporan default Asia/Jakarta; kategori beban diperluas
+  (listrik/air/internet/gas/transportasi/perawatan/peralatan/administrasi,
+  aditif); peta akun jurnal + kategori tetap diselaraskan.
+- 21 tes baru; MySQL menemukan & memperbaiki bug `count(distinct alias)`.
+- Suite 511/511 sqlite; 32/32 MySQL 8.4.9 (Financial+BreakEven+Core).
+
 ## [2.29.0] - 2026-12-07
 
 ### Commercial release: standalone jujur + KDS real-time + dokumen rilis

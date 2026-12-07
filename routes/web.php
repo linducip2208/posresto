@@ -82,6 +82,8 @@ Route::get('/export/laporan/stok-lambat', [ReportExportController::class, 'stock
 Route::get('/export/laporan/arus-kas', [ReportExportController::class, 'cashflow'])->name('export.cashflow')->middleware('auth');
 Route::get('/export/laporan/hutang-supplier', [ReportExportController::class, 'payables'])->name('export.payables')->middleware('auth');
 Route::get('/export/laporan/pajak', [ReportExportController::class, 'tax'])->name('export.tax')->middleware('auth');
+Route::get('/export/laporan/bep', [ReportExportController::class, 'bep'])->name('export.bep')->middleware('auth');
+Route::get('/export/laporan/profit-menu', [ReportExportController::class, 'menuProfit'])->name('export.menu-profit')->middleware('auth');
 Route::get('/export/laporan/pelanggan', [ReportExportController::class, 'customers'])->name('export.customers')->middleware('auth');
 Route::get('/export/laporan/promo', [ReportExportController::class, 'promo'])->name('export.promo')->middleware('auth');
 Route::get('/export/laporan/komprehensif/xlsx', [ReportExportController::class, 'comprehensiveXlsx'])->name('export.comprehensive.xlsx')->middleware('auth');
@@ -319,6 +321,7 @@ Route::get('/app/recurring-expenses', [App\Http\Controllers\FinanceController::c
 
 // Titik impas (BEP) — harus sebelum catch-all /app/{page}.
 Route::get('/app/break-even', [App\Http\Controllers\FinanceController::class, 'breakEven'])->name('tillora.breakeven')->middleware('auth');
+Route::get('/app/financial-dashboard', [App\Http\Controllers\FinanceController::class, 'financialDashboard'])->name('tillora.financial.dashboard')->middleware('auth');
 
 // Payroll restoran — harus sebelum catch-all /app/{page}.
 Route::get('/app/payrolls', [App\Http\Controllers\FinanceController::class, 'payrollIndex'])->name('tillora.payroll')->middleware('auth');

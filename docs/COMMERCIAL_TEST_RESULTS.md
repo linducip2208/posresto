@@ -31,6 +31,11 @@ Wajib §18: SQLite saja tidak cukup. Subset kritis dijalankan dengan
 - `TilloraPageAuditTest`: seluruh rute `GET /app/*` merender tanpa 500/404; tanpa sisa Filament; tanpa dead-link.
 - Browser desktop/tablet/HP + printer fisik + APK Flutter: **UNVERIFIED di mesin ini** — checklist di `RELEASE_CHECKLIST.md` + `docs/HARDWARE_COMPATIBILITY.md` + `docs/FLUTTER_COMPATIBILITY.md`.
 
-## 6. Flutter
+## 6. v2.30 — Financial Intelligence
 
-- **BLOCKED**: repo `posrestoflutter` tidak tersedia lokal → `flutter analyze`/test/APK belum dapat dijalankan. Tidak ada perubahan API breaking di rilis ini.
+- `php artisan test` (sqlite): **511/511 hijau, 2451 assertions** (termasuk `FinancialIntelligenceTest` 21 tes baru).
+- MySQL 8.4.9: FinancialIntelligence(21) + BreakEven(2) + FinancialCore(9) = **32/32 hijau**. MySQL menemukan 1 bug nyata (`count(distinct alias)` tak portabel di target harian) yang sudah diperbaiki + teruji di kedua DB.
+
+## 7. Flutter
+
+- **BLOCKED**: repo `posrestoflutter` tidak tersedia lokal → `flutter analyze`/test/APK belum dapat dijalankan. Tidak ada perubahan API breaking di v2.30 (hanya tambah `GET /api/v1/reports/intelligence`, aditif).

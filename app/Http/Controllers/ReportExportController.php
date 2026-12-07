@@ -819,6 +819,75 @@ class ReportExportController extends Controller implements HasMiddleware
         return $this->csvResponse("laporan-arus-kas-{$start}-sd-{$end}.csv", $headers, $rows);
     }
 
+    /**
+     * Laporan BEP + simulasi 25–200% (CSV/XLSX). Semua angka dari
+     * FinancialIntelligenceService — sama dengan dashboard & API.
+     */
+    public function bep(Request $request): mixed
+    {
+        $start = $request->query('start_date', now()->startOfMonth()->format('Y-m-d'));
+        $end = $request->query('end_date', now()->format('Y-m-d'));
+        $outletId = $request->query('outlet_id');
+        $this->validateOutletAccess($outletId);
+        $this->validateRange($start, $end);
+
+        $svc = \App\Services\FinancialIntelligenceService::class;
+        $bep = $svc::bepRange($outletId ? (int) $outletId : null, $start, $end);
+        $sim = $svc::simulate((float) $bep['fixed_total'], (float) $bep['cm_ratio'] / 100);
+
+        $headers = ['Baris', 'Nilai (Rp)'];
+        $rows = [
+            ['Periode', $start . ' s/d ' . $end],
+            ['Omzet (jurnal)', $bep['revenue']],
+            ['HPP', $bep['cogs']],
+            ['Biaya variabel lain', $bep['variable_expenses']],
+            ['Biaya tetap', $bep['fixed_total']],
+            ['Margin kontribusi (%)', $bep['cm_ratio']],
+            ['BEP (Rp)', $bep['bep_rupiah']],
+            ['BEP (porsi)', $bep['bep_units']],
+            ['Progres (%)', $bep['progress']],
+            ['Kurang (Rp)', $bep['shortage']],
+            [],
+        ];
+        foreach ($sim['rows'] as $r) {
+            $rows[] = ["Simulasi {$r['level']}% — penjualan", $r['sales']];
+            $rows[] = ["Simulasi {$r['level']}% — laba/rugi", $r['profit']];
+        }
+
+        if ($request->query('format') === 'xlsx') {
+            return SimpleXlsxService::download("laporan-bep-{$start}-sd-{$end}.xlsx", $headers, $rows, [1]);
+        }
+
+        return $this->csvResponse("laporan-bep-{$start}-sd-{$end}.csv", $headers, $rows);
+    }
+
+    /**
+     * Laporan profitabilitas menu (CSV/XLSX). HPP dari snapshot unit_cost
+     * per item saat terjual; tanpa resep/HPP = flag rekomendasi.
+     */
+    public function menuProfit(Request $request): mixed
+    {
+        $start = $request->query('start_date', now()->startOfMonth()->format('Y-m-d'));
+        $end = $request->query('end_date', now()->format('Y-m-d'));
+        $outletId = $request->query('outlet_id');
+        $this->validateOutletAccess($outletId);
+        $this->validateRange($start, $end);
+
+        $rows = \App\Services\FinancialIntelligenceService::menuProfit($outletId ? (int) $outletId : null, $start, $end);
+        $headers = ['Menu', 'Kategori', 'Qty', 'Omzet (Rp)', 'Diskon (Rp)', 'HPP (Rp)', 'Margin (Rp)', 'Food cost (%)', 'Estimasi?', 'Rekomendasi'];
+        $body = array_map(fn ($m) => [
+            $m['name'], $m['category'], $m['qty'], $m['revenue'], $m['discount'],
+            $m['cogs'], $m['margin'], $m['food_cost_pct'], $m['estimated'] ? 'Ya' : 'Tidak',
+            $m['recommendation'],
+        ], $rows);
+
+        if ($request->query('format') === 'xlsx') {
+            return SimpleXlsxService::download("laporan-profit-menu-{$start}-sd-{$end}.xlsx", $headers, $body, [2, 3, 4, 5, 6, 7]);
+        }
+
+        return $this->csvResponse("laporan-profit-menu-{$start}-sd-{$end}.csv", $headers, $body);
+    }
+
     public function payables(Request $request): mixed
     {
         $outletId = $this->effectiveOutletIds($request->query('outlet_id'));
