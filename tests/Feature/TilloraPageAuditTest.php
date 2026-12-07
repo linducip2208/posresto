@@ -68,7 +68,7 @@ class TilloraPageAuditTest extends TestCase
     {
         $this->actingAs($this->owner());
 
-        foreach (['/app', '/app/products-list', '/app/website', '/app/website/brand', '/app/team/users', '/app/sales-list'] as $url) {
+        foreach (['/app', '/app/products-list', '/app/website', '/app/website/brand', '/app/team/users', '/app/sales-list', '/app/expenses', '/app/recurring-expenses', '/app/break-even', '/app/payrolls'] as $url) {
             $res = $this->get($url);
             if ($res->status() === 302) {
                 $res = $this->followRedirects($this->get($url));

@@ -3,6 +3,26 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.27.0] - 2026-12-07
+
+### Rebrand penuh POS Retail → POS Resto + kunci laba rugi
+- Rebrand menyeluruh: brand, landing (sesuai mockup + foto potongan),
+  CMS defaults, seeder, PSEO (40 industri kuliner + fitur resto),
+  10 artikel + 4 kategori blog, migrasi data basi (brand, landing, blog).
+- Hapus 1000+ foto + data produk demo; seeder produk/transaksi demo
+  dinonaktifkan (master tetap).
+- HPP jurnal memakai food cost resep aktif; approve resep sinkron
+  harga pokok produk; varian food cost teoritis vs aktual.
+- Biaya rutin bulanan per outlet (gaji/sewa/listrik/air) diposting
+  otomatis tiap tanggal 1 (anti dobel dengan payroll).
+- Titik impas (BEP) per outlet: web + API, rupiah + porsi + progress.
+- Payroll: pokok + tunjangan + komisi omzet − potongan telat/lain;
+  finalize memposting Expense gaji; gaji pokok di form pengguna.
+- Kontrol kasir: batas diskon per peran + approval owner/manager;
+  void kasir/gudang wajib approved_by (web + API).
+- PRD resto baru (7 pilar anti-rugi); PRD retail dihapus.
+- Suite 475 hijau.
+
 ## [2.26.0] - 2026-12-06
 
 ### Impor menu massal
