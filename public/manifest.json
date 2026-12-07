@@ -1,7 +1,7 @@
 {
-    "name": "Toko Uji - Kasir Modern",
-    "short_name": "Toko Uji",
-    "description": "Sistem Kasir Modern Toko Uji",
+    "name": "POS Resto - Kasir Restoran",
+    "short_name": "POS Resto",
+    "description": "Sistem Kasir Restoran POS Resto",
     "id": "/",
     "scope": "/",
     "start_url": "/app",

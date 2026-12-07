@@ -544,7 +544,7 @@ Lalu isi brand pertama via admin: **Website & Brand → Identitas Brand**.
 
 | Variable | Default | Deskripsi |
 |---|---|---|
-| `APP_NAME` | `POS Retail` | Nama aplikasi |
+| `APP_NAME` | `POS Resto` | Nama aplikasi |
 | `APP_ENV` | `production` | Environment |
 | `APP_DEBUG` | `false` | Debug mode |
 | `APP_URL` | — | URL production (wajib diisi) |
@@ -558,7 +558,7 @@ Lalu isi brand pertama via admin: **Website & Brand → Identitas Brand**.
 | `SESSION_DRIVER` | `database` | Session storage |
 | `SANCTUM_STATEFUL_DOMAINS` | — | Domain SPA auth |
 | `SANCTUM_TOKEN_EXPIRATION` | `43200` | Umur token API (menit) |
-| `CORS_ALLOWED_ORIGINS` | `https://kasir.toko.id` (WAJIB eksplisit) | CORS origins |
+| `CORS_ALLOWED_ORIGINS` | `https://kasir.resto.id` (WAJIB eksplisit) | CORS origins |
 | `SESSION_SECURE_COOKIE` | `true` (WAJIB di produksi HTTPS) | Cookie Secure |
 | `SESSION_LIFETIME` | `720` | Umur sesi (menit) |
 | `MARKETPLACE_WEBHOOK_TOKEN` | wajib diisi | Token webhook marketplace |
