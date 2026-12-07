@@ -22,7 +22,7 @@ class LandingCmsTest extends TestCase
             ->assertSee('Solusi Lengkap untuk Bisnis Restoran', false)
             ->assertSee('Aplikasi Kasir Restoran', false)
             ->assertSee('id="harga"', false)
-            ->assertSee('Percaya Kami');
+            ->assertSee('Kenapa POS Resto');
     }
 
     public function test_hero_kustom_tampil_dan_disanitasi(): void
@@ -55,19 +55,39 @@ class LandingCmsTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertDontSee('id="harga"', false)
-            ->assertDontSee('Percaya Kami')
-            ->assertDontSee('Apa Kata Mereka')
+            ->assertDontSee('Kenapa POS Resto')
+            ->assertDontSee('Kenapa Memilih Kami')
             ->assertDontSee('Diliput Oleh')
             ->assertDontSee('Pertanyaan Umum');
         // Hero tetap ada.
         $this->get('/')->assertSee('Mulai Sekarang');
     }
 
-    public function test_angka_statistik_kustom(): void
+    public function test_tanpa_klaim_angka_palsu(): void
     {
+        // Angka statistik CMS lama tidak lagi dirender sebagai klaim publik.
         SystemSetting::setValue('landing_stat_1', '7500');
 
-        $this->get('/')->assertOk()->assertSee('data-target="7500"', false);
+        $this->get('/')->assertOk()->assertDontSee('data-target="7500"', false);
+    }
+
+    /**
+     * Kepatuhan §15: standalone, tanpa SaaS pricing / testimoni fiktif /
+     * liputan fiktif. CTA wajib: Beli Lisensi, Konsultasi, Lihat Demo.
+     */
+    public function test_standalone_tanpa_saas_atau_klaim_fiktif(): void
+    {
+        $res = $this->get('/')->assertOk();
+
+        foreach (['Starter', 'Growth', 'Enterprise', '/bulan</span>', 'Rp 299K', 'Rp 0<', 'Coba 14 Hari', 'Mulai Gratis', 'lowPrice', 'Budi Santoso', 'Sari Rasa', 'Diliput Oleh', 'DailySocial', 'TechInAsia'] as $needle) {
+            $res->assertDontSee($needle, false);
+        }
+
+        $res->assertSee('Beli Lisensi', false)
+            ->assertSee('Konsultasi', false)
+            ->assertSee('Lihat Demo', false)
+            ->assertSee('sekali bayar', false)
+            ->assertSee('"price": "4999000"', false);
     }
 
     public function test_nav_mobile_dan_harga_bersyarat(): void

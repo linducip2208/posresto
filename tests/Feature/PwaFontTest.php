@@ -47,7 +47,7 @@ class PwaFontTest extends TestCase
         $sw = file_get_contents(public_path('sw.js'));
         // Cache harus berversi agar HTML lama (menunjuk hash /build lama) tidak bikin layar putih.
         // Pola regex supaya tes tidak gagal setiap kali CACHE_NAME di-bump.
-        $this->assertMatchesRegularExpression("/const CACHE_NAME = 'pos-retail-v\\d+';/", $sw);
+        $this->assertMatchesRegularExpression("/const CACHE_NAME = 'pos-resto-v\\d+';/", $sw);
         $this->assertStringContainsString('/build/', $sw);
         // Precaching harus toleran gagal: satu aset 404 tidak boleh menggagalkan install.
         $this->assertStringNotContainsString('cache.addAll', $sw);

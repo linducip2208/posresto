@@ -3,12 +3,38 @@
 
 @section('content')
 <script>
-// Refresh otomatis 60 detik; dilewati saat staf sedang mengetik/mengisi form.
-setInterval(function(){
-    var a = document.activeElement;
-    if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
-    window.location.reload();
-}, 60000);
+// Pantau tiket baru tiap 15 detik; reload + bunyi hanya bila ada perubahan.
+// Dilewati saat staf mengetik; penyegar paksa tiap 5 menit sebagai fallback.
+(function(){
+    var station = new URLSearchParams(window.location.search).get('station_id') || '0';
+    var last = null;
+    function beep(){
+        try {
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            var ctx = new Ctx();
+            var o = ctx.createOscillator(), g = ctx.createGain();
+            o.connect(g); g.connect(ctx.destination);
+            o.frequency.value = 880; g.gain.value = 0.15;
+            o.start(); o.stop(ctx.currentTime + 0.4);
+        } catch (e) {}
+    }
+    function ping(){
+        var a = document.activeElement;
+        if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+        fetch('/app/resto/kitchen/ping?station_id=' + encodeURIComponent(station), {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+            .then(function(r){ return r.json(); })
+            .then(function(j){
+                if (last && (j.active !== last.active || j.ready !== last.ready || j.newest_id !== last.newest_id)) {
+                    if ((j.newest_id || 0) > (last.newest_id || 0)) beep();
+                    window.location.reload();
+                    return;
+                }
+                last = j;
+            }).catch(function(){});
+    }
+    setInterval(ping, 15000);
+    setTimeout(function(){ window.location.reload(); }, 300000);
+})();
 </script>
 <div class="page-header">
     <div>

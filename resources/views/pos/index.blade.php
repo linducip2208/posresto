@@ -50,7 +50,7 @@
     <header id="topbar" class="px-3 sm:px-4 py-2 flex items-center flex-wrap gap-2 sm:gap-3 border-b shadow-sm z-10" style="flex-shrink:0;padding-top:max(0.5rem, env(safe-area-inset-top));background:#0B1530;border-color:#0B1530;color:#fff">
         <div class="flex items-center gap-2">
             <span class="w-8 h-8 rounded-lg bg-[#4F46E5] text-white flex items-center justify-center font-extrabold">P</span>
-            <div class="font-extrabold text-lg tracking-tight text-white">POS <span class="text-[10px] font-semibold align-middle rounded px-1.5 py-0.5" style="background:rgba(255,255,255,.12);color:#C7D2FE;letter-spacing:.08em">RETAIL OS</span></div>
+            <div class="font-extrabold text-lg tracking-tight text-white">POS <span class="text-[10px] font-semibold align-middle rounded px-1.5 py-0.5" style="background:rgba(255,255,255,.12);color:#C7D2FE;letter-spacing:.08em">RESTO OS</span></div>
         </div>
         <div class="flex items-center gap-2 text-sm">
             <select id="orderType" class="rounded-lg px-2 py-1.5 text-sm border outline-none" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.14)">

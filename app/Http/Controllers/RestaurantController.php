@@ -95,6 +95,23 @@ class RestaurantController extends Controller
         return back()->with('success', 'Tiket '.$ticket->ticket_number.' → '.$data['to'].'.');
     }
 
+    /**
+     * Ping ringan untuk KDS: hitungan tiket aktif/siap + id terbaru.
+     * Dipoll tiap 15 detik oleh layar dapur; reload & bunyi hanya bila berubah.
+     * Scope outlet ikut global scope model (user hanya lihat outletnya).
+     */
+    public function kitchenPing(Request $request)
+    {
+        $stationId = (int) $request->get('station_id', 0);
+        $base = KitchenTicket::when($stationId > 0, fn ($q) => $q->where('kitchen_station_id', $stationId));
+
+        return response()->json([
+            'active' => (clone $base)->whereIn('status', ['new', 'accepted', 'preparing'])->count(),
+            'ready' => (clone $base)->where('status', 'ready')->count(),
+            'newest_id' => (clone $base)->max('id'),
+        ]);
+    }
+
     // ── Dapur: stasiun & printer ─────────────────────────────
     public function storeStation(Request $request)
     {

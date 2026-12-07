@@ -1,4 +1,4 @@
-/* POS Retail PWA service worker (v5).
+/* POS Resto PWA service worker (v8).
  * Strategi:
  * - Navigasi: network-first, fallback cache, fallback halaman offline.
  * - Aset build (/build/): stale-while-revalidate.
@@ -6,8 +6,9 @@
  * - Precaching dibuat toleran gagal (satu aset 404 tidak boleh menggagalkan install).
  * v6: jangan cache halaman auth (token CSRF basi = 419); bump agar cache
  * v5 yang menyimpan HTML auth lama langsung dibuang.
+ * v8: rebrand Retail → Resto (nama cache + judul offline).
  */
-const CACHE_NAME = 'pos-retail-v7';
+const CACHE_NAME = 'pos-resto-v8';
 
 const PRECACHE_URLS = [
     '/',
@@ -20,7 +21,7 @@ const PRECACHE_URLS = [
 
 const OFFLINE_HTML = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Offline — POS Retail</title>
+<title>Offline — POS Resto</title>
 <style>body{font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f8fafc;color:#334155;text-align:center;padding:24px}</style>
 </head><body><div><h1>Kamu sedang offline</h1><p>Periksa koneksi internet lalu coba lagi.</p></div></body></html>`;
 

@@ -1,4 +1,4 @@
-# Testing POS Retail
+# Testing POS Resto
 
 ## Ringkasan lapisan
 

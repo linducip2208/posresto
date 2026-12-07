@@ -3,6 +3,29 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.29.0] - 2026-12-07
+
+### Commercial release: standalone jujur + KDS real-time + dokumen rilis
+- KDS smart-poll: pantau tiket tiap 15 detik + bunyi tiket baru (ganti reload
+  60 detik); fallback reload 5 menit; endpoint `GET /app/resto/kitchen/ping`
+  scope outlet + test.
+- Landing jujur (kepatuhan model standalone): pricing SaaS fiktif
+  (Starter/Growth/Enterprise, Rp/bln, trial) diganti Lisensi Sekali Bayar
+  Rp4,9 jt + Konsultasi + Lihat Demo; klaim angka (5000+/100+/50k/99.9%)
+  diganti kapabilitas non-angka; testimoni & liputan media fiktif dihapus;
+  JSON-LD single Offer; CTA ke WA/#demo; TODO internal dibersihkan.
+- Rebrand tuntas user-visible: logo `brand/logo-posresto.png` (17 file),
+  sw.js (`pos-resto-v8`, judul), manifest, printer appName, badge RESTO OS,
+  dashboard resto, email from, `.env.*`, package-lock, judul docs, mockup.
+- Dokumen: INSTALLATION_GUIDE, BACKUP_RESTORE_GUIDE (matriks retensi),
+  LICENSE_GUIDE (operasi+grace 7 hari), FLUTTER_COMPATIBILITY,
+  HARDWARE_COMPATIBILITY, COMMERCIAL_* (audit/scorecard/test results),
+  RELEASE_CHECKLIST; DEPLOYMENT.md diperbaiki (demo policy, domain, flutter).
+- Verifikasi: 489+ hijau sqlite; 17/17 MySQL 8.4.9; migrate bersih;
+  backup→restore 145 tabel terbukti nyata.
+- Batasan jujur: Flutter APK & perangkat fisik UNVERIFIED (repo/perangkat
+  tak tersedia di mesin ini) — checklist disediakan.
+
 ## [2.28.0] - 2026-12-07
 
 ### Akurasi finansial + approval inventori + guard resto

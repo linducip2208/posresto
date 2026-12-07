@@ -5,9 +5,9 @@
         <nav aria-label="Breadcrumb"><ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ url('/app') }}"><i class="bi bi-house-door"></i> Home</a></li>
             <li class="breadcrumb-item"><a href="{{ url('/app') }}">Dashboard</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Retail dashboard</li>
+            <li class="breadcrumb-item active" aria-current="page">Dashboard resto</li>
         </ol></nav>
-        <h1 class="page-title">Retail dashboard</h1>
+        <h1 class="page-title">Dashboard resto</h1>
         <p class="page-subtitle">Live trading hari ini — {{ $today->translatedFormat('l, d F Y') }} · {{ $todayCount }} transaksi.</p>
     </div>
     <div class="page-actions">

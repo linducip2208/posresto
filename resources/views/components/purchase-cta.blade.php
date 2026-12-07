@@ -3,7 +3,7 @@
     $brandName = \App\Models\SystemSetting::getAppName();
     $waNumber = \App\Models\SystemSetting::getValue('whatsapp_number', '6281296052010');
     $posPrice = \App\Models\SystemSetting::getValue('pos_price', 'Rp 4.999.000');
-    $posFeaturesRaw = \App\Models\SystemSetting::getValue('pos_features', "Full source code — Laravel + Tillora UI + TailwindCSS\n100+ halaman admin Tillora + laporan lengkap\nPOS Kasir, Inventori, Pembelian, Loyalitas lengkap\nPayment gateway dinamis berbasis format API\nCustomer portal, API v1, PSEO directory built-in\nMulti-outlet + Blog + IndexNow SEO\n52 tabel DB, approval workflow\nLifetime update + 6 bulan support");
+    $posFeaturesRaw = \App\Models\SystemSetting::getValue('pos_features', "Full source code — Laravel + Tillora UI + TailwindCSS\n100+ halaman admin Tillora + laporan lengkap\nPOS Kasir, Inventori, Pembelian, Loyalitas lengkap\nPayment gateway dinamis berbasis format API\nCustomer portal, API v1, PSEO directory built-in\nMulti-outlet + Blog + IndexNow SEO\n140+ tabel DB, approval workflow\nLifetime update + 6 bulan support");
     $posFeatures = array_filter(array_map('trim', explode("\n", $posFeaturesRaw)));
     $waMessage = urlencode("Halo, saya tertarik beli source code {$brandName}");
     $waLink = "https://wa.me/{$waNumber}?text={$waMessage}";
@@ -56,7 +56,7 @@
                 <div class="relative">
                     <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/20 backdrop-blur rounded-full text-xs font-semibold mb-4">
                         <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
-                        Limited Promo &middot; 2026
+                        Penawaran 2026
                     </div>
                     <h2 class="text-3xl font-extrabold leading-tight mb-2">Butuh {{ $brandName }}?</h2>
                     <p class="text-blue-200 text-sm">Beli source code lengkap. 1&times; bayar, lifetime + 6 bulan support.</p>

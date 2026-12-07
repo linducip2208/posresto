@@ -59,7 +59,7 @@ class EmailService
                 'Authorization' => "Bearer {$apiKey}",
                 'Content-Type' => 'application/json',
             ])->post(rtrim($this->provider->base_url, '/') . '/send', [
-                'from' => $this->provider->extra_headers['from'] ?? 'noreply@pos-retail.id',
+                'from' => $this->provider->extra_headers['from'] ?? config('mail.from.address', 'noreply@posresto.id'),
                 'to' => $to,
                 'subject' => $subject,
                 'html' => $body,

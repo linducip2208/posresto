@@ -10,11 +10,11 @@
     <meta property="og:description" content="{{ $seoDescription ?? $post->excerpt }}">
     <meta property="og:type" content="article">
     <meta property="og:url" content="{{ route('blog.show', $post->slug) }}">
-    <meta property="og:image" content="{{ $post->featured_image ? asset($post->featured_image) : config('app.url') . '/brand/logo-posretail.png' }}">
+    <meta property="og:image" content="{{ $post->featured_image ? asset($post->featured_image) : config('app.url') . '/brand/logo-posresto.png' }}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $seoTitle ?? $post->title }}">
     <meta name="twitter:description" content="{{ $seoDescription ?? $post->excerpt }}">
-    <meta name="twitter:image" content="{{ $post->featured_image ? asset($post->featured_image) : config('app.url') . '/brand/logo-posretail.png' }}">
+    <meta name="twitter:image" content="{{ $post->featured_image ? asset($post->featured_image) : config('app.url') . '/brand/logo-posresto.png' }}">
     <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
     @fonts
     @vite('resources/css/portal.css')

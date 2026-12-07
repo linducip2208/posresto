@@ -10,11 +10,11 @@
     <meta property="og:description" content="{{ $seoDescription ?? 'Tips bisnis resto, food cost, dan panduan manajemen restoran Indonesia.' }}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ isset($category) ? route('blog.category', $category->slug) : route('blog.index') }}">
-    <meta property="og:image" content="{{ config('app.url') }}/brand/logo-posretail.png">
+    <meta property="og:image" content="{{ config('app.url') }}/brand/logo-posresto.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $seoTitle ?? 'Blog — ' . \App\Services\BrandService::name() }}">
     <meta name="twitter:description" content="{{ $seoDescription ?? 'Tips bisnis resto, food cost, dan panduan manajemen restoran Indonesia.' }}">
-    <meta name="twitter:image" content="{{ config('app.url') }}/brand/logo-posretail.png">
+    <meta name="twitter:image" content="{{ config('app.url') }}/brand/logo-posresto.png">
     @fonts
     @vite('resources/css/portal.css')
 </head>

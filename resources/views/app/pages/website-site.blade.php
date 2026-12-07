@@ -81,7 +81,7 @@
                 </div>
             </div>
             <div class="row">
-                @foreach(['landing_show_stats' => 'Statistik', 'landing_show_testimonials' => 'Testimoni', 'landing_show_press' => 'Liputan media', 'landing_show_faq' => 'FAQ', 'landing_show_pricing' => 'Harga'] as $key => $label)
+                @foreach(['landing_show_stats' => 'Keunggulan', 'landing_show_testimonials' => 'Alasan memilih', 'landing_show_faq' => 'FAQ', 'landing_show_pricing' => 'Lisensi'] as $key => $label)
                 <div class="col-md-4 mb-2">
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" role="switch" id="ws_{{ $key }}" name="{{ $key }}" value="1" {{ old($key, $$key) ? 'checked' : '' }}>
@@ -90,14 +90,7 @@
                 </div>
                 @endforeach
             </div>
-            <div class="row mt-2">
-                @foreach(['landing_stat_1' => 'Statistik 1', 'landing_stat_2' => 'Statistik 2', 'landing_stat_3' => 'Statistik 3 (ribuan)', 'landing_stat_4' => 'Statistik 4 (%)'] as $key => $label)
-                <div class="col-md-3 mb-3">
-                    <label class="form-label" for="ws_{{ $key }}">{{ $label }}</label>
-                    <input type="number" min="0" id="ws_{{ $key }}" name="{{ $key }}" class="form-control" value="{{ old($key, $$key) }}">
-                </div>
-                @endforeach
-            </div>
+            <p class="text-muted small mb-0">Angka keunggulan diisi otomatis dari kapabilitas produk (tanpa klaim jumlah pelanggan/transaksi).</p>
         </div>
     </div>
 

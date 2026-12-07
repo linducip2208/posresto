@@ -1,4 +1,4 @@
-# Deployment POS Retail
+# Deployment POS Resto
 
 > Runbook server lengkap (Nginx, Supervisor, env, verifikasi):
 > [`DEPLOYMENT.md`](../DEPLOYMENT.md). Panduan ini hanya untuk alur rilis versi.

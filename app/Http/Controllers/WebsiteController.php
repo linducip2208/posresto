@@ -164,7 +164,7 @@ class WebsiteController extends Controller
             'landing_cta_primary_label' => $g('landing_cta_primary_label', 'Mulai Sekarang'),
             'landing_cta_primary_url' => $g('landing_cta_primary_url', '#harga'),
             'landing_cta_secondary_label' => $g('landing_cta_secondary_label', 'Lihat Demo'),
-            'landing_cta_secondary_url' => $g('landing_cta_secondary_url', '/login'),
+            'landing_cta_secondary_url' => $g('landing_cta_secondary_url', '#demo'),
             'landing_show_stats' => $b('landing_show_stats'),
             'landing_show_testimonials' => $b('landing_show_testimonials'),
             'landing_show_press' => $b('landing_show_press'),

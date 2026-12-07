@@ -41,7 +41,7 @@
             "sizes": "2880x1800",
             "type": "image/png",
             "form_factor": "wide",
-            "label": "Dashboard retail: penjualan, stok, dan performa toko"
+            "label": "Dashboard resto: penjualan, stok bahan, dan performa outlet"
         },
         {
             "src": "/marketing/screens/pos-web.png",

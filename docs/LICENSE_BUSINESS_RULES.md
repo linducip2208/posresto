@@ -1,4 +1,4 @@
-# Aturan Bisnis Lisensi — POS Retail (White Label)
+# Aturan Bisnis Lisensi — POS Resto (White Label)
 
 **Model:** 1 LICENSE = 1 DOMAIN = 1 INSTALLATION = 1 BRAND = MULTIPLE OUTLETS.
 

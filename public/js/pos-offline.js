@@ -1,5 +1,5 @@
 /**
- * POS Retail - Offline Mode
+ * POS Resto - Offline Mode
  * Cache products & queue transactions in localStorage.
  * Auto-sync when back online.
  */

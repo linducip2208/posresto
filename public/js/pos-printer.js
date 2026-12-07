@@ -1,11 +1,11 @@
 /**
- * POS Retail - Printer Module
+ * POS Resto - Printer Module
  * Supports: Browser Print (window.print), Web Bluetooth (thermal printer)
  */
 
 const PosPrinter = {
     config: {
-        appName: 'POS Retail',
+        appName: 'POS Resto',
         appLogo: null,
         receiptFooter: 'Terima kasih telah berbelanja!',
         storeAddress: '',

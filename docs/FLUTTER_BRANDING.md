@@ -1,4 +1,4 @@
-# Panduan Branding Flutter — POS Retail
+# Panduan Branding Flutter — POS Resto
 
 Aplikasi kasir Android (repo terpisah `posretailflutter`) memakai API v1 backend ini.
 Dokumen ini menjelaskan cara branding global dikonsumsi + yang harus dilakukan

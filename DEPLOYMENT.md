@@ -1,6 +1,6 @@
-# Deployment Guide — POS Retail
+# Deployment Guide — POS Resto
 
-Panduan deployment production untuk POS Retail (Laravel backend + Flutter kasir app).
+Panduan deployment production untuk POS Resto (Laravel backend + Flutter kasir app).
 
 ---
 
@@ -42,17 +42,17 @@ Edit `.env` dan sesuaikan:
 
 | Variable | Deskripsi | Contoh |
 |---|---|---|
-| `APP_NAME` | Nama aplikasi | `POS Retail` |
+| `APP_NAME` | Nama aplikasi | `POS Resto` |
 | `APP_ENV` | Environment | `production` |
 | `APP_DEBUG` | Debug mode | `false` |
-| `APP_URL` | Domain production | `https://posretail.test` |
+| `APP_URL` | Domain production | `https://posresto.test` |
 | `DB_CONNECTION` | Database driver | `mysql` |
 | `DB_HOST` | Host database | `127.0.0.1` |
 | `DB_PORT` | Port database | `3306` |
 | `DB_DATABASE` | Nama database | `pos_retail` |
 | `DB_USERNAME` | User database | `root` |
 | `DB_PASSWORD` | Password database | `***` |
-| `SANCTUM_STATEFUL_DOMAINS` | Domain untuk SPA auth | `posretail.test` |
+| `SANCTUM_STATEFUL_DOMAINS` | Domain untuk SPA auth | `posresto.test` |
 | `SANCTUM_TOKEN_EXPIRATION` | Umur token API (menit) | `43200` |
 | `CORS_ALLOWED_ORIGINS` | Origins yang diizinkan (WAJIB eksplisit, jangan `*`) | `https://kasir.toko.id` |
 | `SESSION_SECURE_COOKIE` | Cookie hanya via HTTPS (WAJIB `true` di produksi) | `true` |
@@ -91,8 +91,9 @@ Seeder akan menyiapkan:
 >    php artisan tinker --execute="App\Models\User::create(['name' => 'Owner', 'email' => 'owner@domainanda.com', 'password' => bcrypt('KataSandiKuat!'), 'role' => 'owner', 'active' => true]);"
 >    php artisan db:seed --class=RolePermissionSeeder --force
 >    ```
-> 4. **Mode jualan (demo wajib ada di produksi):** aktifkan 5 akun demo
->    tanpa menghapus data bisnis (idempoten, aman diulang):
+> 4. **Pengecualian — mode presentasi jualan (bukan operasional):** hanya bila
+>    server dipakai demo penjualan dengan pengawasan, akun demo boleh diaktifkan
+>    sementara tanpa menghapus data bisnis (idempoten, aman diulang):
 >    ```bash
 >    php artisan pos:enable-demo --force
 >    ```
@@ -100,9 +101,9 @@ Seeder akan menyiapkan:
 >    ```env
 >    POS_DEMO_MODE=true
 >    ```
->    lalu `php artisan config:cache`. Selesai presentasi, matikan lagi:
+>    lalu `php artisan config:cache`. **Wajib dimatikan lagi seusai presentasi:**
 >    `php artisan pos:disable-demo-accounts --force` + `POS_DEMO_MODE=false`.
-> 5. Tanpa mode jualan, login akun demo (`*@pos-retail.test`) harus **gagal** di produksi.
+> 5. Dalam operasional normal, login akun demo (`*@pos-retail.test`) harus **gagal** di produksi.
 
 ---
 
@@ -118,13 +119,13 @@ chown -R www-data:www-data storage bootstrap/cache
 
 ## 5. Nginx Configuration
 
-Buat file `/etc/nginx/sites-available/posretail`:
+Buat file `/etc/nginx/sites-available/posresto`:
 
 ```nginx
 server {
     listen 80;
-    server_name posretail.test;
-    root /var/www/pos-retail/public;
+    server_name posresto.test;
+    root /var/www/posresto/public;
 
     add_header X-Frame-Options "SAMEORIGIN";
     add_header X-Content-Type-Options "nosniff";
@@ -209,7 +210,7 @@ systemctl reload nginx
 
 ```bash
 apt install certbot python3-certbot-nginx
-certbot --nginx -d posretail.test
+certbot --nginx -d posresto.test
 ```
 
 ---
@@ -309,10 +310,10 @@ flutter pub get
 
 ### Konfigurasi base URL API
 
-Edit `D:\\projekflutter\\pos_kasir\lib\config\api_config.dart` (atau file config API) — pastikan `baseUrl` mengarah ke server production:
+Edit file konfigurasi API di repo Flutter (`posrestoflutter`, mis. `lib/config/api_config.dart`) — pastikan `baseUrl` mengarah ke server production:
 
 ```dart
-static const String baseUrl = 'https://posretail.test/api/v1';
+static const String baseUrl = 'https://posresto.test/api/v1';
 ```
 
 ### Build APK Release
@@ -343,10 +344,10 @@ Perlu Xcode + Apple Developer account untuk signing.
 
 ## 10. License v3 Activation
 
-POS Retail menggunakan License v3 pairing (whitelabel.co.id) untuk proteksi source code.
+POS Resto menggunakan License v3 pairing (whitelabel.co.id) untuk proteksi source code.
 
 ### Aktivasi via browser wizard:
-1. Buka `https://posretail.test/__pair`
+1. Buka `https://posresto.test/__pair`
 2. Masukkan license key dari pembelian
 3. Ikuti wizard pairing — sistem akan generate license payload
 4. Setelah pairing sukses, `.license.lock` tersimpan di `storage/app/` (di luar web root)
@@ -409,7 +410,7 @@ Sisa grace          —
 ### Database backup (daily, via scheduler di `routes/console.php` + cron sistem):
 
 ```bash
-0 2 * * * mysqldump -u root -p'password' pos_retail | gzip > /var/backups/posretail-$(date +\%Y\%m\%d).sql.gz
+0 2 * * * mysqldump -u root -p'password' pos_retail | gzip > /var/backups/posresto-$(date +\%Y\%m\%d).sql.gz
 ```
 
 ### File backup:
@@ -487,7 +488,7 @@ Catatan:
 
 ### 13.3 Khusus PWA
 
-- Setiap mengubah `public/sw.js`, **naikkan** `CACHE_NAME` (sekarang `pos-retail-v7`). Tanpa itu, HP user bisa tetap memakai service worker lama.
+- Setiap mengubah `public/sw.js`, **naikkan** `CACHE_NAME` (sekarang `pos-resto-v8`). Tanpa itu, HP user bisa tetap memakai service worker lama.
 - Pastikan Nginx mengirim `Cache-Control: no-cache` untuk `/sw.js` dan `/manifest.json` (lihat blok Nginx di bagian 5).
 - Kalau pakai **Cloudflare**, buat Page Rule / Cache Rule: *bypass cache* untuk `/sw.js` dan `/manifest.json`, lalu **Purge Everything** setelah deploy.
 - Aplikasi hanya installable di **HTTPS** (atau `localhost`). Cek di DevTools → **Application → Manifest** (harus tanpa error) dan **Service Workers** (status *activated*).
@@ -504,7 +505,7 @@ php artisan queue:restart
 ```
 
 Jika rilis berisi migration, rollback kode **tidak** membatalkan skema DB. Ambil backup dulu:
-`mysqldump -u root -p pos_retail | gzip > /var/backups/posretail-$(date +%F-%H%M).sql.gz`
+`mysqldump -u root -p pos_retail | gzip > /var/backups/posresto-$(date +%F-%H%M).sql.gz`
 
 ### 13.5 CMS & permission baru (instalasi lama)
 
