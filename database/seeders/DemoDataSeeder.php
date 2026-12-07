@@ -93,33 +93,23 @@ class DemoDataSeeder extends Seeder
         $this->seedSystemSettings($now);
         $this->seedUserOutlet($now);
 
-        $this->seedProducts($now);
-        $this->seedProductVariants($now);
+        // Demo produk & transaksi dimatikan (data produk demo dihapus):
+        // seedProducts, seedProductVariants, seedOrders, seedPurchaseOrders,
+        // seedStockOpnames, seedLoyaltyPoints, seedStockTransfers, seedReturns,
+        // seedInstallments, seedSupplierPayables, seedHeldCarts, seedRecipeItems,
+        // seedPendingApprovalOrders, seedLowStockProducts, seedExpiringProducts,
+        // seedSupplierRatings.
         $this->seedCustomers($faker, $now);
-        $this->seedOrders($faker, $now);
-        $this->seedPurchaseOrders($now);
-        $this->seedStockOpnames($now);
-        $this->seedLoyaltyPoints($now);
         $this->seedMembershipTiers($now);
-        $this->seedStockTransfers($now);
-        $this->seedReturns($now);
-        $this->seedInstallments($now);
-        $this->seedSupplierPayables($now);
         $this->seedShifts($now);
-        $this->seedHeldCarts($now);
         $this->seedRawMaterials($now);
-        $this->seedRecipeItems($now);
         $this->seedDiscountTemplates($now);
         $this->seedAttendances($now);
         $this->seedBlogCategories($now);
         $this->seedBlogPosts($now);
         $this->seedSalesTargets($now);
-        $this->seedSupplierRatings($now);
-        $this->seedPendingApprovalOrders($faker, $now);
-        $this->seedLowStockProducts();
-        $this->seedExpiringProducts($now);
 
-        $this->command?->info('Demo data seeded: 1000 produk, 500 orders, 200 customers, and more!');
+        $this->command?->info('Demo data seeded: master + customers (tanpa produk & transaksi demo).');
     }
 
     // ================================================================

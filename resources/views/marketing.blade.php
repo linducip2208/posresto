@@ -329,38 +329,13 @@
             <p class="mt-4 text-xs text-slate-400 italic">{{ $landingTagline }}</p>
         </div>
         <div class="relative">
-            {{-- Visual hero murni CSS (tanpa foto produk lama) --}}
-            <div class="rounded-3xl bg-gradient-to-br from-[#1d4ed8] via-[#2563eb] to-[#60a5fa] p-6 md:p-8 shadow-2xl shadow-blue-600/30 relative overflow-hidden">
-                <div class="absolute -top-16 -right-16 w-64 h-64 bg-white/10 rounded-full"></div>
-                <div class="absolute -bottom-20 -left-10 w-56 h-56 bg-white/10 rounded-full"></div>
+            {{-- Visual hero dari mockup [Image 1] --}}
+            <div class="rounded-3xl overflow-hidden shadow-2xl shadow-blue-600/20 border border-slate-100">
                 @if($landingHeroImage)
-                <img src="{{ \Illuminate\Support\Facades\Storage::url($landingHeroImage) }}" alt="Hero {{ $appName }}" class="w-full rounded-2xl relative" loading="eager">
+                <img src="{{ \Illuminate\Support\Facades\Storage::url($landingHeroImage) }}" alt="Hero {{ $appName }}" class="w-full" loading="eager">
                 @else
-                <div class="relative bg-white rounded-2xl shadow-xl overflow-hidden">
-                    <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
-                        <div><div class="text-sm font-extrabold text-slate-900">Pesanan Baru</div><div class="text-xs text-slate-500">Meja 12 • Dine-in</div></div>
-                        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">Dimasak</span>
-                    </div>
-                    <div class="px-5 py-4 space-y-2.5 text-sm">
-                        <div class="flex justify-between text-slate-700"><span>2× Nasi Goreng Spesial</span><span class="font-bold">Rp 50.000</span></div>
-                        <div class="flex justify-between text-slate-700"><span>1× Ayam Bakar Madu</span><span class="font-bold">Rp 32.000</span></div>
-                        <div class="flex justify-between text-slate-700"><span>3× Es Teh Manis</span><span class="font-bold">Rp 15.000</span></div>
-                        <div class="flex justify-between text-slate-700"><span>Service charge 5%</span><span class="font-bold">Rp 4.850</span></div>
-                    </div>
-                    <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-                        <span class="text-sm font-bold text-slate-700">Total</span>
-                        <span class="text-lg font-extrabold text-[#2563eb]">Rp 101.850</span>
-                    </div>
-                </div>
+                <img src="{{ asset('marketing/mockup/hero-devices.png') }}?v=20261207a" alt="Perangkat kasir POS Resto — monitor, printer, tablet, dan HP" class="w-full" loading="eager" onerror="this.onerror=null;this.style.display='none';">
                 @endif
-            </div>
-            <div class="hidden md:flex absolute -left-3 lg:-left-6 top-8 bg-white rounded-2xl shadow-xl border border-slate-100 px-4 py-3 items-center gap-3">
-                <span class="w-10 h-10 rounded-xl bg-green-100 text-green-600 flex items-center justify-center"><x-ti name="receipt" class="w-5 h-5" /></span>
-                <span><span class="block text-sm font-extrabold text-slate-900">Pesanan Baru</span><span class="block text-xs text-slate-500">Meja 12 • 4 item</span></span>
-            </div>
-            <div class="hidden md:flex absolute -right-3 lg:-right-6 bottom-8 bg-white rounded-2xl shadow-xl border border-slate-100 px-4 py-3 items-center gap-3">
-                <span class="w-10 h-10 rounded-xl bg-blue-100 text-[#2563eb] flex items-center justify-center"><x-ti name="chart-bar" class="w-5 h-5" /></span>
-                <span><span class="block text-sm font-extrabold text-slate-900">Omzet Hari Ini</span><span class="block text-xs text-green-600 font-bold">▲ Rp 8,4 jt</span></span>
             </div>
         </div>
     </div>
@@ -421,22 +396,9 @@
             <a href="#fitur" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2563eb] text-white font-bold text-sm hover:bg-[#1d4ed8] transition shadow-lg shadow-blue-600/30">Pelajari Semua Fitur <span aria-hidden="true">→</span></a>
         </div>
         <div class="relative">
-            {{-- Denah meja murni CSS (tanpa foto produk lama) --}}
-            <div class="rounded-3xl bg-slate-50 border border-slate-100 shadow-xl p-6 md:p-8">
-                <div class="flex items-center justify-between mb-5">
-                    <div class="text-sm font-extrabold text-slate-900">Denah Meja — Lantai 1</div>
-                    <span class="px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold">Live</span>
-                </div>
-                <div class="grid grid-cols-4 gap-3">
-                    <div class="aspect-square rounded-xl bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center shadow">1</div>
-                    <div class="aspect-square rounded-xl bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center shadow">2</div>
-                    <div class="aspect-square rounded-xl bg-amber-400 text-white text-xs font-extrabold flex items-center justify-center shadow">3</div>
-                    <div class="aspect-square rounded-xl bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center shadow">4</div>
-                    <div class="aspect-square rounded-xl bg-amber-400 text-white text-xs font-extrabold flex items-center justify-center shadow">5</div>
-                    <div class="aspect-square rounded-xl bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center shadow">6</div>
-                    <div class="aspect-square rounded-xl bg-violet-500 text-white text-xs font-extrabold flex items-center justify-center shadow">7</div>
-                    <div class="aspect-square rounded-xl bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center shadow">8</div>
-                </div>
+            {{-- Foto tablet denah meja dari mockup [Image 1] --}}
+            <div class="rounded-3xl overflow-hidden border border-slate-100 shadow-xl">
+                <img src="{{ asset('marketing/mockup/tablet-floorplan.png') }}?v=20261207a" alt="Tablet menampilkan denah dan status meja restoran" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';">
             </div>
             <div class="absolute -top-5 right-2 sm:right-6 bg-white rounded-2xl shadow-xl border border-slate-100 px-4 py-3 text-xs font-semibold text-slate-700">
                 <div class="flex items-center gap-2 mb-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Meja Tersedia <span class="ml-auto pl-4 font-extrabold">12</span></div>
@@ -487,24 +449,24 @@
             <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900">Solusi POS Resto untuk Semua Bisnis Kuliner</h2>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
-            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-b from-slate-700 to-slate-900 aspect-[3/4] card-hover flex items-end">
-                <div class="absolute inset-0 flex items-start justify-center pt-10"><x-ti name="building-store" class="w-12 h-12 text-white/30" /></div>
+            <div class="relative rounded-2xl overflow-hidden aspect-[3/4] card-hover flex items-end bg-slate-200">
+                <img src="{{ asset('marketing/mockup/cuisine-restoran.png') }}?v=20261207a" alt="Restoran" class="absolute inset-0 w-full h-full object-cover" loading="lazy" onerror="this.remove()">
                 <div class="relative w-full p-4 bg-gradient-to-t from-black/70 to-transparent"><div class="text-white font-bold text-sm">Restoran</div></div>
             </div>
-            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-b from-amber-700 to-amber-900 aspect-[3/4] card-hover flex items-end">
-                <div class="absolute inset-0 flex items-start justify-center pt-10"><x-ti name="store" class="w-12 h-12 text-white/30" /></div>
+            <div class="relative rounded-2xl overflow-hidden aspect-[3/4] card-hover flex items-end bg-slate-200">
+                <img src="{{ asset('marketing/mockup/cuisine-cafe.png') }}?v=20261207a" alt="Cafe dan Coffee Shop" class="absolute inset-0 w-full h-full object-cover" loading="lazy" onerror="this.remove()">
                 <div class="relative w-full p-4 bg-gradient-to-t from-black/70 to-transparent"><div class="text-white font-bold text-sm">Cafe &amp; Coffee Shop</div></div>
             </div>
-            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-b from-orange-600 to-red-800 aspect-[3/4] card-hover flex items-end">
-                <div class="absolute inset-0 flex items-start justify-center pt-10"><x-ti name="bolt" class="w-12 h-12 text-white/30" /></div>
+            <div class="relative rounded-2xl overflow-hidden aspect-[3/4] card-hover flex items-end bg-slate-200">
+                <img src="{{ asset('marketing/mockup/cuisine-cepat-saji.png') }}?v=20261207a" alt="Resto Cepat Saji" class="absolute inset-0 w-full h-full object-cover" loading="lazy" onerror="this.remove()">
                 <div class="relative w-full p-4 bg-gradient-to-t from-black/70 to-transparent"><div class="text-white font-bold text-sm">Resto Cepat Saji</div></div>
             </div>
-            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-b from-indigo-700 to-slate-900 aspect-[3/4] card-hover flex items-end">
-                <div class="absolute inset-0 flex items-start justify-center pt-10"><x-ti name="building" class="w-12 h-12 text-white/30" /></div>
+            <div class="relative rounded-2xl overflow-hidden aspect-[3/4] card-hover flex items-end bg-slate-200">
+                <img src="{{ asset('marketing/mockup/cuisine-hotel.png') }}?v=20261207a" alt="Hotel dan Catering" class="absolute inset-0 w-full h-full object-cover" loading="lazy" onerror="this.remove()">
                 <div class="relative w-full p-4 bg-gradient-to-t from-black/70 to-transparent"><div class="text-white font-bold text-sm">Hotel &amp; Catering</div></div>
             </div>
-            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-b from-emerald-700 to-teal-900 aspect-[3/4] card-hover flex items-end col-span-2 md:col-span-1">
-                <div class="absolute inset-0 flex items-start justify-center pt-10"><x-ti name="shopping-bag" class="w-12 h-12 text-white/30" /></div>
+            <div class="relative rounded-2xl overflow-hidden aspect-[3/4] card-hover flex items-end bg-slate-200 col-span-2 md:col-span-1">
+                <img src="{{ asset('marketing/mockup/cuisine-foodcourt.png') }}?v=20261207a" alt="Food Court" class="absolute inset-0 w-full h-full object-cover" loading="lazy" onerror="this.remove()">
                 <div class="relative w-full p-4 bg-gradient-to-t from-black/70 to-transparent"><div class="text-white font-bold text-sm">Food Court</div></div>
             </div>
         </div>
