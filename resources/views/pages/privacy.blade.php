@@ -63,7 +63,7 @@
                 <h2 class="text-xl font-bold text-slate-900 mb-3">1. Data yang kami kumpulkan</h2>
                 <ul class="list-disc pl-5 space-y-2">
                     <li><strong>Data akun:</strong> nama, email, nomor telepon, dan peran/outlet Anda saat menggunakan aplikasi.</li>
-                    <li><strong>Data transaksi bisnis Anda:</strong> produk, penjualan, pembelian, stok, pelanggan, dan pemasok yang Anda kelola di dalam aplikasi. Untuk instalasi self-hosted, data ini tersimpan 100% di server Anda sendiri dan tidak kami akses.</li>
+                    <li><strong>Data transaksi bisnis Anda:</strong> menu, order, penjualan, pembelian bahan, stok, pelanggan, dan pemasok yang Anda kelola di dalam aplikasi. Untuk instalasi self-hosted, data ini tersimpan 100% di server Anda sendiri dan tidak kami akses.</li>
                     <li><strong>Data aplikasi Android (sesuai Data Safety):</strong> aplikasi kasir Android dapat meminta akses kamera (scan barcode), penyimpanan/file &amp; foto media (struk, logo, lampiran), Bluetooth (printer thermal), dan koneksi internet untuk sinkronisasi ke server Anda. Tidak ada pelacakan iklan pihak ketiga.</li>
                     <li><strong>Data kontak penjualan:</strong> nama, email/nomor WhatsApp yang Anda berikan saat bertanya tentang pembelian source code atau meminta demo.</li>
                     <li><strong>Data teknis:</strong> log akses dasar (alamat IP, jenis browser/perangkat, halaman dikunjungi) untuk keamanan dan analitik situs.</li>

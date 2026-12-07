@@ -13,6 +13,7 @@ use App\Models\ModifierOption;
 use App\Models\Product;
 use App\Models\RecipeVersion;
 use App\Models\Reservation;
+use App\Models\TableSession;
 use App\Models\WaitingList;
 use App\Services\KitchenService;
 use App\Services\RecipeService;
@@ -234,6 +235,21 @@ class RestaurantController extends Controller
         $rsv = Reservation::findOrFail($id);
         $this->authorizeOutlet($rsv->outlet_id);
         $rsv->update(['status' => $data['status']]);
+
+        // Duduki → buka sesi meja otomatis agar alur reservasi → sesi → order tersambung.
+        if ($data['status'] === 'seated' && $rsv->dining_table_id) {
+            $table = DiningTable::find($rsv->dining_table_id);
+            if ($table) {
+                if (TableSession::where('dining_table_id', $table->id)->where('status', 'open')->exists()) {
+                    return back()->withErrors(['dining_table_id' => 'Meja reservasi sedang dipakai sesi lain.']);
+                }
+                TableService::openSession($table, [
+                    'guest_count' => $rsv->guest_count ?? 1,
+                    'customer_name' => $rsv->customer_name,
+                    'notes' => 'Dari reservasi '.$rsv->reservation_number,
+                ], (int) auth()->id());
+            }
+        }
 
         return back()->with('success', 'Reservasi '.$rsv->reservation_number.' → '.$data['status'].'.');
     }

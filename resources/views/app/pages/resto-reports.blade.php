@@ -23,6 +23,11 @@
 </div>
 
 <div class="row g-app mb-4">
+    <div class="col-12">
+        @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+        @if(session('error'))<div class="alert alert-danger">{{ session('error') }}</div>@endif
+        @if($errors->any())<div class="alert alert-danger"><ul class="mb-0">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
+    </div>
     <div class="col-6 col-xl-2"><div class="card kpi-card grad-indigo"><div class="kpi-top"><div class="min-w-0"><div class="kpi-label">Net sales</div><div class="kpi-value">Rp {{ number_format($stats['net'],0,',','.') }}</div></div></div></div></div>
     <div class="col-6 col-xl-2"><div class="card kpi-card grad-cyan"><div class="kpi-top"><div class="min-w-0"><div class="kpi-label">Gross</div><div class="kpi-value">Rp {{ number_format($stats['gross'],0,',','.') }}</div></div></div></div></div>
     <div class="col-6 col-xl-2"><div class="card kpi-card grad-amber"><div class="kpi-top"><div class="min-w-0"><div class="kpi-label">Diskon</div><div class="kpi-value">Rp {{ number_format($stats['discount'],0,',','.') }}</div></div></div></div></div>

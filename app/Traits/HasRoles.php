@@ -9,6 +9,9 @@ use Illuminate\Support\Collection;
 
 trait HasRoles
 {
+    /** Cache slug permission per instance request (hindari query berulang). */
+    protected ?array $cachedPermissionSlugs = null;
+
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Role::class, 'role_user');
@@ -25,6 +28,21 @@ trait HasRoles
             ->unique('id');
     }
 
+    /** Daftar slug permission, di-cache per instance. */
+    public function permissionSlugs(): array
+    {
+        if ($this->cachedPermissionSlugs === null) {
+            $this->cachedPermissionSlugs = $this->permissions()->pluck('slug')->all();
+        }
+
+        return $this->cachedPermissionSlugs;
+    }
+
+    public function flushPermissionCache(): void
+    {
+        $this->cachedPermissionSlugs = null;
+    }
+
     public function hasPermission(string $slug): bool
     {
         // Fallback kolom `role` (string lawas): owner selalu superadmin
@@ -34,7 +52,7 @@ trait HasRoles
             return true;
         }
 
-        return $this->permissions()->contains('slug', $slug);
+        return in_array($slug, $this->permissionSlugs(), true);
     }
 
     public function hasAnyPermission(array $slugs): bool
@@ -47,7 +65,7 @@ trait HasRoles
             return true;
         }
 
-        return $this->permissions()->whereIn('slug', $slugs)->isNotEmpty();
+        return count(array_intersect($slugs, $this->permissionSlugs())) > 0;
     }
 
     public function hasAllPermissions(array $slugs): bool
@@ -59,7 +77,7 @@ trait HasRoles
         if ($this->hasPermission('*')) {
             return true;
         }
-        $userSlugs = $this->permissions()->pluck('slug')->toArray();
+        $userSlugs = $this->permissionSlugs();
         return empty(array_diff($slugs, $userSlugs));
     }
 

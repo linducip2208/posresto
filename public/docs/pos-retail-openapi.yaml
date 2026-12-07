@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: POS Retail API
+  title: POS Resto API
   description: REST API v1 + endpoint POS internal untuk aplikasi kasir (Flutter/Android) dan integrasi.
   version: 1.0.0
 servers:

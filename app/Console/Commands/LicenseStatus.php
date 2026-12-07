@@ -77,7 +77,7 @@ class LicenseStatus extends Command
             return $status === 'active' ? self::SUCCESS : self::FAILURE;
         }
 
-        $this->line('POS Retail v'.$result['app_version']);
+        $this->line('POS Resto v'.$result['app_version']);
         $this->newLine();
         $this->table(['Item', 'Nilai'], [
             ['Status', $this->statusLabel($status)],

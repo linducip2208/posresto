@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Aksi simpan sederhana untuk form POS Retail (100% Tillora).
+ * Aksi simpan sederhana untuk form POS Resto (100% Tillora).
  */
 class RetailStoreController extends Controller
 {

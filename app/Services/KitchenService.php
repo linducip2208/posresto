@@ -20,6 +20,24 @@ class KitchenService
 {
     public const FLOW = ['new', 'accepted', 'preparing', 'ready', 'served'];
 
+    /** Transisi yang diizinkan (tiket tidak boleh mundur/lompat). */
+    public const TRANSITIONS = [
+        'new' => ['accepted', 'preparing', 'ready', 'cancelled'],
+        'accepted' => ['preparing', 'ready', 'cancelled'],
+        'preparing' => ['ready', 'cancelled'],
+        'ready' => ['served', 'cancelled'],
+        'served' => [],
+        'cancelled' => [],
+    ];
+
+    public const ITEM_TRANSITIONS = [
+        'new' => ['preparing', 'ready', 'served', 'cancelled'],
+        'preparing' => ['ready', 'served', 'cancelled'],
+        'ready' => ['served', 'cancelled'],
+        'served' => [],
+        'cancelled' => [],
+    ];
+
     /** Buat tiket dapur per stasiun dari sebuah order. Idempotent per order. */
     public static function routeOrder(Order $order): array
     {
@@ -89,21 +107,21 @@ class KitchenService
         return $ticket;
     }
 
-    /** Transisi status tiket mengikuti FLOW. */
+    /** Transisi status tiket mengikuti matriks (dilarang lompat/mundur). */
     public static function advanceTicket(KitchenTicket $ticket, string $to, ?int $userId, ?string $notes = null): KitchenTicket
     {
-        $from = $ticket->status;
         $allowed = array_merge(self::FLOW, ['cancelled']);
 
         if (! in_array($to, $allowed, true)) {
             throw ValidationException::withMessages(['status' => 'Status tidak dikenal.']);
         }
 
-        if ($from === 'served' || $from === 'cancelled') {
-            throw ValidationException::withMessages(['status' => 'Tiket sudah final.']);
-        }
-
-        return DB::transaction(function () use ($ticket, $from, $to, $userId, $notes) {
+        return DB::transaction(function () use ($ticket, $to, $userId, $notes) {
+            $ticket = KitchenTicket::whereKey($ticket->id)->lockForUpdate()->firstOrFail();
+            $from = $ticket->status;
+            if (! in_array($to, self::TRANSITIONS[$from] ?? [], true)) {
+                throw ValidationException::withMessages(['status' => "Transisi {$from} → {$to} tidak diizinkan."]);
+            }
             $ticket->update(array_filter([
                 'status' => $to,
                 'accepted_at' => $to === 'accepted' ? now() : $ticket->accepted_at,
@@ -137,9 +155,17 @@ class KitchenService
     public static function updateTicketItem(KitchenTicketItem $item, array $data, ?int $userId): KitchenTicketItem
     {
         return DB::transaction(function () use ($item, $data, $userId) {
+            $item = KitchenTicketItem::whereKey($item->id)->lockForUpdate()->firstOrFail();
+            $newStatus = $data['status'] ?? $item->status;
+            if ($newStatus !== $item->status && ! in_array($newStatus, self::ITEM_TRANSITIONS[$item->status] ?? [], true)) {
+                throw ValidationException::withMessages(['status' => "Transisi item {$item->status} → {$newStatus} tidak diizinkan."]);
+            }
+            if (isset($data['completed_quantity']) && (float) $data['completed_quantity'] > (float) $item->quantity) {
+                throw ValidationException::withMessages(['completed_quantity' => 'Selesai tidak boleh melebihi qty tiket.']);
+            }
             $item->update([
                 'completed_quantity' => $data['completed_quantity'] ?? $item->completed_quantity,
-                'status' => $data['status'] ?? $item->status,
+                'status' => $newStatus,
                 'notes' => $data['notes'] ?? $item->notes,
             ]);
 
@@ -160,11 +186,11 @@ class KitchenService
     /** Recall tiket served kembali ke preparing (misal komplain). */
     public static function recallTicket(KitchenTicket $ticket, ?int $userId, ?string $notes = null): KitchenTicket
     {
-        if ($ticket->status !== 'served') {
-            throw ValidationException::withMessages(['status' => 'Hanya tiket served yang bisa di-recall.']);
-        }
-
         return DB::transaction(function () use ($ticket, $userId, $notes) {
+            $ticket = KitchenTicket::whereKey($ticket->id)->lockForUpdate()->firstOrFail();
+            if ($ticket->status !== 'served') {
+                throw ValidationException::withMessages(['status' => 'Hanya tiket served yang bisa di-recall.']);
+            }
             $ticket->update(['status' => 'preparing', 'served_at' => null, 'completed_at' => null]);
             KitchenTicketEvent::create([
                 'kitchen_ticket_id' => $ticket->id,

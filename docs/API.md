@@ -1,4 +1,4 @@
-# POS Retail — API v1 Contract
+# POS Resto — API v1 Contract
 
 Base URL: `{APP_URL}/api/v1`. Semua endpoint kasir memakai guard
 `auth:api` (Sanctum Bearer) + throttle `120/menit`.

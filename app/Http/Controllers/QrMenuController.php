@@ -71,13 +71,26 @@ class QrMenuController extends Controller
         }
 
         $items = [];
-        foreach ($data['items'] as $raw) {
-            $product = Product::where('id', (int) $raw['product_id'])
-                ->where('active', true)
-                ->where(function ($q) use ($outlet) {
-                    $q->whereNull('outlet_id')->orWhere('outlet_id', $outlet->id);
-                })->first();
-            if (! $product || ! $product->is_menu_item || $product->is_sold_out) {
+        $rejected = [];
+        $productMap = \App\Models\Product::whereIn('id', collect($data['items'])->map(fn ($r) => (int) $r['product_id'])->unique()->values()->all())
+            ->where('active', true)
+            ->where(function ($q) use ($outlet) {
+                $q->whereNull('outlet_id')->orWhere('outlet_id', $outlet->id);
+            })->get()->keyBy('id');
+        foreach ($data['items'] as $idx => $raw) {
+            $product = $productMap->get((int) $raw['product_id']);
+            $reason = null;
+            if (! $product) {
+                $reason = 'Menu tidak tersedia di outlet ini.';
+            } elseif (! $product->is_menu_item) {
+                $reason = 'Bukan menu resto.';
+            } elseif ($product->is_sold_out) {
+                $reason = 'Menu sedang habis.';
+            } elseif (\App\Models\MenuAvailability::blocksNow($product->id, $outlet->id)) {
+                $reason = 'Menu tidak tersedia saat ini.';
+            }
+            if ($reason) {
+                $rejected[] = ['index' => $idx, 'product_id' => (int) $raw['product_id'], 'reason' => $reason];
                 continue;
             }
             $items[] = [
@@ -87,7 +100,12 @@ class QrMenuController extends Controller
                 'modifiers' => $raw['modifiers'] ?? [],
             ];
         }
-        abort_if(empty($items), 422, 'Tidak ada menu valid yang dipesan.');
+        if (! empty($rejected)) {
+            return response()->json([
+                'message' => 'Beberapa menu tidak dapat dipesan.',
+                'rejected' => $rejected,
+            ], 422);
+        }
 
         $staff = $outlet->users()->where('users.active', true)->first() ?? \App\Models\User::where('active', true)->first();
         abort_if(! $staff, 503, 'Belum ada staff aktif untuk outlet ini.');

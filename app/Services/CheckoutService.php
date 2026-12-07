@@ -47,6 +47,26 @@ class CheckoutService
      *   'serial_numbers'=> [product_id => [sn,...]] (opsional, atau per-item 'serial_numbers'=>[]),
      * ]
      */
+    /**
+     * Kurangi stok produk/varian secara atomik (guard >= qty).
+     * Scope outlet dilepas seperti pemuatan produk (otorisasi sudah
+     * divalidasi eksplisit oleh pemanggil terhadap outlet order).
+     * Kembalikan true bila berhasil, false bila stok tidak cukup.
+     */
+    protected function decrementStock(int $productId, ?int $variantId, float $qty): bool
+    {
+        if ($variantId) {
+            $affected = ProductVariant::withoutGlobalScope(OutletScope::class)
+                ->whereKey($variantId)->where('current_stock', '>=', $qty)->decrement('current_stock', $qty);
+            if (! $affected) {
+                return false;
+            }
+        }
+
+        return (bool) Product::withoutGlobalScope(OutletScope::class)
+            ->whereKey($productId)->where('current_stock', '>=', $qty)->decrement('current_stock', $qty);
+    }
+
     public function checkout(array $payload, int $userId): Order
     {
         return DB::transaction(function () use ($payload, $userId) {
@@ -130,6 +150,16 @@ class CheckoutService
             $subtotal = 0.0;
             $discountTotal = 0.0;
 
+            // Preload sekali (anti N+1): grup modifier per produk, opsi modifier, harga channel.
+            $payloadProductIds = collect($payload['items'])->map(fn ($r) => (int) ($r['product_id'] ?? 0))->filter()->unique()->values()->all();
+            $payloadOptionIds = collect($payload['items'])->flatMap(fn ($r) => collect($r['modifiers'] ?? [])->map(fn ($m) => (int) ($m['modifier_option_id'] ?? 0)))->filter()->unique()->values()->all();
+            $groupMap = MenuItemModifierGroup::whereIn('product_id', $payloadProductIds)->get()->groupBy('product_id');
+            $optionMap = $payloadOptionIds ? ModifierOption::with('group')->whereIn('id', $payloadOptionIds)->get()->keyBy('id') : collect();
+            $groupDetailMap = \App\Models\ModifierGroup::whereIn('id', $groupMap->flatten()->pluck('modifier_group_id')->unique()->values()->all())->get()->keyBy('id');
+            $channelPriceMap = $orderChannel !== 'walk_in'
+                ? MenuChannelPrice::whereIn('product_id', $payloadProductIds)->where('channel', $orderChannel)->where('active', true)->get()->keyBy(fn ($r) => $r->product_id.'|'.($r->product_variant_id ?? 0))
+                : collect();
+
             foreach ($payload['items'] as $idx => $raw) {
                 $productId = (int) ($raw['product_id'] ?? 0);
                 $variantId = isset($raw['product_variant_id']) && $raw['product_variant_id'] ? (int) $raw['product_variant_id'] : null;
@@ -194,11 +224,7 @@ class CheckoutService
                     ? (float) $variant->selling_price
                     : (float) $product->selling_price;
                 if ($orderChannel !== 'walk_in') {
-                    $channelPrice = MenuChannelPrice::where('product_id', $productId)
-                        ->where('product_variant_id', $variantId)
-                        ->where('channel', $orderChannel)
-                        ->where('active', true)
-                        ->value('price');
+                    $channelPrice = $channelPriceMap->get($productId.'|'.($variantId ?? 0))?->price;
                     if ($channelPrice !== null && (float) $channelPrice > 0) {
                         $unitPrice = (float) $channelPrice;
                     }
@@ -214,7 +240,7 @@ class CheckoutService
                 if (! is_array($rawModifiers)) {
                     throw ValidationException::withMessages(["items.$idx.modifiers" => 'Format modifier tidak valid.']);
                 }
-                $allowedGroupIds = MenuItemModifierGroup::where('product_id', $productId)->pluck('modifier_group_id')->all();
+                $allowedGroupIds = isset($groupMap[$productId]) ? $groupMap[$productId]->pluck('modifier_group_id')->all() : [];
                 $groupCounts = [];
                 foreach ($rawModifiers as $mIdx => $mRaw) {
                     $optionId = (int) ($mRaw['modifier_option_id'] ?? 0);
@@ -222,7 +248,7 @@ class CheckoutService
                     if ($optionId <= 0 || $mQty <= 0) {
                         throw ValidationException::withMessages(["items.$idx.modifiers.$mIdx" => 'Modifier tidak valid.']);
                     }
-                    $option = ModifierOption::with('group')->find($optionId);
+                    $option = $optionMap->get($optionId);
                     if (! $option || ! $option->active || ! $option->group || ! $option->group->active) {
                         throw ValidationException::withMessages(["items.$idx.modifiers.$mIdx" => 'Opsi modifier tidak tersedia.']);
                     }
@@ -239,7 +265,7 @@ class CheckoutService
                 }
                 // Grup wajib + batas pilihan.
                 foreach ($allowedGroupIds as $gid) {
-                    $group = \App\Models\ModifierGroup::find($gid);
+                    $group = $groupDetailMap->get($gid);
                     if (! $group) {
                         continue;
                     }
@@ -413,11 +439,11 @@ class CheckoutService
                         ]);
                 }
 
-                // Kurangi varian (jika ada) DAN induk — konsisten, anti inflasi/deflasi
-                if ($variant) {
-                    $variant->decrement('current_stock', $line['quantity']);
+                // Kurangi varian (jika ada) DAN induk — konsisten, anti inflasi/deflasi.
+                // Guard atomik: bila stok berubah di tengah jalan, tolak (anti race).
+                if (! $this->decrementStock($line['product_id'], $line['product_variant_id'], $line['quantity'])) {
+                    throw ValidationException::withMessages(['items' => "Stok \"{$product->name}\" tidak mencukupi."]);
                 }
-                $product->decrement('current_stock', $line['quantity']);
 
                 StockMovement::create([
                     'product_id' => $line['product_id'],
@@ -498,6 +524,8 @@ class CheckoutService
             $fresh = $order->fresh();
             KitchenService::routeOrder($fresh);
             if ($fresh->order_status === 'completed') {
+                // Jurnal pendapatan: item sudah lengkap di titik ini (HPP benar).
+                JournalService::postOrderRevenue($fresh->loadMissing('orderItems.product'));
                 RecipeService::consumeForOrder($fresh);
             }
 
@@ -596,12 +624,15 @@ class CheckoutService
                 if ($available < $delta) {
                     throw ValidationException::withMessages(['quantity' => 'Stok tidak cukup (sisa '.$available.').']);
                 }
+                if (! $this->decrementStock((int) $item->product_id, $item->product_variant_id ? (int) $item->product_variant_id : null, $delta)) {
+                    throw ValidationException::withMessages(['quantity' => 'Stok berubah saat diproses, coba lagi.']);
+                }
+            } else {
+                if ($item->product_variant_id) {
+                    ProductVariant::find($item->product_variant_id)?->increment('current_stock', -$delta);
+                }
+                Product::find($item->product_id)?->increment('current_stock', -$delta);
             }
-
-            if ($item->product_variant_id) {
-                ProductVariant::find($item->product_variant_id)?->increment('current_stock', -$delta);
-            }
-            Product::find($item->product_id)?->increment('current_stock', -$delta);
             StockMovement::create([
                 'product_id' => $item->product_id,
                 'product_variant_id' => $item->product_variant_id,
@@ -794,7 +825,9 @@ class CheckoutService
                 'payment_status' => $paidSoFar >= $parentTotal ? 'paid' : ($paidSoFar > 0 ? 'partial' : $order->payment_status),
             ]);
 
-            // Jurnal penyeimbang porsi pindah (anak sudah auto-post via event).
+            // Jurnal pendapatan anak (item sudah lengkap di titik ini) +
+            // jurnal penyeimbang porsi pindah.
+            JournalService::postOrderRevenue($child->fresh('orderItems.product'));
             JournalService::postOrderSplit($child->fresh('orderItems.product'));
 
             $paid = 0;
@@ -858,7 +891,8 @@ class CheckoutService
 
     protected function resolveVoucher(string $code, float $subtotal): array
     {
-        $giftCard = GiftCard::where('code', trim($code))->first();
+        // Kunci baris voucher selama checkout (anti redeem ganda paralel).
+        $giftCard = GiftCard::where('code', trim($code))->lockForUpdate()->first();
         if (! $giftCard || ! $giftCard->isValid()) {
             throw ValidationException::withMessages(['voucher_code' => 'Voucher tidak valid/kadaluarsa.']);
         }

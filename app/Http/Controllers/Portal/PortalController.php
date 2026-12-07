@@ -96,6 +96,7 @@ class PortalController extends Controller
         $request->validate([
             'proof_file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
             'amount' => 'nullable|numeric|min:0',
+            'notes' => 'nullable|string|max:1000',
         ]);
 
         $file = $request->file('proof_file');

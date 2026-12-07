@@ -1,6 +1,6 @@
 <?php
 
-// Helper global khusus tema POS Retail (dimuat via composer autoload files).
+// Helper global khusus tema POS Resto (dimuat via composer autoload files).
 // Guard function_exists agar aman di semua konteks (Octane, testing, dsb).
 
 if (! function_exists('tillora_rp')) {

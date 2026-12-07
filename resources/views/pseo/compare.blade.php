@@ -42,7 +42,7 @@
 <body class="bg-gray-50">
     <header class="bg-white border-b sticky top-0 z-50 backdrop-blur-xl bg-white/80">
         <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
-            <a href="/" class="text-xl font-bold text-indigo-600">POS Retail</a>
+            <a href="/" class="text-xl font-bold text-indigo-600">POS Resto</a>
             <nav class="space-x-4 text-sm">
                 <a href="/" class="text-gray-600 hover:text-indigo-600">Beranda</a>
                 <a href="/docs" class="text-gray-600 hover:text-indigo-600">Dokumentasi</a>
@@ -145,7 +145,7 @@
     </main>
 
     <footer class="text-center py-8 text-sm text-gray-400 border-t">
-        POS Retail &copy; {{ date('Y') }}.
+        POS Resto &copy; {{ date('Y') }}.
     </footer>
 </body>
 </html>

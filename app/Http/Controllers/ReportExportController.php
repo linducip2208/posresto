@@ -42,6 +42,7 @@ class ReportExportController extends Controller implements HasMiddleware
         $format = $request->query('format', 'csv');
 
         $this->validateOutletAccess($outletId);
+        $this->validateRange($startDate, $endDate);
 
         if ($format === 'pdf') {
             return $this->pdfService->generateSalesReport($startDate, $endDate, $outletId ? (int) $outletId : null);
@@ -62,6 +63,7 @@ class ReportExportController extends Controller implements HasMiddleware
         $format = $request->query('format', 'csv');
 
         $this->validateOutletAccess($outletId);
+        $this->validateRange($startDate, $endDate);
 
         if ($format === 'pdf') {
             return $this->pdfService->generateFinancialReport($startDate, $endDate, $outletId ? (int) $outletId : null);
@@ -90,6 +92,7 @@ class ReportExportController extends Controller implements HasMiddleware
         $endDate = $request->query('end_date', now()->format('Y-m-d'));
         $outletId = $request->query('outlet_id');
         $this->validateOutletAccess($outletId);
+        $this->validateRange($startDate, $endDate);
 
         return $this->pdfService->generateSalesReport($startDate, $endDate, $outletId ? (int) $outletId : null);
     }
@@ -102,6 +105,7 @@ class ReportExportController extends Controller implements HasMiddleware
         $format = $request->query('format', 'csv');
 
         $this->validateOutletAccess($outletId);
+        $this->validateRange($startDate, $endDate);
 
         if ($format === 'pdf') {
             return $this->pdfService->generateSalesItemsReport($startDate, $endDate, $outletId ? (int) $outletId : null);
@@ -130,6 +134,7 @@ class ReportExportController extends Controller implements HasMiddleware
         $endDate = $request->query('end_date', now()->format('Y-m-d'));
         $outletId = $request->query('outlet_id');
         $this->validateOutletAccess($outletId);
+        $this->validateRange($startDate, $endDate);
 
         return $this->exportSalesItemsXlsx($startDate, $endDate, $outletId);
     }
@@ -140,6 +145,7 @@ class ReportExportController extends Controller implements HasMiddleware
         $endDate = $request->query('end_date', now()->format('Y-m-d'));
         $outletId = $request->query('outlet_id');
         $this->validateOutletAccess($outletId);
+        $this->validateRange($startDate, $endDate);
 
         return $this->pdfService->generateSalesItemsReport($startDate, $endDate, $outletId ? (int) $outletId : null);
     }
@@ -150,6 +156,7 @@ class ReportExportController extends Controller implements HasMiddleware
         $endDate = $request->query('end_date', now()->format('Y-m-d'));
         $outletId = $request->query('outlet_id');
         $this->validateOutletAccess($outletId);
+        $this->validateRange($startDate, $endDate);
 
         return $this->pdfService->generateFinancialReport($startDate, $endDate, $outletId ? (int) $outletId : null);
     }
@@ -172,6 +179,17 @@ class ReportExportController extends Controller implements HasMiddleware
         if ($user && ! in_array((int) $outletId, $user->getAccessibleOutletIds())) {
             abort(403, 'Anda tidak memiliki akses ke outlet ini.');
         }
+    }
+
+    /** Batas 93 hari (paritas API) agar ekspor tidak membebani server. */
+    protected function validateRange(string $startDate, string $endDate): void
+    {
+        try {
+            $days = \Carbon\Carbon::parse($startDate)->diffInDays(\Carbon\Carbon::parse($endDate));
+        } catch (\Throwable) {
+            abort(422, 'Rentang tanggal tidak valid.');
+        }
+        abort_if($days > 93, 422, 'Rentang maksimal 93 hari.');
     }
 
     protected function exportSalesCsv(string $startDate, string $endDate, ?string $outletId): mixed

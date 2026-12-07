@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "POS Retail API v1",
+    "name": "POS Resto API v1",
     "description": "Koleksi endpoint kasir Flutter/Android + integrasi. Isi variable token dari response Login.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },

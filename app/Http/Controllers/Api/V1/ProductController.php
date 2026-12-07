@@ -14,6 +14,37 @@ class ProductController extends Controller
 {
     use ShopApi;
 
+    /** Sembunyikan harga modal kecuali yang berhak (keuangan/inventori). */
+    protected function hideCost(object $model, Request $request): object
+    {
+        $user = $request->user();
+        if (! $user->hasPermission('*') && ! $user->hasAnyPermission(['view-finance', 'view-inventori'])) {
+            if (method_exists($model, 'makeHidden')) {
+                $model->makeHidden(['cost_price']);
+            }
+            if (isset($model->variants)) {
+                foreach ($model->variants as $v) {
+                    if (method_exists($v, 'makeHidden')) {
+                        $v->makeHidden(['cost_price']);
+                    }
+                }
+            }
+        }
+
+        return $model;
+    }
+
+    /** Batasi ke outlet pengguna + produk pusat. */
+    protected function scopeOutlet($query, Request $request)
+    {
+        $user = $request->user();
+        if ($user->hasPermission('*')) {
+            return $query;
+        }
+
+        return $query->where(fn ($q) => $q->whereNull('outlet_id')->orWhereIn('outlet_id', $this->outletIds($request)));
+    }
+
     public function index(Request $request): JsonResponse
     {
         $request->validate([
@@ -22,8 +53,7 @@ class ProductController extends Controller
             'per_page' => 'nullable|integer|min:1',
         ]);
 
-        $query = Product::with(['category', 'unit', 'variants'])
-            ->where('active', true);
+        $query = $this->scopeOutlet(Product::with(['category', 'unit', 'variants'])->where('active', true), $request);
 
         if ($request->filled('search')) {
             $search = substr($request->search, 0, 100);
@@ -39,9 +69,10 @@ class ProductController extends Controller
         }
 
         $products = $query->paginate(min(100, max(1, (int) ($request->per_page ?? 50))));
+        $items = collect($products->items())->map(fn ($p) => $this->hideCost($p, $request))->all();
 
         return response()->json([
-            'data' => $products->items(),
+            'data' => $items,
             'meta' => [
                 'current_page' => $products->currentPage(),
                 'last_page' => $products->lastPage(),
@@ -51,19 +82,22 @@ class ProductController extends Controller
         ]);
     }
 
-    public function show(Product $product): JsonResponse
+    public function show(Request $request, Product $product): JsonResponse
     {
+        $user = $request->user();
+        if (! $user->hasPermission('*') && $product->outlet_id && ! in_array((int) $product->outlet_id, $this->outletIds($request), true)) {
+            return response()->json(['message' => 'Anda tidak memiliki akses ke produk ini.'], 403);
+        }
         $product->load(['category', 'unit', 'variants']);
 
-        return response()->json(['data' => $product]);
+        return response()->json(['data' => $this->hideCost($product, $request)]);
     }
 
     public function byBarcode(Request $request): JsonResponse
     {
         $request->validate(['barcode' => 'required|string|max:100']);
 
-        $product = Product::with(['category', 'unit', 'variants'])
-            ->where('active', true)
+        $product = $this->scopeOutlet(Product::with(['category', 'unit', 'variants'])->where('active', true), $request)
             ->where(fn ($q) => $q->where('barcode', $request->barcode)
                 ->orWhereHas('variants', fn ($v) => $v->where('barcode', $request->barcode)))
             ->first();
@@ -72,7 +106,7 @@ class ProductController extends Controller
             return response()->json(['message' => 'Produk tidak ditemukan'], 404);
         }
 
-        return response()->json(['data' => $product]);
+        return response()->json(['data' => $this->hideCost($product, $request)]);
     }
 
     public function store(Request $request): JsonResponse

@@ -44,7 +44,7 @@
             <div class="mb-2"><label class="form-label">Bahan</label><select name="raw_material_id" class="form-select" required><option value="">—</option>@foreach($materials as $m)<option value="{{ $m->id }}">{{ $m->name }} (stok {{ $m->current_stock }})</option>@endforeach</select></div>
             <div class="mb-2"><label class="form-label">Qty terbuang</label><input type="number" name="quantity" min="0.01" step="0.01" class="form-control" required></div>
             <div class="mb-2"><label class="form-label">Catatan</label><input name="notes" class="form-control" maxlength="255"></div>
-            <button class="btn btn-primary w-100" type="submit">Catat waste</button>
+            <button class="btn btn-primary w-100" type="submit" onclick="return confirm('Catat waste dan kurangi stok?')">Catat waste</button>
         </form></div></div>
     </div>
 </div>

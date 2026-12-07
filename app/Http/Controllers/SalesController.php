@@ -13,6 +13,7 @@ use App\Models\Supplier;
 use App\Models\SupplierReturn;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * CRUD Tillora untuk retur: penjualan (gate transaksi) dan supplier
@@ -41,6 +42,7 @@ class SalesController extends Controller
         if ($request->filled('order_id')) {
             $order = Order::with('orderItems.product')->find($request->integer('order_id'));
             if ($order) {
+                $this->authorizeOutlet($order->outlet_id);
                 $refunded = \App\Models\ReturnItem::whereHas('retur', fn ($q) => $q
                     ->where('order_id', $order->id)->where('status', 'completed'))
                     ->selectRaw('product_id, SUM(quantity) as qty')
@@ -76,21 +78,32 @@ class SalesController extends Controller
         ]);
 
         $order = Order::findOrFail($data['order_id']);
-        Retur::assertCumulativeQty($order, collect($data['items'])->map(fn ($i) => [
-            'product_id' => (int) $i['product_id'],
-            'quantity' => (int) $i['quantity'],
-        ])->all());
+        $this->authorizeOutlet($order->outlet_id);
 
         $retur = DB::transaction(function () use ($data, $order) {
+            $lockedOrder = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            OrderItem::where('order_id', $lockedOrder->id)->lockForUpdate()->get();
+            Retur::assertCumulativeQty($lockedOrder, collect($data['items'])->map(fn ($i) => [
+                'product_id' => (int) $i['product_id'],
+                'quantity' => (int) $i['quantity'],
+            ])->all());
+
+            // Harga SELALU dari baris order server (abaikan unit_price client).
             $total = 0;
+            $priced = [];
             foreach ($data['items'] as $i) {
-                $price = $i['unit_price'] ?? (float) (OrderItem::where('order_id', $order->id)
-                    ->where('product_id', $i['product_id'])->value('unit_price') ?? 0);
+                $line = OrderItem::where('order_id', $lockedOrder->id)
+                    ->where('product_id', $i['product_id'])->orderBy('id')->first();
+                if (! $line) {
+                    throw ValidationException::withMessages(['items' => 'Produk #'.$i['product_id'].' tidak ada di order ini.']);
+                }
+                $price = (float) $line->unit_price;
+                $priced[] = ['product_id' => $i['product_id'], 'quantity' => $i['quantity'], 'price' => $price];
                 $total += $price * $i['quantity'];
             }
             $retur = Retur::create([
-                'order_id' => $order->id,
-                'outlet_id' => $order->outlet_id,
+                'order_id' => $lockedOrder->id,
+                'outlet_id' => $lockedOrder->outlet_id,
                 'user_id' => auth()->id(),
                 'type' => 'customer_return',
                 'total_amount' => $total,
@@ -98,15 +111,13 @@ class SalesController extends Controller
                 'status' => 'pending',
                 'notes' => $data['notes'] ?? null,
             ]);
-            foreach ($data['items'] as $i) {
-                $price = $i['unit_price'] ?? (float) (OrderItem::where('order_id', $order->id)
-                    ->where('product_id', $i['product_id'])->value('unit_price') ?? 0);
+            foreach ($priced as $i) {
                 ReturnItem::create([
                     'return_id' => $retur->id,
                     'product_id' => $i['product_id'],
                     'quantity' => $i['quantity'],
-                    'unit_price' => $price,
-                    'subtotal' => $price * $i['quantity'],
+                    'unit_price' => $i['price'],
+                    'subtotal' => $i['price'] * $i['quantity'],
                 ]);
             }
 
@@ -119,10 +130,13 @@ class SalesController extends Controller
     public function returnComplete(Retur $retur)
     {
         $this->need('edit-transaksi');
-        abort_if($retur->status === 'completed', 422, 'Retur sudah selesai sebelumnya.');
-        abort_if($retur->status !== 'pending', 422, 'Hanya retur pending yang bisa diselesaikan.');
-
-        $retur->update(['status' => 'completed']);
+        $this->authorizeOutlet($retur->outlet_id);
+        DB::transaction(function () use ($retur) {
+            $locked = Retur::whereKey($retur->id)->lockForUpdate()->firstOrFail();
+            abort_if($locked->status === 'completed', 422, 'Retur sudah selesai sebelumnya.');
+            abort_if($locked->status !== 'pending', 422, 'Hanya retur pending yang bisa diselesaikan.');
+            $locked->update(['status' => 'completed']);
+        });
 
         return redirect('/app/sales-returns')->with('success', "Retur {$retur->return_number} selesai (stok kembali + jurnal).");
     }

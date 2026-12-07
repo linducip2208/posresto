@@ -27,26 +27,35 @@ class MarketplaceWebhookController extends Controller
         }
 
         $mapping = $this->getMapping($platform);
+        $platformOrderId = (string) ($request->input($mapping['order_id']) ?? '');
+        if ($platformOrderId === '') {
+            return response()->json(['message' => 'ID order marketplace wajib diisi.'], 422);
+        }
 
-        $order = MarketplaceOrder::create([
-            'platform' => $platform,
-            'platform_order_id' => $request->input($mapping['order_id']),
-            'platform_invoice' => $request->input($mapping['invoice']),
-            'customer_name' => $request->input($mapping['customer_name']),
-            'customer_phone' => $request->input($mapping['customer_phone']),
-            'shipping_address' => $request->input($mapping['address']),
-            'total_amount' => (float) ($request->input($mapping['total']) ?? 0),
-            'shipping_fee' => (float) ($request->input($mapping['shipping_fee']) ?? 0),
-            'status' => 'new',
-            'raw_payload' => $request->all(),
-            'items' => $request->input($mapping['items']),
-        ]);
+        // Idempotent: webhook ganda untuk order yang sama tidak duplikat.
+        $order = MarketplaceOrder::firstOrCreate(
+            ['platform' => $platform, 'platform_order_id' => $platformOrderId],
+            [
+                'platform_invoice' => $request->input($mapping['invoice']),
+                'customer_name' => $request->input($mapping['customer_name']),
+                'customer_phone' => $request->input($mapping['customer_phone']),
+                'shipping_address' => $request->input($mapping['address']),
+                'total_amount' => (float) ($request->input($mapping['total']) ?? 0),
+                'shipping_fee' => (float) ($request->input($mapping['shipping_fee']) ?? 0),
+                'status' => 'new',
+                'raw_payload' => $request->all(),
+                'items' => $request->input($mapping['items']),
+            ]
+        );
+
+        $created = $order->wasRecentlyCreated;
 
         return response()->json([
             'success' => true,
             'id' => $order->id,
             'platform_order_id' => $order->platform_order_id,
-        ], 201);
+            'duplicate' => ! $created,
+        ], $created ? 201 : 200);
     }
 
     private function getMapping(string $platform): array

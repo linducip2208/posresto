@@ -11,20 +11,20 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     @php
         $appName = \App\Models\SystemSetting::getAppName();
-        $heroHeadline = \App\Models\SystemSetting::getValue('hero_headline', 'Solusi Kasir Modern untuk Toko Retail Anda');
-        $heroSub = \App\Models\SystemSetting::getValue('hero_subheadline', 'Kelola produk, transaksi penjualan, inventori, pelanggan, dan laporan — semua dalam satu dashboard. Dukung multi-outlet, scan barcode, dan program loyalitas.');
+        $heroHeadline = \App\Models\SystemSetting::getValue('hero_headline', 'Solusi Kasir Modern untuk Restoran Anda');
+        $heroSub = \App\Models\SystemSetting::getValue('hero_subheadline', 'Kelola menu, order meja, dapur (KDS), QR ordering, inventori bahan, dan laporan food cost — semua dalam satu dashboard. Dukung multi-outlet, QR ordering, dan program loyalitas.');
         $wa = \App\Models\SystemSetting::getValue('whatsapp_number', '6281296052010');
         $logoUrl = \App\Models\SystemSetting::getLogoUrl();
         // Konten landing (Website & Brand → Pengaturan Website → Konten Landing).
-        $landingBadge = \App\Models\SystemSetting::getValue('landing_hero_badge', 'POS Retail — Mudah • Cepat • Terpercaya');
-        $landingTitle = \App\Models\SystemSetting::getValue('landing_hero_title', 'Kelola Toko Lebih Mudah,<br><span class="text-[#2563eb]">Lebih Cepat, Lebih Untung!</span>');
+        $landingBadge = \App\Models\SystemSetting::getValue('landing_hero_badge', 'Solusi Lengkap untuk Bisnis Restoran');
+        $landingTitle = \App\Models\SystemSetting::getValue('landing_hero_title', 'Aplikasi Kasir Restoran<br><span class="text-[#2563eb]">Modern & Terlengkap</span>');
         $landingSubtitle = \App\Models\SystemSetting::getValue('landing_hero_subtitle', $heroSub);
-        $landingCta1Label = \App\Models\SystemSetting::getValue('landing_cta_primary_label', 'Jelajahi Fitur');
-        $landingCta1Url = \App\Models\SystemSetting::getValue('landing_cta_primary_url', '#fitur');
-        $landingCta2Label = \App\Models\SystemSetting::getValue('landing_cta_secondary_label', 'Hubungi Kami');
-        $landingCta2Url = \App\Models\SystemSetting::getValue('landing_cta_secondary_url', 'https://wa.me/' . $wa);
+        $landingCta1Label = \App\Models\SystemSetting::getValue('landing_cta_primary_label', 'Mulai Sekarang');
+        $landingCta1Url = \App\Models\SystemSetting::getValue('landing_cta_primary_url', '#harga');
+        $landingCta2Label = \App\Models\SystemSetting::getValue('landing_cta_secondary_label', 'Lihat Demo');
+        $landingCta2Url = \App\Models\SystemSetting::getValue('landing_cta_secondary_url', '/login');
         $landingHeroImage = \App\Models\SystemSetting::getValue('landing_hero_image', '');
-        $landingTagline = \App\Models\SystemSetting::getValue('landing_tagline', 'Satu Sistem Semua Kebutuhan Retail Anda!');
+        $landingTagline = \App\Models\SystemSetting::getValue('landing_tagline', 'Satu Sistem Untuk Seluruh Operasional Restoran Anda!');
         $showStats = \App\Models\SystemSetting::getBool('landing_show_stats', true);
         $showTestimonials = \App\Models\SystemSetting::getBool('landing_show_testimonials', true);
         $showPress = \App\Models\SystemSetting::getBool('landing_show_press', true);
@@ -48,17 +48,17 @@
         // Versi cache-buster untuk screenshot marketing (naikkan tiap ganti gambar).
         $shotV = '20261020c';
     @endphp
-    <title>{{ $appName }} — Solusi Kasir Modern untuk Toko Anda</title>
-    <meta name="description" content="{{ $appName }} adalah sistem kasir modern untuk toko retail Indonesia. Kelola produk, transaksi, inventori, pelanggan, dan laporan dalam satu dashboard.">
+    <title>{{ $appName }} — Solusi Kasir Modern untuk Restoran Anda</title>
+    <meta name="description" content="{{ $appName }} adalah sistem kasir modern untuk restoran, kafe, dan rumah makan Indonesia. Kelola menu, order meja, dapur, inventori bahan, dan laporan food cost dalam satu dashboard.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="{{ config('app.url') }}/">
-    <meta property="og:title" content="{{ $appName }} — Solusi Kasir Modern untuk Toko Anda">
-    <meta property="og:description" content="Sistem kasir modern untuk toko retail Indonesia. Multi-outlet, inventori real-time, loyalitas pelanggan, laporan lengkap.">
+    <meta property="og:title" content="{{ $appName }} — Solusi Kasir Modern untuk Restoran Anda">
+    <meta property="og:description" content="Sistem kasir modern untuk restoran Indonesia. Floor plan, KDS, QR ordering, resep & food cost, laporan real-time.">
     <meta property="og:url" content="{{ config('app.url') }}/">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ $appName }} — Solusi Kasir Modern untuk Toko Anda">
-    <meta name="twitter:description" content="Sistem kasir modern untuk toko retail Indonesia. Multi-outlet, inventori real-time, loyalitas pelanggan, laporan lengkap.">
+    <meta name="twitter:title" content="{{ $appName }} — Solusi Kasir Modern untuk Restoran Anda">
+    <meta name="twitter:description" content="Sistem kasir modern untuk restoran Indonesia. Floor plan, KDS, QR ordering, resep & food cost, laporan real-time.">
     <meta property="og:image" content="{{ asset('brand/logo-posretail.png') }}">
     <meta name="twitter:image" content="{{ asset('brand/logo-posretail.png') }}">
     @fonts
@@ -70,7 +70,7 @@
         "name": "{{ $appName }}",
         "applicationCategory": "PointOfSaleApplication",
         "operatingSystem": "Web",
-        "description": "Sistem kasir modern untuk toko retail Indonesia",
+        "description": "Sistem kasir modern untuk restoran Indonesia",
         "offers": {
             "@@type": "AggregateOffer",
             "lowPrice": "0",
@@ -231,204 +231,281 @@
 <nav class="sticky top-0 z-50 border-b border-slate-100 bg-white/90 text-slate-800" style="backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%);" x-data="{ open: false }">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
-            <a href="/" class="flex items-center gap-2.5 group">
-                @if($logoUrl)
-                    <img src="{{ $logoUrl }}" alt="{{ $appName }}" class="h-8 w-auto" onerror="this.onerror=null;this.src='{{ asset('assets/posretail/01-logo-posretail.png') }}'">
-                @else
-                    <img src="{{ asset('assets/posretail/01-logo-posretail.png') }}" alt="POS Retail — Mudah, Cepat, Terpercaya" class="h-8 w-auto">
-                @endif
+            <a href="/" class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#2563eb] text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v20"/><path d="M4 2v6a3 3 0 0 0 3 3V2"/><path d="M4 2h3"/><path d="M17 2c-1.5 2-2 4-2 6 0 2.5 1 4 2 4v10"/><path d="M17 12h3a3 3 0 0 1 0 6h-3z"/><path d="M17 2v20"/></svg>
+                </span>
+                <span class="text-xl font-extrabold tracking-tight text-slate-900">POS <span class="text-[#2563eb]">Resto</span></span>
             </a>
-            <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
-                <x-cms-menu location="header" class="contents" link-class="hover:text-[#2563eb] transition-colors">
-                    <a href="#fitur" class="hover:text-[#2563eb] transition-colors">Fitur</a>
-                    @if($showPricing)<a href="#harga" class="hover:text-[#2563eb] transition-colors">Harga</a>@endif
-                    <a href="/docs" class="hover:text-[#2563eb] transition-colors">Dokumentasi</a>
-                </x-cms-menu>
-                <a href="/login" class="px-5 py-2.5 bg-[#2563eb] text-white rounded-xl font-semibold hover:bg-[#1d4ed8] transition-all shadow-md shadow-blue-600/25">Login Admin</a>
+            <div class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-700">
+                <a href="/" class="text-[#2563eb] border-b-2 border-[#2563eb] pb-0.5">Beranda</a>
+                <div class="relative group">
+                    <button type="button" class="inline-flex items-center gap-1 hover:text-[#2563eb]">Fitur <x-ti name="chevron-down" class="w-3.5 h-3.5" /></button>
+                    <div class="absolute left-0 top-full pt-2 hidden group-hover:block">
+                        <div class="bg-white border border-slate-100 rounded-xl shadow-xl py-2 w-56 text-sm font-medium">
+                            <a href="#fitur" class="block px-4 py-2 hover:bg-slate-50">Kasir POS</a>
+                            <a href="#fitur" class="block px-4 py-2 hover:bg-slate-50">Manajemen Meja</a>
+                            <a href="#fitur" class="block px-4 py-2 hover:bg-slate-50">Kitchen Display (KDS)</a>
+                            <a href="#fitur" class="block px-4 py-2 hover:bg-slate-50">QR Ordering</a>
+                            <a href="#fitur" class="block px-4 py-2 hover:bg-slate-50">Resep &amp; Food Cost</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative group">
+                    <button type="button" class="inline-flex items-center gap-1 hover:text-[#2563eb]">Solusi <x-ti name="chevron-down" class="w-3.5 h-3.5" /></button>
+                    <div class="absolute left-0 top-full pt-2 hidden group-hover:block">
+                        <div class="bg-white border border-slate-100 rounded-xl shadow-xl py-2 w-56 text-sm font-medium">
+                            <a href="#solusi" class="block px-4 py-2 hover:bg-slate-50">Restoran</a>
+                            <a href="#solusi" class="block px-4 py-2 hover:bg-slate-50">Cafe &amp; Coffee Shop</a>
+                            <a href="#solusi" class="block px-4 py-2 hover:bg-slate-50">Resto Cepat Saji</a>
+                            <a href="#solusi" class="block px-4 py-2 hover:bg-slate-50">Hotel &amp; Catering</a>
+                            <a href="#solusi" class="block px-4 py-2 hover:bg-slate-50">Food Court</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative group">
+                    <button type="button" class="inline-flex items-center gap-1 hover:text-[#2563eb]">Panduan <x-ti name="chevron-down" class="w-3.5 h-3.5" /></button>
+                    <div class="absolute left-0 top-full pt-2 hidden group-hover:block">
+                        <div class="bg-white border border-slate-100 rounded-xl shadow-xl py-2 w-56 text-sm font-medium">
+                            <a href="/docs" class="block px-4 py-2 hover:bg-slate-50">Dokumentasi</a>
+                            @if($showFaq)<a href="#faq" class="block px-4 py-2 hover:bg-slate-50">Pertanyaan Umum</a>@endif
+                            <a href="/contact" class="block px-4 py-2 hover:bg-slate-50">Hubungi Kami</a>
+                        </div>
+                    </div>
+                </div>
+                @if($showFaq)<a href="#faq" class="hover:text-[#2563eb]">FAQ</a>@endif
+                <a href="/contact" class="hover:text-[#2563eb]">Kontak</a>
+            </div>
+            <div class="hidden md:flex items-center gap-3">
+                <a href="/login" class="px-5 py-2 rounded-full border border-slate-300 text-sm font-bold text-slate-700 hover:border-[#2563eb] hover:text-[#2563eb] transition">Login</a>
+                <a href="{{ $showPricing ? '#harga' : '/login' }}" class="px-5 py-2 rounded-full bg-[#2563eb] text-white text-sm font-bold hover:bg-[#1d4ed8] transition inline-flex items-center gap-1.5">Mulai Sekarang <span aria-hidden="true">→</span></a>
             </div>
             <button type="button" @click="open = !open" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl text-slate-700 hover:bg-slate-100 transition" aria-label="Menu navigasi" :aria-expanded="open">
                 <svg x-show="!open" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
                 <svg x-show="open" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>
             </button>
         </div>
-        <div x-show="open" x-cloak class="md:hidden pb-4 flex flex-col gap-1 text-sm font-medium text-slate-700" style="display:none">
-            <x-cms-menu location="header" class="contents" link-class="px-3 py-2.5 rounded-lg hover:bg-slate-100 transition">
-                <a href="#fitur" @click="open = false" class="px-3 py-2.5 rounded-lg hover:bg-slate-100 transition">Fitur</a>
-                @if($showPricing)<a href="#harga" @click="open = false" class="px-3 py-2.5 rounded-lg hover:bg-slate-100 transition">Harga</a>@endif
-                <a href="/docs" class="px-3 py-2.5 rounded-lg hover:bg-slate-100 transition">Dokumentasi</a>
-            </x-cms-menu>
-            <a href="/login" class="mt-1 px-5 py-2.5 bg-[#2563eb] text-white rounded-xl font-semibold text-center hover:bg-[#1d4ed8] transition">Login Admin</a>
+        <div x-show="open" x-cloak class="md:hidden pb-4 flex flex-col gap-1 text-sm font-semibold text-slate-700" style="display:none">
+            <a href="/" @click="open = false" class="px-3 py-2 rounded-lg text-[#2563eb]">Beranda</a>
+            <a href="#fitur" @click="open = false" class="px-3 py-2 rounded-lg hover:bg-slate-100">Fitur</a>
+            <a href="#solusi" @click="open = false" class="px-3 py-2 rounded-lg hover:bg-slate-100">Solusi</a>
+            <a href="/docs" class="px-3 py-2 rounded-lg hover:bg-slate-100">Panduan</a>
+            @if($showFaq)<a href="#faq" @click="open = false" class="px-3 py-2 rounded-lg hover:bg-slate-100">FAQ</a>@endif
+            <a href="/contact" class="px-3 py-2 rounded-lg hover:bg-slate-100">Kontak</a>
+            <div class="flex gap-2 mt-2">
+                <a href="/login" class="flex-1 text-center px-4 py-2.5 rounded-full border border-slate-300 font-bold">Login</a>
+                <a href="{{ $showPricing ? '#harga' : '/login' }}" class="flex-1 text-center px-4 py-2.5 rounded-full bg-[#2563eb] text-white font-bold">Mulai Sekarang</a>
+            </div>
         </div>
     </div>
 </nav>
 
-{{-- HERO — gaya poster: terang, headline biru, mockup HP asli dari aset --}}
-<section class="gradient-hero text-slate-900 pt-14 pb-20 px-4">
-    <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center relative z-10">
+{{-- TODO [Image 1]: selaraskan landing dengan mockup "Landing Page POS Resto Modern.png".
+    Status: nav/hero/strip-6-modul/fitur-unggulan selesai; sisa di bawah ditandai TODO [Image 1].
+    - [Image 1]-1: section #solusi (kartu Restoran/Cafe/Cepat Saji/Hotel/Food Court) — DONE di file ini.
+    - [Image 1]-2: screenshot marketing/* diganti foto resto asli (saat ini masih screenshot aplikasi).
+    - [Image 1]-3: pricing final: badge "Paling Populer" + tombol pill biru — DONE di file ini. --}}
+{{-- HERO sesuai mockup --}}
+<section class="relative overflow-hidden bg-white">
+    <div class="absolute inset-y-0 right-0 w-1/3 bg-gradient-to-bl from-blue-100 via-blue-50 to-transparent rounded-l-[4rem] pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 grid lg:grid-cols-2 gap-10 items-center relative">
         <div>
-            <div class="inline-flex items-center gap-2 bg-blue-50 border border-blue-100 rounded-full px-5 py-2 text-sm mb-6">
-                <span class="relative flex h-2.5 w-2.5">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
-                </span>
-                <span class="text-[#1d4ed8] font-semibold">{{ $landingBadge }}</span>
+            <div class="inline-flex items-center gap-2 bg-blue-50 border border-blue-100 rounded-full px-4 py-1.5 text-xs font-bold text-slate-700 mb-5">
+                <span class="text-[#2563eb]">✦</span> {{ $landingBadge }}
             </div>
-            <h1 class="text-4xl md:text-5xl font-extrabold leading-tight tracking-tight mb-4 text-slate-900">
+            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
                 {!! $landingTitle !!}
             </h1>
-            <p class="text-base md:text-lg text-slate-600 max-w-xl mb-4 leading-relaxed">
-                {{ $landingSubtitle }}
-            </p>
-            <p class="text-sm text-slate-500 italic mb-8">{{ $landingTagline }}</p>
-            <div class="flex flex-col sm:flex-row gap-4 mb-8">
-                <a href="{{ $landingCta1Url }}" class="px-8 py-3.5 btn-primary text-white rounded-xl font-bold text-base inline-flex items-center gap-2 justify-center">
-                    {{ $landingCta1Label }}
-                    <x-ti name="arrow-right" class="w-5 h-5" />
-                </a>
-                <a href="{{ $landingCta2Url }}" target="_blank" rel="noopener" class="px-8 py-3.5 rounded-xl font-bold text-base inline-flex items-center gap-2 justify-center bg-[#10b981] text-white hover:bg-[#059669] transition-all shadow-lg shadow-emerald-500/30">
-                    {{ $landingCta2Label }}
-                    <x-ti name="arrow-right" class="w-5 h-5" />
-                </a>
+            <p class="mt-4 text-base md:text-lg text-slate-600 max-w-xl leading-relaxed">{{ $landingSubtitle }}</p>
+            <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-slate-700">
+                <span class="inline-flex items-center gap-1.5"><span class="w-5 h-5 rounded-full bg-green-100 text-green-600 inline-flex items-center justify-center text-xs">✓</span> Mudah Digunakan</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-5 h-5 rounded-full bg-green-100 text-green-600 inline-flex items-center justify-center text-xs">✓</span> Fitur Lengkap</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-5 h-5 rounded-full bg-green-100 text-green-600 inline-flex items-center justify-center text-xs">✓</span> Support Profesional</span>
             </div>
-            <div class="mb-8">
-                <a href="{{ config('app.play_url') }}" target="_blank" rel="noopener" class="flex items-center gap-3 group w-fit rounded-xl hover:bg-blue-50/60 transition-colors">
-                    <img src="{{ asset('assets/posretail/02-icon-android.png') }}" alt="Ikon Android POS Retail" class="h-10 w-10 rounded-xl shadow">
-                    <div class="text-sm">
-                        <div class="font-bold text-slate-900 group-hover:text-[#1d4ed8] group-hover:underline">Aplikasi Android Tersedia di Play Store</div>
-                        <div class="text-slate-500">Web &amp; Android, online dan offline.</div>
-                    </div>
-                </a>
-                <a href="{{ config('app.play_url') }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 mt-3 px-5 py-2.5 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-slate-700 transition-all shadow-md">
-                    <x-ti name="brand-google-play" class="w-5 h-5" />
-                    Download di Play Store
-                </a>
+            <div class="mt-7 flex flex-col sm:flex-row gap-3">
+                <a href="{{ $landingCta1Url === '#harga' && ! $showPricing ? '/login' : $landingCta1Url }}" class="px-7 py-3 rounded-full bg-[#2563eb] text-white font-bold text-sm inline-flex items-center justify-center gap-2 hover:bg-[#1d4ed8] transition shadow-lg shadow-blue-600/30"><span aria-hidden="true">🚀</span> {{ $landingCta1Label }} <span aria-hidden="true">→</span></a>
+                <a href="{{ $landingCta2Url }}" class="px-7 py-3 rounded-full border-2 border-slate-200 text-slate-700 font-bold text-sm inline-flex items-center justify-center gap-2 hover:border-[#2563eb] hover:text-[#2563eb] transition"><span aria-hidden="true">▶</span> {{ $landingCta2Label }}</a>
             </div>
-            <div class="grid grid-cols-2 gap-4 max-w-lg">
-                <div class="flex items-start gap-3 bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
-                    <span class="w-10 h-10 rounded-full bg-[#10b981] text-white flex items-center justify-center font-bold shrink-0">✓</span>
-                    <div><div class="font-bold text-slate-900 text-sm">Multi-Outlet</div><div class="text-xs text-slate-500">Banyak cabang dalam satu sistem.</div></div>
-                </div>
-                <div class="flex items-start gap-3 bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
-                    <span class="w-10 h-10 rounded-full bg-[#2563eb] text-white flex items-center justify-center font-bold shrink-0">☁</span>
-                    <div><div class="font-bold text-slate-900 text-sm">Akses Kapan Saja</div><div class="text-xs text-slate-500">Web &amp; Android.</div></div>
-                </div>
-                <div class="flex items-start gap-3 bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
-                    <span class="w-10 h-10 rounded-full bg-[#f59e0b] text-white flex items-center justify-center font-bold shrink-0">◈</span>
-                    <div><div class="font-bold text-slate-900 text-sm">Keamanan Data</div><div class="text-xs text-slate-500">Akses, backup, enkripsi.</div></div>
-                </div>
-                <div class="flex items-start gap-3 bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
-                    <span class="w-10 h-10 rounded-full bg-[#8b5cf6] text-white flex items-center justify-center font-bold shrink-0">↗</span>
-                    <div><div class="font-bold text-slate-900 text-sm">Efisiensi</div><div class="text-xs text-slate-500">Lebih cepat &amp; akurat.</div></div>
-                </div>
-            </div>
+            <p class="mt-4 text-xs text-slate-400 italic">{{ $landingTagline }}</p>
         </div>
-        <div class="relative flex items-end justify-center gap-4">
-            @if($landingHeroImage)
-            <img src="{{ \Illuminate\Support\Facades\Storage::url($landingHeroImage) }}" alt="Hero POS Retail" class="w-full max-w-xl rounded-[2rem] border-4 border-slate-900 shadow-2xl" loading="eager">
-            @else
-            <img src="{{ asset('assets/posretail/05-dashboard-screen.png') }}" alt="Dashboard aplikasi POS Retail" class="w-40 md:w-48 rounded-[2rem] border-4 border-slate-900 shadow-2xl" loading="eager">
-            <img src="{{ asset('assets/posretail/06-product-screen.png') }}" alt="Layar produk aplikasi POS Retail" class="w-44 md:w-56 rounded-[2rem] border-4 border-slate-900 shadow-2xl -mb-4" loading="lazy">
-            <img src="{{ asset('assets/posretail/07-cart-checkout-screen.png') }}" alt="Keranjang dan checkout POS Retail" class="w-40 md:w-48 rounded-[2rem] border-4 border-slate-900 shadow-2xl hidden sm:block" loading="lazy">
-            @endif
-            <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-white border border-slate-100 rounded-2xl shadow-lg px-4 py-2.5 text-sm font-bold text-slate-800 whitespace-nowrap">
-                <span class="text-[#2563eb]">●</span> Aplikasi Android &amp; Web
+        <div class="relative">
+            {{-- Visual hero murni CSS (tanpa foto produk lama) --}}
+            <div class="rounded-3xl bg-gradient-to-br from-[#1d4ed8] via-[#2563eb] to-[#60a5fa] p-6 md:p-8 shadow-2xl shadow-blue-600/30 relative overflow-hidden">
+                <div class="absolute -top-16 -right-16 w-64 h-64 bg-white/10 rounded-full"></div>
+                <div class="absolute -bottom-20 -left-10 w-56 h-56 bg-white/10 rounded-full"></div>
+                @if($landingHeroImage)
+                <img src="{{ \Illuminate\Support\Facades\Storage::url($landingHeroImage) }}" alt="Hero {{ $appName }}" class="w-full rounded-2xl relative" loading="eager">
+                @else
+                <div class="relative bg-white rounded-2xl shadow-xl overflow-hidden">
+                    <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
+                        <div><div class="text-sm font-extrabold text-slate-900">Pesanan Baru</div><div class="text-xs text-slate-500">Meja 12 • Dine-in</div></div>
+                        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">Dimasak</span>
+                    </div>
+                    <div class="px-5 py-4 space-y-2.5 text-sm">
+                        <div class="flex justify-between text-slate-700"><span>2× Nasi Goreng Spesial</span><span class="font-bold">Rp 50.000</span></div>
+                        <div class="flex justify-between text-slate-700"><span>1× Ayam Bakar Madu</span><span class="font-bold">Rp 32.000</span></div>
+                        <div class="flex justify-between text-slate-700"><span>3× Es Teh Manis</span><span class="font-bold">Rp 15.000</span></div>
+                        <div class="flex justify-between text-slate-700"><span>Service charge 5%</span><span class="font-bold">Rp 4.850</span></div>
+                    </div>
+                    <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-sm font-bold text-slate-700">Total</span>
+                        <span class="text-lg font-extrabold text-[#2563eb]">Rp 101.850</span>
+                    </div>
+                </div>
+                @endif
+            </div>
+            <div class="hidden md:flex absolute -left-3 lg:-left-6 top-8 bg-white rounded-2xl shadow-xl border border-slate-100 px-4 py-3 items-center gap-3">
+                <span class="w-10 h-10 rounded-xl bg-green-100 text-green-600 flex items-center justify-center"><x-ti name="receipt" class="w-5 h-5" /></span>
+                <span><span class="block text-sm font-extrabold text-slate-900">Pesanan Baru</span><span class="block text-xs text-slate-500">Meja 12 • 4 item</span></span>
+            </div>
+            <div class="hidden md:flex absolute -right-3 lg:-right-6 bottom-8 bg-white rounded-2xl shadow-xl border border-slate-100 px-4 py-3 items-center gap-3">
+                <span class="w-10 h-10 rounded-xl bg-blue-100 text-[#2563eb] flex items-center justify-center"><x-ti name="chart-bar" class="w-5 h-5" /></span>
+                <span><span class="block text-sm font-extrabold text-slate-900">Omzet Hari Ini</span><span class="block text-xs text-green-600 font-bold">▲ Rp 8,4 jt</span></span>
             </div>
         </div>
     </div>
 </section>
 
-{{-- TRUST STRIP --}}
-<section class="py-20 bg-white">
+{{-- STRIP FITUR: 6 modul utama resto --}}
+<section class="relative z-10 -mt-2 pb-4">
     <div class="max-w-6xl mx-auto px-4">
-        <p class="text-center text-sm font-semibold uppercase tracking-widest text-gray-400 mb-4">Dibuat untuk</p>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8">
-            <div class="group bg-white rounded-2xl p-6 text-center card-hover shadow-sm border border-gray-100">
-                <div class="w-16 h-16 bg-gradient-to-br from-indigo-100 to-indigo-200 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
-                    <x-ti name="building" class="w-7 h-7 text-[#4f46e5]" />
-                </div>
-                <h3 class="font-bold text-gray-900 text-base">Pemilik Toko</h3>
-                <p class="text-sm text-gray-500 mt-1.5 leading-relaxed">Pantau semua outlet dalam satu dashboard. Laporan penjualan real-time.</p>
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-100 px-2 py-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
+            <div class="text-center px-2 lg:border-r lg:border-slate-100">
+                <div class="w-12 h-12 mx-auto mb-2 rounded-2xl bg-blue-50 text-[#2563eb] flex items-center justify-center"><x-ti name="cash" class="w-6 h-6" /></div>
+                <div class="font-bold text-slate-900 text-sm">Kasir POS</div>
+                <div class="text-xs text-slate-500 mt-0.5">Transaksi cepat dan akurat</div>
             </div>
-            <div class="group bg-white rounded-2xl p-6 text-center card-hover shadow-sm border border-gray-100">
-                <div class="w-16 h-16 bg-gradient-to-br from-green-100 to-emerald-200 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
-                    <x-ti name="shopping-bag" class="w-7 h-7 text-[#16a34a]" />
-                </div>
-                <h3 class="font-bold text-gray-900 text-base">Kasir</h3>
-                <p class="text-sm text-gray-500 mt-1.5 leading-relaxed">Antarmuka POS cepat. Scan barcode, hitung kembalian otomatis.</p>
+            <div class="text-center px-2 lg:border-r lg:border-slate-100">
+                <div class="w-12 h-12 mx-auto mb-2 rounded-2xl bg-blue-50 text-[#2563eb] flex items-center justify-center"><x-ti name="layout-grid" class="w-6 h-6" /></div>
+                <div class="font-bold text-slate-900 text-sm">Manajemen Meja</div>
+                <div class="text-xs text-slate-500 mt-0.5">Floor plan &amp; reservasi meja</div>
             </div>
-            <div class="group bg-white rounded-2xl p-6 text-center card-hover shadow-sm border border-gray-100">
-                <div class="w-16 h-16 bg-gradient-to-br from-amber-100 to-orange-200 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
-                    <x-ti name="archive" class="w-7 h-7 text-[#d97706]" />
-                </div>
-                <h3 class="font-bold text-gray-900 text-base">Admin Gudang</h3>
-                <p class="text-sm text-gray-500 mt-1.5 leading-relaxed">Kelola stok multi-gudang, stock opname, transfer antar outlet.</p>
+            <div class="text-center px-2 lg:border-r lg:border-slate-100">
+                <div class="w-12 h-12 mx-auto mb-2 rounded-2xl bg-blue-50 text-[#2563eb] flex items-center justify-center"><x-ti name="flame" class="w-6 h-6" /></div>
+                <div class="font-bold text-slate-900 text-sm">Kitchen Display System (KDS)</div>
+                <div class="text-xs text-slate-500 mt-0.5">Pesanan langsung ke dapur</div>
             </div>
-            <div class="group bg-white rounded-2xl p-6 text-center card-hover shadow-sm border border-gray-100">
-                <div class="w-16 h-16 bg-gradient-to-br from-purple-100 to-violet-200 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
-                    <x-ti name="chart-bar" class="w-7 h-7 text-[#7c3aed]" />
-                </div>
-                <h3 class="font-bold text-gray-900 text-base">Manager</h3>
-                <p class="text-sm text-gray-500 mt-1.5 leading-relaxed">Analisis penjualan, top produk, laporan keuangan, approval workflow.</p>
+            <div class="text-center px-2 lg:border-r lg:border-slate-100">
+                <div class="w-12 h-12 mx-auto mb-2 rounded-2xl bg-blue-50 text-[#2563eb] flex items-center justify-center"><x-ti name="qrcode" class="w-6 h-6" /></div>
+                <div class="font-bold text-slate-900 text-sm">QR Ordering</div>
+                <div class="text-xs text-slate-500 mt-0.5">Pelanggan pesan mandiri</div>
             </div>
-        </div>
-        <div class="mt-14 pt-10 border-t border-gray-100">
-            <p class="text-center text-sm font-semibold uppercase tracking-widest text-gray-400 mb-6">Mendukung Pembayaran</p>
-            <div class="flex flex-wrap justify-center gap-3">
-                <span class="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 rounded-full text-sm font-semibold border border-blue-200"><span class="w-2 h-2 bg-blue-500 rounded-full"></span> GoPay</span>
-                <span class="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-purple-50 to-purple-100 text-purple-700 rounded-full text-sm font-semibold border border-purple-200"><span class="w-2 h-2 bg-purple-500 rounded-full"></span> OVO</span>
-                <span class="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-emerald-50 to-emerald-100 text-emerald-700 rounded-full text-sm font-semibold border border-emerald-200"><span class="w-2 h-2 bg-emerald-500 rounded-full"></span> QRIS</span>
-                <span class="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-gray-50 to-gray-100 text-gray-700 rounded-full text-sm font-semibold border border-gray-200"><span class="w-2 h-2 bg-gray-500 rounded-full"></span> Transfer Bank</span>
-                <span class="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-green-50 to-green-100 text-green-700 rounded-full text-sm font-semibold border border-green-200"><span class="w-2 h-2 bg-green-500 rounded-full"></span> Tunai</span>
+            <div class="text-center px-2 lg:border-r lg:border-slate-100">
+                <div class="w-12 h-12 mx-auto mb-2 rounded-2xl bg-blue-50 text-[#2563eb] flex items-center justify-center"><x-ti name="book" class="w-6 h-6" /></div>
+                <div class="font-bold text-slate-900 text-sm">Resep &amp; Food Cost</div>
+                <div class="text-xs text-slate-500 mt-0.5">Kelola resep dan hitung biaya</div>
+            </div>
+            <div class="text-center px-2">
+                <div class="w-12 h-12 mx-auto mb-2 rounded-2xl bg-blue-50 text-[#2563eb] flex items-center justify-center"><x-ti name="chart-bar" class="w-6 h-6" /></div>
+                <div class="font-bold text-slate-900 text-sm">Laporan Lengkap</div>
+                <div class="text-xs text-slate-500 mt-0.5">Analisis bisnis lebih mudah</div>
             </div>
         </div>
     </div>
 </section>
 
-{{-- PROBLEM / SOLUTION --}}
-<section class="py-24 bg-gray-50 relative overflow-hidden">
-    <div class="absolute inset-0 opacity-40">
-        <div class="absolute top-10 right-10 w-72 h-72 bg-indigo-100 rounded-full blur-3xl"></div>
-        <div class="absolute bottom-10 left-10 w-72 h-72 bg-purple-100 rounded-full blur-3xl"></div>
-    </div>
-    <div class="max-w-6xl mx-auto px-4 relative">
-        <h2 class="text-center text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">Dari Catatan Manual ke Sistem Terintegrasi</h2>
-        <p class="text-center text-gray-500 max-w-2xl mx-auto mb-16 text-lg">Beralih dari Excel, buku catatan, dan kalkulator ke sistem POS yang rapi dan otomatis.</p>
-        <div class="grid md:grid-cols-2 gap-10 max-w-5xl mx-auto">
-            <div class="bg-white border border-red-100 rounded-2xl p-8 shadow-lg relative overflow-hidden group card-hover">
-                <div class="absolute top-0 right-0 w-32 h-32 bg-red-50 rounded-bl-full opacity-50"></div>
-                <div class="relative">
-                    <div class="flex items-center gap-3 mb-5">
-                        <span class="w-10 h-10 bg-gradient-to-br from-red-100 to-red-200 rounded-xl flex items-center justify-center text-red-600 shadow-sm">
-                            <x-ti name="circle-x" class="w-[18px] h-[18px]" />
-                        </span>
-                        <h3 class="font-bold text-red-800 text-xl">Sebelum POS Retail</h3>
-                    </div>
-                    <ul class="space-y-4 text-red-700 text-sm">
-                        <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 bg-red-100 rounded-full flex items-center justify-center text-red-500 flex-shrink-0 text-xs font-bold">1</span><span>Catat transaksi manual di buku — rawan hilang dan salah hitung</span></li>
-                        <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 bg-red-100 rounded-full flex items-center justify-center text-red-500 flex-shrink-0 text-xs font-bold">2</span><span>Stok tidak real-time — sering kehabisan barang tanpa tahu</span></li>
-                        <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 bg-red-100 rounded-full flex items-center justify-center text-red-500 flex-shrink-0 text-xs font-bold">3</span><span>Laporan dibuat manual dari tumpukan nota — butuh berjam-jam</span></li>
-                        <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 bg-red-100 rounded-full flex items-center justify-center text-red-500 flex-shrink-0 text-xs font-bold">4</span><span>Tidak tahu produk mana yang paling laris</span></li>
-                        <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 bg-red-100 rounded-full flex items-center justify-center text-red-500 flex-shrink-0 text-xs font-bold">5</span><span>Pelanggan loyal tidak tercatat — tidak ada program rewards</span></li>
-                    </ul>
+{{-- FITUR UNGGULAN (mockup) --}}
+<section class="py-24 bg-white relative overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 grid lg:grid-cols-2 gap-12 items-center relative">
+        <div>
+            <span class="inline-block px-4 py-1.5 bg-blue-50 text-[#2563eb] text-xs font-bold rounded-full mb-4">Fitur Unggulan</span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight mb-4">Kelola Restoran dalam<br>Satu Sistem Terintegrasi</h2>
+            <p class="text-slate-500 mb-6 leading-relaxed">Dari kasir hingga laporan, semua kebutuhan restoran Anda dalam satu aplikasi yang mudah digunakan.</p>
+            <ul class="space-y-2.5 text-sm font-semibold text-slate-800 mb-8">
+                <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-[#2563eb] text-white inline-flex items-center justify-center text-xs">✓</span> Floor Plan &amp; Manajemen Meja</li>
+                <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-[#2563eb] text-white inline-flex items-center justify-center text-xs">✓</span> Kitchen Display System (KDS)</li>
+                <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-[#2563eb] text-white inline-flex items-center justify-center text-xs">✓</span> QR Code Ordering &amp; Self Service</li>
+                <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-[#2563eb] text-white inline-flex items-center justify-center text-xs">✓</span> Resep, Stok &amp; Food Cost</li>
+                <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-[#2563eb] text-white inline-flex items-center justify-center text-xs">✓</span> Laporan Penjualan Real-Time</li>
+            </ul>
+            <a href="#fitur" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2563eb] text-white font-bold text-sm hover:bg-[#1d4ed8] transition shadow-lg shadow-blue-600/30">Pelajari Semua Fitur <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="relative">
+            {{-- Denah meja murni CSS (tanpa foto produk lama) --}}
+            <div class="rounded-3xl bg-slate-50 border border-slate-100 shadow-xl p-6 md:p-8">
+                <div class="flex items-center justify-between mb-5">
+                    <div class="text-sm font-extrabold text-slate-900">Denah Meja — Lantai 1</div>
+                    <span class="px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold">Live</span>
+                </div>
+                <div class="grid grid-cols-4 gap-3">
+                    <div class="aspect-square rounded-xl bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center shadow">1</div>
+                    <div class="aspect-square rounded-xl bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center shadow">2</div>
+                    <div class="aspect-square rounded-xl bg-amber-400 text-white text-xs font-extrabold flex items-center justify-center shadow">3</div>
+                    <div class="aspect-square rounded-xl bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center shadow">4</div>
+                    <div class="aspect-square rounded-xl bg-amber-400 text-white text-xs font-extrabold flex items-center justify-center shadow">5</div>
+                    <div class="aspect-square rounded-xl bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center shadow">6</div>
+                    <div class="aspect-square rounded-xl bg-violet-500 text-white text-xs font-extrabold flex items-center justify-center shadow">7</div>
+                    <div class="aspect-square rounded-xl bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center shadow">8</div>
                 </div>
             </div>
-            <div class="bg-white border border-green-100 rounded-2xl p-8 shadow-lg relative overflow-hidden group card-hover">
-                <div class="absolute top-0 left-0 w-32 h-32 bg-green-50 rounded-br-full opacity-50"></div>
-                <div class="relative">
-                    <div class="flex items-center gap-3 mb-5">
-                        <span class="w-10 h-10 bg-gradient-to-br from-green-100 to-emerald-200 rounded-xl flex items-center justify-center text-green-600 shadow-sm">
-                            <x-ti name="check" class="w-[18px] h-[18px]" />
-                        </span>
-                        <h3 class="font-bold text-green-800 text-xl">Dengan POS Retail</h3>
-                    </div>
-                    <ul class="space-y-4 text-green-700 text-sm">
-                        <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 bg-green-100 rounded-full flex items-center justify-center text-green-500 flex-shrink-0 text-xs font-bold">1</span><span>Transaksi tercatat digital — akurat, cepat, tidak bisa hilang</span></li>
-                        <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 bg-green-100 rounded-full flex items-center justify-center text-green-500 flex-shrink-0 text-xs font-bold">2</span><span>Stok real-time — alert otomatis saat stok di bawah minimum</span></li>
-                        <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 bg-green-100 rounded-full flex items-center justify-center text-green-500 flex-shrink-0 text-xs font-bold">3</span><span>Laporan otomatis — revenue, top produk, mutasi stok siap kapan saja</span></li>
-                        <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 bg-green-100 rounded-full flex items-center justify-center text-green-500 flex-shrink-0 text-xs font-bold">4</span><span>Analisis penjualan — tahu produk terlaris dan tren pembelian</span></li>
-                        <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 bg-green-100 rounded-full flex items-center justify-center text-green-500 flex-shrink-0 text-xs font-bold">5</span><span>Program loyalitas otomatis — poin & reward untuk retensi pelanggan</span></li>
-                    </ul>
-                </div>
+            <div class="absolute -top-5 right-2 sm:right-6 bg-white rounded-2xl shadow-xl border border-slate-100 px-4 py-3 text-xs font-semibold text-slate-700">
+                <div class="flex items-center gap-2 mb-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Meja Tersedia <span class="ml-auto pl-4 font-extrabold">12</span></div>
+                <div class="flex items-center gap-2 mb-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Meja Terisi <span class="ml-auto pl-4 font-extrabold">8</span></div>
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span> Reservasi <span class="ml-auto pl-4 font-extrabold">2</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{-- (Kartu lama Sebelum/Sesudah POS dihapus — digantikan section Fitur Unggulan di atas) --}}
+
+{{-- SOLUSI LENGKAP (mockup): intro kiri + 2x2 kartu foto kanan --}}
+<section class="py-24 bg-white">
+    <div class="max-w-6xl mx-auto px-4 grid lg:grid-cols-5 gap-12 items-start">
+        <div class="lg:col-span-2 lg:sticky lg:top-24">
+            <span class="inline-block px-4 py-1.5 bg-blue-50 text-[#2563eb] text-xs font-bold rounded-full mb-4">Solusi Lengkap</span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight mb-4">Fitur Lengkap untuk Operasional Restoran</h2>
+            <p class="text-slate-500 leading-relaxed mb-8">Dari pengelolaan meja, dapur, hingga laporan keuangan, semuanya dalam satu dashboard.</p>
+            <a href="#fitur" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2563eb] text-white font-bold text-sm hover:bg-[#1d4ed8] transition shadow-lg shadow-blue-600/30">Lihat Detail Fitur <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="lg:col-span-3 grid sm:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm card-hover overflow-hidden">
+                <div class="h-28 bg-gradient-to-br from-orange-100 to-amber-200 flex items-center justify-center"><x-ti name="flame" class="w-10 h-10 text-orange-500" /></div>
+                <div class="p-5"><h3 class="font-bold text-slate-900 mb-1">Kitchen Display System (KDS)</h3><p class="text-sm text-slate-500">Pantau pesanan dapur secara real-time.</p></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm card-hover overflow-hidden">
+                <div class="h-28 bg-gradient-to-br from-green-100 to-emerald-200 flex items-center justify-center"><x-ti name="book" class="w-10 h-10 text-green-600" /></div>
+                <div class="p-5"><h3 class="font-bold text-slate-900 mb-1">Resep &amp; Food Cost</h3><p class="text-sm text-slate-500">Kelola resep dan hitung biaya menu.</p></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm card-hover overflow-hidden">
+                <div class="h-28 bg-gradient-to-br from-blue-100 to-indigo-200 flex items-center justify-center"><x-ti name="qrcode" class="w-10 h-10 text-[#2563eb]" /></div>
+                <div class="p-5"><h3 class="font-bold text-slate-900 mb-1">QR Ordering</h3><p class="text-sm text-slate-500">Pemesanan mandiri lebih praktis.</p></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm card-hover overflow-hidden">
+                <div class="h-28 bg-gradient-to-br from-violet-100 to-purple-200 flex items-center justify-center"><x-ti name="chart-bar" class="w-10 h-10 text-violet-600" /></div>
+                <div class="p-5"><h3 class="font-bold text-slate-900 mb-1">Laporan &amp; Analisis</h3><p class="text-sm text-slate-500">Pantau performa bisnis secara mendetail.</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{-- SOLUSI BISNIS KULINER (mockup) — TODO [Image 1]: ganti panel ikon dengan foto resto asli --}}
+<section id="solusi" class="py-24 bg-gray-50">
+    <div class="max-w-6xl mx-auto px-4">
+        <div class="text-center mb-12">
+            <span class="inline-block px-4 py-1.5 bg-blue-50 text-[#2563eb] text-xs font-bold rounded-full mb-4">Cocok untuk Berbagai Jenis Usaha</span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900">Solusi POS Resto untuk Semua Bisnis Kuliner</h2>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
+            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-b from-slate-700 to-slate-900 aspect-[3/4] card-hover flex items-end">
+                <div class="absolute inset-0 flex items-start justify-center pt-10"><x-ti name="building-store" class="w-12 h-12 text-white/30" /></div>
+                <div class="relative w-full p-4 bg-gradient-to-t from-black/70 to-transparent"><div class="text-white font-bold text-sm">Restoran</div></div>
+            </div>
+            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-b from-amber-700 to-amber-900 aspect-[3/4] card-hover flex items-end">
+                <div class="absolute inset-0 flex items-start justify-center pt-10"><x-ti name="store" class="w-12 h-12 text-white/30" /></div>
+                <div class="relative w-full p-4 bg-gradient-to-t from-black/70 to-transparent"><div class="text-white font-bold text-sm">Cafe &amp; Coffee Shop</div></div>
+            </div>
+            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-b from-orange-600 to-red-800 aspect-[3/4] card-hover flex items-end">
+                <div class="absolute inset-0 flex items-start justify-center pt-10"><x-ti name="bolt" class="w-12 h-12 text-white/30" /></div>
+                <div class="relative w-full p-4 bg-gradient-to-t from-black/70 to-transparent"><div class="text-white font-bold text-sm">Resto Cepat Saji</div></div>
+            </div>
+            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-b from-indigo-700 to-slate-900 aspect-[3/4] card-hover flex items-end">
+                <div class="absolute inset-0 flex items-start justify-center pt-10"><x-ti name="building" class="w-12 h-12 text-white/30" /></div>
+                <div class="relative w-full p-4 bg-gradient-to-t from-black/70 to-transparent"><div class="text-white font-bold text-sm">Hotel &amp; Catering</div></div>
+            </div>
+            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-b from-emerald-700 to-teal-900 aspect-[3/4] card-hover flex items-end col-span-2 md:col-span-1">
+                <div class="absolute inset-0 flex items-start justify-center pt-10"><x-ti name="shopping-bag" class="w-12 h-12 text-white/30" /></div>
+                <div class="relative w-full p-4 bg-gradient-to-t from-black/70 to-transparent"><div class="text-white font-bold text-sm">Food Court</div></div>
             </div>
         </div>
     </div>
@@ -437,20 +514,19 @@
 {{-- FEATURES --}}
 <section id="fitur" class="py-24 bg-white">
     <div class="max-w-6xl mx-auto px-4">
-        <h2 class="text-center text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">Fitur Lengkap untuk Retail Modern</h2>
-        <p class="text-center text-gray-500 max-w-2xl mx-auto mb-16 text-lg">Semua yang Anda butuhkan untuk menjalankan toko retail — dari kasir hingga laporan.</p>
+        <h2 class="text-center text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">Fitur Lengkap untuk Resto Modern</h2>
+        <p class="text-center text-gray-500 max-w-2xl mx-auto mb-16 text-lg">Semua yang Anda butuhkan untuk menjalankan restoran — dari kasir hingga laporan.</p>
 
         {{-- Feature 1: Master Data --}}
         <div class="flex flex-col md:flex-row items-center gap-12 mb-24">
             <div class="md:w-1/2">
-                <div class="browser-mock">
-                    <div class="browser-mock-header">
-                        <div class="browser-dot red"></div>
-                        <div class="browser-dot yellow"></div>
-                        <div class="browser-dot green"></div>
-                        <div class="browser-url">pos-retail/app/products</div>
+                <div class="rounded-2xl bg-gradient-to-br from-indigo-50 to-indigo-100 border border-indigo-100 p-10 flex flex-col items-center justify-center gap-5 min-h-[300px]">
+                    <span class="w-20 h-20 rounded-3xl bg-white shadow-lg flex items-center justify-center"><x-ti name="package" class="w-10 h-10 text-[#4f46e5]" /></span>
+                    <div class="flex flex-wrap justify-center gap-2 text-xs font-bold">
+                        <span class="px-3 py-1.5 rounded-full bg-white text-indigo-700 shadow-sm">120 Menu</span>
+                        <span class="px-3 py-1.5 rounded-full bg-white text-indigo-700 shadow-sm">8 Kategori</span>
+                        <span class="px-3 py-1.5 rounded-full bg-white text-indigo-700 shadow-sm">Food cost 32%</span>
                     </div>
-                    <img src="{{ asset('marketing/screens/products.png') }}?v={{ $shotV }}" alt="Manajemen Produk POS Retail" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=&quot;bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm&quot;>Screenshot: Manajemen Produk</div>')">
                 </div>
             </div>
             <div class="md:w-1/2">
@@ -458,14 +534,14 @@
                     <x-ti name="package" class="w-3.5 h-3.5 text-[#4f46e5]" />
                     <span class="text-xs font-bold uppercase tracking-widest text-indigo-600">Master Data</span>
                 </div>
-                <h3 class="text-2xl md:text-3xl font-bold text-gray-900 mb-4">Kelola Semua Data Master</h3>
-                <p class="text-gray-600 mb-5 leading-relaxed text-base">Outlet, kategori, brand, produk dengan varian, pelanggan, supplier, dan metode pembayaran — semua terorganisir rapi dalam satu tempat.</p>
+                <h3 class="text-2xl md:text-3xl font-bold text-gray-900 mb-4">Kelola Semua Menu & Resep</h3>
+                <p class="text-gray-600 mb-5 leading-relaxed text-base">Outlet, kategori menu, varian porsi, modifier, kombo, dan resep dengan food cost — semua terorganisir rapi dalam satu tempat.</p>
                 <ul class="space-y-3 text-sm text-gray-600">
                     <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#4f46e5]" /></span> Multi-outlet — satu dashboard untuk semua cabang</li>
-                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#4f46e5]" /></span> Produk dengan varian (warna, ukuran, rasa)</li>
-                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#4f46e5]" /></span> Multi-harga: eceran, grosir, member</li>
-                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#4f46e5]" /></span> Grup pelanggan dengan diskon otomatis</li>
-                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#4f46e5]" /></span> SKU dan barcode unik per produk</li>
+                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#4f46e5]" /></span> Menu dengan varian (kecil, sedang, besar, panas/dingin)</li>
+                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#4f46e5]" /></span> Modifier, topping, dan paket kombo</li>
+                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#4f46e5]" /></span> Harga per channel: dine-in, takeaway, delivery, QR</li>
+                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#4f46e5]" /></span> Resep dengan kalkulasi food cost otomatis</li>
                 </ul>
             </div>
         </div>
@@ -473,14 +549,13 @@
         {{-- Feature 2: Transaksi --}}
         <div class="flex flex-col md:flex-row-reverse items-center gap-12 mb-24">
             <div class="md:w-1/2">
-                <div class="browser-mock">
-                    <div class="browser-mock-header">
-                        <div class="browser-dot red"></div>
-                        <div class="browser-dot yellow"></div>
-                        <div class="browser-dot green"></div>
-                        <div class="browser-url">pos-retail/app/orders/create</div>
+                <div class="rounded-2xl bg-gradient-to-br from-green-50 to-emerald-100 border border-green-100 p-10 flex flex-col items-center justify-center gap-5 min-h-[300px]">
+                    <span class="w-20 h-20 rounded-3xl bg-white shadow-lg flex items-center justify-center"><x-ti name="cash" class="w-10 h-10 text-[#16a34a]" /></span>
+                    <div class="flex flex-wrap justify-center gap-2 text-xs font-bold">
+                        <span class="px-3 py-1.5 rounded-full bg-white text-green-700 shadow-sm">Split bill</span>
+                        <span class="px-3 py-1.5 rounded-full bg-white text-green-700 shadow-sm">QRIS • Tunai • Transfer</span>
+                        <span class="px-3 py-1.5 rounded-full bg-white text-green-700 shadow-sm">Service 5%</span>
                     </div>
-                    <img src="{{ asset('marketing/screens/pos-web.png') }}?v={{ $shotV }}" alt="Point of Sale POS Retail" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=&quot;bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm&quot;>Screenshot: Point of Sale</div>')">
                 </div>
             </div>
             <div class="md:w-1/2">
@@ -489,13 +564,13 @@
                     <span class="text-xs font-bold uppercase tracking-widest text-green-700">Transaksi</span>
                 </div>
                 <h3 class="text-2xl md:text-3xl font-bold text-gray-900 mb-4">POS Cepat & Akurat</h3>
-                <p class="text-gray-600 mb-5 leading-relaxed text-base">Antarmuka kasir yang intuitif — scan barcode, tambah item, hitung subtotal, diskon, pajak, dan total otomatis. Pembayaran multi-metode, hitung kembalian instan.</p>
+                <p class="text-gray-600 mb-5 leading-relaxed text-base">Antarmuka kasir dan waiter yang intuitif untuk dine-in, takeaway, delivery, dan QR ordering. Split bill, service charge, dan multi-pembayaran dihitung otomatis.</p>
                 <ul class="space-y-3 text-sm text-gray-600">
-                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#16a34a]" /></span> Scan barcode untuk tambah item instan</li>
-                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#16a34a]" /></span> Diskon per item dan diskon total</li>
-                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#16a34a]" /></span> Multi-payment: Tunai, Debit, QRIS, Transfer</li>
-                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#16a34a]" /></span> Status pesanan: Pending → Diproses → Selesai</li>
-                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#16a34a]" /></span> Cetak struk termal langsung</li>
+                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#16a34a]" /></span> Pilih meja di floor plan, tambah item + modifier, kirim ke dapur</li>
+                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#16a34a]" /></span> Tamu bisa pesan sendiri via QR + panggil pelayan & minta bill dari HP</li>
+                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#16a34a]" /></span> Split bill per item, service charge, dan tip tercatat otomatis</li>
+                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#16a34a]" /></span> Status order: Baru → Dimasak → Siap → Disajikan</li>
+                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#16a34a]" /></span> Cetak struk dapur (KDS) &amp; struk kasir</li>
                 </ul>
             </div>
         </div>
@@ -503,14 +578,13 @@
         {{-- Feature 3: Inventori --}}
         <div class="flex flex-col md:flex-row items-center gap-12 mb-24">
             <div class="md:w-1/2">
-                <div class="browser-mock">
-                    <div class="browser-mock-header">
-                        <div class="browser-dot red"></div>
-                        <div class="browser-dot yellow"></div>
-                        <div class="browser-dot green"></div>
-                        <div class="browser-url">pos-retail/app/stock-opnames</div>
+                <div class="rounded-2xl bg-gradient-to-br from-amber-50 to-orange-100 border border-amber-100 p-10 flex flex-col items-center justify-center gap-5 min-h-[300px]">
+                    <span class="w-20 h-20 rounded-3xl bg-white shadow-lg flex items-center justify-center"><x-ti name="bell" class="w-10 h-10 text-[#d97706]" /></span>
+                    <div class="flex flex-wrap justify-center gap-2 text-xs font-bold">
+                        <span class="px-3 py-1.5 rounded-full bg-white text-amber-700 shadow-sm">Ayam: 12 kg</span>
+                        <span class="px-3 py-1.5 rounded-full bg-white text-red-600 shadow-sm">Kentang: menipis!</span>
+                        <span class="px-3 py-1.5 rounded-full bg-white text-amber-700 shadow-sm">FIFO • Expired</span>
                     </div>
-                    <img src="{{ asset('marketing/screens/stock-opnames.png') }}?v={{ $shotV }}" alt="Manajemen Inventori POS Retail" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=&quot;bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm&quot;>Screenshot: Manajemen Inventori</div>')">
                 </div>
             </div>
             <div class="md:w-1/2">
@@ -518,13 +592,13 @@
                     <x-ti name="bell" class="w-3.5 h-3.5 text-[#d97706]" />
                     <span class="text-xs font-bold uppercase tracking-widest text-amber-700">Inventori</span>
                 </div>
-                <h3 class="text-2xl md:text-3xl font-bold text-gray-900 mb-4">Kontrol Stok Real-Time</h3>
-                <p class="text-gray-600 mb-5 leading-relaxed text-base">Stok selalu akurat dengan stock opname berkala, mutasi tercatat, dan transfer antar outlet. Alert otomatis saat stok di bawah minimum.</p>
+                <h3 class="text-2xl md:text-3xl font-bold text-gray-900 mb-4">Kontrol Stok Bahan Real-Time</h3>
+                <p class="text-gray-600 mb-5 leading-relaxed text-base">Stok bahan selalu akurat: berkurang otomatis setiap masakan terjual, dengan batch FIFO/FEFO dan pelacakan kedaluwarsa. Food waste tercatat lengkap dengan biayanya.</p>
                 <ul class="space-y-3 text-sm text-gray-600">
-                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#d97706]" /></span> Stock opname dengan approval workflow</li>
-                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#d97706]" /></span> Mutasi stok tercatat lengkap dengan audit trail</li>
+                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#d97706]" /></span> Stock opname bahan dengan approval workflow</li>
+                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#d97706]" /></span> Batch tracking + FIFO/FEFO dan alert kedaluwarsa</li>
                     <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#d97706]" /></span> Transfer stok antar outlet</li>
-                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#d97706]" /></span> Alert stok minimum & overstock</li>
+                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#d97706]" /></span> Alert stok minimum, overstock, dan food waste</li>
                 </ul>
             </div>
         </div>
@@ -532,14 +606,13 @@
         {{-- Feature 4: Purchase Orders --}}
         <div class="flex flex-col md:flex-row-reverse items-center gap-12 mb-24">
             <div class="md:w-1/2">
-                <div class="browser-mock">
-                    <div class="browser-mock-header">
-                        <div class="browser-dot red"></div>
-                        <div class="browser-dot yellow"></div>
-                        <div class="browser-dot green"></div>
-                        <div class="browser-url">pos-retail/app/purchase-orders</div>
+                <div class="rounded-2xl bg-gradient-to-br from-purple-50 to-violet-100 border border-purple-100 p-10 flex flex-col items-center justify-center gap-5 min-h-[300px]">
+                    <span class="w-20 h-20 rounded-3xl bg-white shadow-lg flex items-center justify-center"><x-ti name="package" class="w-10 h-10 text-[#7c3aed]" /></span>
+                    <div class="flex flex-wrap justify-center gap-2 text-xs font-bold">
+                        <span class="px-3 py-1.5 rounded-full bg-white text-purple-700 shadow-sm">PO-2026-0142</span>
+                        <span class="px-3 py-1.5 rounded-full bg-white text-purple-700 shadow-sm">Draft → Diterima</span>
+                        <span class="px-3 py-1.5 rounded-full bg-white text-purple-700 shadow-sm">Stok +otomatis</span>
                     </div>
-                    <img src="{{ asset('marketing/screens/purchase-orders.png') }}?v={{ $shotV }}" alt="Purchase Order POS Retail" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=&quot;bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm&quot;>Screenshot: Purchase Order</div>')">
                 </div>
             </div>
             <div class="md:w-1/2">
@@ -547,12 +620,12 @@
                     <x-ti name="package" class="w-3.5 h-3.5 text-[#7c3aed]" />
                     <span class="text-xs font-bold uppercase tracking-widest text-purple-700">Pembelian</span>
                 </div>
-                <h3 class="text-2xl md:text-3xl font-bold text-gray-900 mb-4">Purchase Order Terintegrasi</h3>
-                <p class="text-gray-600 mb-5 leading-relaxed text-base">Buat PO ke supplier, lacak status dari Draft → Dipesan → Diterima. Stok otomatis bertambah saat PO diterima. Riwayat pembelian per supplier lengkap.</p>
+                <h3 class="text-2xl md:text-3xl font-bold text-gray-900 mb-4">Belanja Bahan Terintegrasi</h3>
+                <p class="text-gray-600 mb-5 leading-relaxed text-base">Buat PO ke supplier bahan baku, lacak status dari Draft → Dipesan → Diterima. Stok bahan otomatis bertambah saat PO diterima. Riwayat harga beli per bahan tercatat.</p>
                 <ul class="space-y-3 text-sm text-gray-600">
                     <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#7c3aed]" /></span> Workflow PO: Draft → Dipesan → Dikirim → Diterima</li>
-                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#7c3aed]" /></span> Auto-update stok saat PO diterima</li>
-                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#7c3aed]" /></span> Riwayat harga beli per produk & supplier</li>
+                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#7c3aed]" /></span> Stok bahan otomatis bertambah + batch &amp; kedaluwarsa tercatat</li>
+                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#7c3aed]" /></span> Riwayat harga beli per bahan &amp; supplier</li>
                 </ul>
             </div>
         </div>
@@ -560,14 +633,13 @@
         {{-- Feature 5: Loyalitas --}}
         <div class="flex flex-col md:flex-row items-center gap-12 mb-24">
             <div class="md:w-1/2">
-                <div class="browser-mock">
-                    <div class="browser-mock-header">
-                        <div class="browser-dot red"></div>
-                        <div class="browser-dot yellow"></div>
-                        <div class="browser-dot green"></div>
-                        <div class="browser-url">pos-retail/app/loyalty-rewards</div>
+                <div class="rounded-2xl bg-gradient-to-br from-rose-50 to-pink-100 border border-rose-100 p-10 flex flex-col items-center justify-center gap-5 min-h-[300px]">
+                    <span class="w-20 h-20 rounded-3xl bg-white shadow-lg flex items-center justify-center"><x-ti name="heart-filled" class="w-10 h-10 text-[#e11d48]" /></span>
+                    <div class="flex flex-wrap justify-center gap-2 text-xs font-bold">
+                        <span class="px-3 py-1.5 rounded-full bg-white text-rose-700 shadow-sm">+120 poin</span>
+                        <span class="px-3 py-1.5 rounded-full bg-white text-rose-700 shadow-sm">Member → VIP</span>
+                        <span class="px-3 py-1.5 rounded-full bg-white text-rose-700 shadow-sm">Reward: Es Teh</span>
                     </div>
-                    <img src="{{ asset('marketing/screens/loyalty-rewards.png') }}?v={{ $shotV }}" alt="Program Loyalitas POS Retail" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=&quot;bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm&quot;>Screenshot: Program Loyalitas</div>')">
                 </div>
             </div>
             <div class="md:w-1/2">
@@ -580,7 +652,7 @@
                 <ul class="space-y-3 text-sm text-gray-600">
                     <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-rose-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#e11d48]" /></span> Poin otomatis per transaksi</li>
                     <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-rose-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#e11d48]" /></span> Katalog reward dengan harga poin</li>
-                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-rose-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#e11d48]" /></span> Auto-upgrade grup: Regular → Member → Reseller</li>
+                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-rose-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#e11d48]" /></span> Auto-upgrade: Reguler → Member → VIP</li>
                     <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-rose-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#e11d48]" /></span> Riwayat poin earned & redeemed</li>
                 </ul>
             </div>
@@ -589,14 +661,13 @@
         {{-- Feature 6: Laporan --}}
         <div class="flex flex-col md:flex-row-reverse items-center gap-12">
             <div class="md:w-1/2">
-                <div class="browser-mock">
-                    <div class="browser-mock-header">
-                        <div class="browser-dot red"></div>
-                        <div class="browser-dot yellow"></div>
-                        <div class="browser-dot green"></div>
-                        <div class="browser-url">pos-retail/app/reports</div>
+                <div class="rounded-2xl bg-gradient-to-br from-sky-50 to-blue-100 border border-sky-100 p-10 flex flex-col items-center justify-center gap-5 min-h-[300px]">
+                    <span class="w-20 h-20 rounded-3xl bg-white shadow-lg flex items-center justify-center"><x-ti name="send" class="w-10 h-10 text-[#0284c7]" /></span>
+                    <div class="flex flex-wrap justify-center gap-2 text-xs font-bold">
+                        <span class="px-3 py-1.5 rounded-full bg-white text-sky-700 shadow-sm">Omzet Rp 8,4 jt</span>
+                        <span class="px-3 py-1.5 rounded-full bg-white text-sky-700 shadow-sm">Top: Nasi Goreng</span>
+                        <span class="px-3 py-1.5 rounded-full bg-white text-sky-700 shadow-sm">Export PDF</span>
                     </div>
-                    <img src="{{ asset('marketing/screens/laporan-penjualan.png') }}?v={{ $shotV }}" alt="Laporan & Analisis POS Retail" class="w-full" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=&quot;bg-gray-100 h-64 flex items-center justify-center text-gray-400 text-sm&quot;>Screenshot: Laporan &amp; Analisis</div>')">
                 </div>
             </div>
             <div class="md:w-1/2">
@@ -604,12 +675,12 @@
                     <x-ti name="send" class="w-3.5 h-3.5 text-[#0284c7]" />
                     <span class="text-xs font-bold uppercase tracking-widest text-sky-700">Laporan</span>
                 </div>
-                <h3 class="text-2xl md:text-3xl font-bold text-gray-900 mb-4">Laporan & Analisis Lengkap</h3>
-                <p class="text-gray-600 mb-5 leading-relaxed text-base">Laporan penjualan, pembelian, inventori, dan loyalitas. Chart interaktif, summary cards, export PDF & Excel. Filter per outlet dan rentang tanggal.</p>
+                <h3 class="text-2xl md:text-3xl font-bold text-gray-900 mb-4">Laporan Resto & Food Cost</h3>
+                <p class="text-gray-600 mb-5 leading-relaxed text-base">Penjualan per channel (dine-in, takeaway, delivery, QR), menu terlaris, jam tersibuk, dan food cost. Export PDF & Excel. Filter per outlet dan rentang tanggal.</p>
                 <ul class="space-y-3 text-sm text-gray-600">
-                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-sky-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#0284c7]" /></span> Chart penjualan harian/mingguan/bulanan</li>
-                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-sky-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#0284c7]" /></span> Top produk by quantity & revenue</li>
-                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-sky-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#0284c7]" /></span> Laporan stok: menipis, overstock, akurasi opname</li>
+                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-sky-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#0284c7]" /></span> Chart penjualan harian/mingguan/bulanan per channel</li>
+                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-sky-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#0284c7]" /></span> Top menu by quantity & revenue + food cost</li>
+                    <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-sky-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#0284c7]" /></span> Laporan stok bahan: menipis, kedaluwarsa, akurasi opname</li>
                     <li class="flex items-start gap-2.5"><span class="w-5 h-5 bg-sky-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><x-ti name="check" class="w-3 h-3 text-[#0284c7]" /></span> Export PDF & Excel</li>
                 </ul>
             </div>
@@ -626,7 +697,7 @@
     </div>
     <div class="max-w-6xl mx-auto px-4 relative">
         <h2 class="text-center text-3xl md:text-4xl font-extrabold mb-4">Percaya Kami</h2>
-        <p class="text-center text-indigo-200 max-w-xl mx-auto mb-14 text-lg">Dibangun untuk skala retail — ribuan transaksi, real-time, tanpa hambatan.</p>
+        <p class="text-center text-indigo-200 max-w-xl mx-auto mb-14 text-lg">Dibangun untuk skala resto — ribuan transaksi, real-time, tanpa hambatan.</p>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div class="glass rounded-2xl p-8 backdrop-blur-xl card-hover">
                 <div class="text-4xl md:text-5xl font-extrabold text-white mb-2"><span class="counter" data-target="{{ $stat1 }}">0</span>+</div>
@@ -638,7 +709,7 @@
             </div>
             <div class="glass rounded-2xl p-8 backdrop-blur-xl card-hover">
                 <div class="text-4xl md:text-5xl font-extrabold text-white mb-2"><span class="counter" data-target="{{ $stat3 }}" data-suffix="k">0</span>+</div>
-                <div class="text-indigo-200 text-sm font-medium">Produk Terkelola</div>
+                <div class="text-indigo-200 text-sm font-medium">Menu Terkelola</div>
             </div>
             <div class="glass rounded-2xl p-8 backdrop-blur-xl card-hover">
                 <div class="text-4xl md:text-5xl font-extrabold text-white mb-2"><span class="counter" data-target="{{ $stat4 }}">0</span>.<span class="text-2xl">9</span>%</div>
@@ -649,71 +720,42 @@
 </section>
 @endif
 
-{{-- APA KATA MEREKA — Testimonials --}}
+{{-- APA KATA MEREKA — Testimonials (mockup) --}}
 @if($showTestimonials)
 <section class="py-24 bg-white">
     <div class="max-w-6xl mx-auto px-4">
-        <h2 class="text-center text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">Apa Kata Mereka</h2>
-        <p class="text-center text-gray-500 max-w-xl mx-auto mb-14 text-lg">Pemilik toko retail yang sudah merasakan kemudahan POS Retail.</p>
-        <div class="grid md:grid-cols-3 gap-8">
-            <div class="bg-white rounded-2xl p-8 card-hover border border-gray-100 shadow-sm relative">
-                <div class="text-6xl text-indigo-100 absolute top-4 right-6 font-serif leading-none">&ldquo;</div>
-                <div class="relative">
-                    <div class="flex items-center gap-1 mb-4 text-amber-400">
-                        <x-ti name="star-filled" class="w-4 h-4" />
-                        <x-ti name="star-filled" class="w-4 h-4" />
-                        <x-ti name="star-filled" class="w-4 h-4" />
-                        <x-ti name="star-filled" class="w-4 h-4" />
-                        <x-ti name="star-filled" class="w-4 h-4" />
-                    </div>
-                    <p class="text-gray-700 leading-relaxed mb-6 text-sm">Saya punya 4 outlet alat tulis. Dulu harus cek stok satu per satu lewat WhatsApp. Sekarang semua real-time di POS Retail. Laporan penjualan tinggal klik.</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center font-bold text-indigo-600 text-sm">BW</div>
-                        <div>
-                            <div class="font-semibold text-gray-900 text-sm">Budi Widodo</div>
-                            <div class="text-xs text-gray-500">Pemilik, Toko ATK Lancar Jaya &mdash; Yogyakarta</div>
-                        </div>
+        <div class="text-center mb-12">
+            <span class="inline-block px-4 py-1.5 bg-blue-50 text-[#2563eb] text-xs font-bold rounded-full mb-4">Apa Kata Mereka</span>
+        </div>
+        <div class="grid lg:grid-cols-2 gap-6 items-stretch">
+            <div class="bg-slate-50 rounded-3xl p-8 md:p-10 border border-slate-100 relative card-hover">
+                <div class="text-6xl text-[#2563eb] font-serif leading-none mb-2">&ldquo;</div>
+                <p class="text-lg md:text-xl text-slate-800 leading-relaxed mb-8">POS Resto sangat membantu operasional restoran kami. Fitur lengkap, mudah digunakan dan support-nya responsif.</p>
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center font-bold text-indigo-600">BS</div>
+                    <div>
+                        <div class="font-bold text-slate-900 text-sm">Budi Santoso</div>
+                        <div class="text-xs text-slate-500">Pemilik Restoran Sari Rasa</div>
                     </div>
                 </div>
-            </div>
-            <div class="bg-white rounded-2xl p-8 card-hover border border-gray-100 shadow-sm relative">
-                <div class="text-6xl text-indigo-100 absolute top-4 right-6 font-serif leading-none">&ldquo;</div>
-                <div class="relative">
-                    <div class="flex items-center gap-1 mb-4 text-amber-400">
-                        <x-ti name="star-filled" class="w-4 h-4" />
-                        <x-ti name="star-filled" class="w-4 h-4" />
-                        <x-ti name="star-filled" class="w-4 h-4" />
-                        <x-ti name="star-filled" class="w-4 h-4" />
-                        <x-ti name="star-filled" class="w-4 h-4" />
-                    </div>
-                    <p class="text-gray-700 leading-relaxed mb-6 text-sm">Fitur loyalitas poin bikin pelanggan saya balik terus. Sejak pakai POS Retail, repeat customer naik 40%. Anak kasir juga happy, transaksi jadi cepet.</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center font-bold text-green-600 text-sm">SA</div>
-                        <div>
-                            <div class="font-semibold text-gray-900 text-sm">Sari Anggraini</div>
-                            <div class="text-xs text-gray-500">Owner, Sari Kosmetik &mdash; Bandung</div>
-                        </div>
-                    </div>
+                <div class="flex gap-1.5 mt-6">
+                    <span class="w-6 h-2 rounded-full bg-[#2563eb]"></span>
+                    <span class="w-2 h-2 rounded-full bg-slate-300"></span>
+                    <span class="w-2 h-2 rounded-full bg-slate-300"></span>
                 </div>
             </div>
-            <div class="bg-white rounded-2xl p-8 card-hover border border-gray-100 shadow-sm relative">
-                <div class="text-6xl text-indigo-100 absolute top-4 right-6 font-serif leading-none">&ldquo;</div>
-                <div class="relative">
-                    <div class="flex items-center gap-1 mb-4 text-amber-400">
-                        <x-ti name="star-filled" class="w-4 h-4" />
-                        <x-ti name="star-filled" class="w-4 h-4" />
-                        <x-ti name="star-filled" class="w-4 h-4" />
-                        <x-ti name="star-filled" class="w-4 h-4" />
-                        <x-ti name="star-filled" class="w-4 h-4" />
-                    </div>
-                    <p class="text-gray-700 leading-relaxed mb-6 text-sm">Fitur multi-outlet-nya juara. Saya bisa pantau 6 toko HP sekaligus dari rumah. Purchase order langsung terintegrasi stok. Gak ada lagi human error.</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center font-bold text-purple-600 text-sm">RH</div>
-                        <div>
-                            <div class="font-semibold text-gray-900 text-sm">Rizky Hermawan</div>
-                            <div class="text-xs text-gray-500">Owner, Rizky Cell &mdash; Surabaya</div>
-                        </div>
-                    </div>
+            <div class="grid grid-cols-3 gap-4">
+                <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm card-hover text-center flex flex-col items-center justify-center gap-2">
+                    <x-ti name="bolt" class="w-8 h-8 text-[#2563eb]" />
+                    <div class="font-bold text-slate-900 text-sm leading-snug">Implementasi Super Cepat</div>
+                </div>
+                <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm card-hover text-center flex flex-col items-center justify-center gap-2">
+                    <x-ti name="lifebuoy" class="w-8 h-8 text-[#2563eb]" />
+                    <div class="font-bold text-slate-900 text-sm leading-snug">Dukungan Profesional</div>
+                </div>
+                <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm card-hover text-center flex flex-col items-center justify-center gap-2">
+                    <x-ti name="refresh" class="w-8 h-8 text-[#2563eb]" />
+                    <div class="font-bold text-slate-900 text-sm leading-snug">Update Berkala</div>
                 </div>
             </div>
         </div>
@@ -726,7 +768,7 @@
 <section class="py-20 bg-gray-50">
     <div class="max-w-6xl mx-auto px-4">
         <h2 class="text-center text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">Diliput Oleh</h2>
-        <p class="text-center text-gray-500 max-w-xl mx-auto mb-14 text-lg">Kami bangga POS Retail diliput oleh media teknologi terkemuka di Indonesia.</p>
+        <p class="text-center text-gray-500 max-w-xl mx-auto mb-14 text-lg">Kami bangga POS Resto diliput oleh media teknologi terkemuka di Indonesia.</p>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
             <div class="bg-white rounded-2xl p-8 text-center card-hover border border-gray-100 flex flex-col items-center justify-center gap-3">
                 <div class="text-2xl font-extrabold text-red-600 tracking-tight">Daily<span class="text-gray-900">Social</span>.id</div>
@@ -735,12 +777,12 @@
             </div>
             <div class="bg-white rounded-2xl p-8 text-center card-hover border border-gray-100 flex flex-col items-center justify-center gap-3">
                 <div class="text-2xl font-extrabold text-gray-900 tracking-tight">Tech<span class="text-blue-600">In</span>Asia</div>
-                <p class="text-xs text-gray-500">"Startup POS lokal yang membawa revolusi retail UMKM"</p>
+                <p class="text-xs text-gray-500">"Startup POS lokal yang membawa revolusi resto UMKM"</p>
                 <span class="text-xs text-gray-400 italic">&mdash; 28 Januari 2025</span>
             </div>
             <div class="bg-white rounded-2xl p-8 text-center card-hover border border-gray-100 flex flex-col items-center justify-center gap-3">
                 <div class="text-2xl font-extrabold text-red-700 tracking-tight">Deal<span class="text-gray-900">Street</span>Asia</div>
-                <p class="text-xs text-gray-500">"Solusi digital untuk warung dan toko di seluruh Indonesia"</p>
+                <p class="text-xs text-gray-500">"Solusi digital untuk warung makan dan restoran di seluruh Indonesia"</p>
                 <span class="text-xs text-gray-400 italic">&mdash; 5 November 2024</span>
             </div>
             <div class="bg-white rounded-2xl p-8 text-center card-hover border border-gray-100 flex flex-col items-center justify-center gap-3">
@@ -755,45 +797,45 @@
 
 {{-- PERTANYAAN UMUM -- FAQ --}}
 @if($showFaq)
-<section class="py-24 bg-white">
+<section id="faq" class="py-24 bg-white">
     <div class="max-w-3xl mx-auto px-4">
         <h2 class="text-center text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">Pertanyaan Umum</h2>
-        <p class="text-center text-gray-500 max-w-xl mx-auto mb-14 text-lg">Hal-hal yang sering ditanyakan tentang POS Retail.</p>
+        <p class="text-center text-gray-500 max-w-xl mx-auto mb-14 text-lg">Hal-hal yang sering ditanyakan tentang POS Resto.</p>
         <div class="space-y-4">
             <div class="border border-gray-200 rounded-2xl overflow-hidden card-hover">
                 <button class="faq-toggle w-full flex items-center justify-between p-6 text-left font-semibold text-gray-900 hover:bg-gray-50 transition-colors" onclick="var a=this.nextElementSibling;var open=a.classList.contains('open');a.classList.toggle('open');a.style.maxHeight=open?'0px':a.scrollHeight+'px';this.querySelector('svg').style.transform=open?'rotate(0deg)':'rotate(180deg)'">
-                    <span>Apa bedanya POS Retail dengan aplikasi kasir lainnya?</span>
+                    <span>Apa bedanya POS Resto dengan aplikasi kasir lainnya?</span>
                     <x-ti name="chevron-down" class="w-5 h-5 transition-transform duration-300 flex-shrink-0" />
                 </button>
-                <div class="faq-answer px-6"><p class="text-gray-600 text-sm pb-6 leading-relaxed">POS Retail adalah sistem yang dibangun khusus untuk toko retail Indonesia dengan fokus pada multi-outlet, inventori real-time, purchase order, dan program loyalitas. Berbeda dengan aplikasi kasir pada umumnya yang hanya mencatat transaksi, POS Retail mengelola seluruh aspek bisnis retail &mdash; dari data master, stok, pembelian ke supplier, hingga analisis penjualan dan laporan keuangan.</p></div>
+                <div class="faq-answer px-6"><p class="text-gray-600 text-sm pb-6 leading-relaxed">POS Resto adalah sistem yang dibangun khusus untuk restoran Indonesia dengan fokus pada manajemen meja, dapur (KDS), QR ordering, resep dan food cost, serta laporan resto. Berbeda dengan aplikasi kasir pada umumnya yang hanya mencatat transaksi, POS Resto mengelola seluruh operasional resto &mdash; dari order meja, tiket dapur, stok bahan baku, pembelian ke supplier, hingga analisis menu dan laporan keuangan.</p></div>
             </div>
             <div class="border border-gray-200 rounded-2xl overflow-hidden card-hover">
                 <button class="faq-toggle w-full flex items-center justify-between p-6 text-left font-semibold text-gray-900 hover:bg-gray-50 transition-colors" onclick="var a=this.nextElementSibling;var open=a.classList.contains('open');a.classList.toggle('open');a.style.maxHeight=open?'0px':a.scrollHeight+'px';this.querySelector('svg').style.transform=open?'rotate(0deg)':'rotate(180deg)'">
-                    <span>Apakah POS Retail bisa digunakan untuk banyak outlet?</span>
+                    <span>Apakah POS Resto bisa digunakan untuk banyak outlet?</span>
                     <x-ti name="chevron-down" class="w-5 h-5 transition-transform duration-300 flex-shrink-0" />
                 </button>
-                <div class="faq-answer px-6"><p class="text-gray-600 text-sm pb-6 leading-relaxed">Ya, POS Retail dirancang untuk multi-outlet. Setiap outlet memiliki data stok, transaksi, dan laporan yang terpisah namun bisa dipantau dari satu dashboard pusat. Transfer stok antar outlet juga didukung. Paket Growth mendukung hingga 5 outlet, dan paket Enterprise unlimited.</p></div>
+                <div class="faq-answer px-6"><p class="text-gray-600 text-sm pb-6 leading-relaxed">Ya, POS Resto dirancang untuk multi-outlet. Setiap outlet memiliki data meja, stok bahan, transaksi, dan laporan yang terpisah namun bisa dipantau dari satu dashboard pusat. Transfer stok bahan antar outlet juga didukung. Paket Growth mendukung hingga 5 outlet, dan paket Enterprise unlimited.</p></div>
             </div>
             <div class="border border-gray-200 rounded-2xl overflow-hidden card-hover">
                 <button class="faq-toggle w-full flex items-center justify-between p-6 text-left font-semibold text-gray-900 hover:bg-gray-50 transition-colors" onclick="var a=this.nextElementSibling;var open=a.classList.contains('open');a.classList.toggle('open');a.style.maxHeight=open?'0px':a.scrollHeight+'px';this.querySelector('svg').style.transform=open?'rotate(0deg)':'rotate(180deg)'">
                     <span>Metode pembayaran apa saja yang didukung?</span>
                     <x-ti name="chevron-down" class="w-5 h-5 transition-transform duration-300 flex-shrink-0" />
                 </button>
-                <div class="faq-answer px-6"><p class="text-gray-600 text-sm pb-6 leading-relaxed">POS Retail mendukung multi-pembayaran dalam satu transaksi: Tunai, Debit/Kartu, QR, dan Transfer Bank. Anda juga bisa menambah metode pembayaran kustom seperti voucher atau kredit toko. Sistem akan otomatis menghitung total, diskon, pajak, dan kembalian.</p></div>
+                <div class="faq-answer px-6"><p class="text-gray-600 text-sm pb-6 leading-relaxed">POS Resto mendukung multi-pembayaran dalam satu transaksi: Tunai, Debit/Kartu, QR, dan Transfer Bank, plus split bill dan service charge otomatis. Anda juga bisa menambah metode pembayaran kustom seperti voucher atau kredit toko. Sistem akan otomatis menghitung total, diskon, pajak, service charge, dan kembalian.</p></div>
             </div>
             <div class="border border-gray-200 rounded-2xl overflow-hidden card-hover">
                 <button class="faq-toggle w-full flex items-center justify-between p-6 text-left font-semibold text-gray-900 hover:bg-gray-50 transition-colors" onclick="var a=this.nextElementSibling;var open=a.classList.contains('open');a.classList.toggle('open');a.style.maxHeight=open?'0px':a.scrollHeight+'px';this.querySelector('svg').style.transform=open?'rotate(0deg)':'rotate(180deg)'">
                     <span>Apakah data saya aman? Bagaimana backup datanya?</span>
                     <x-ti name="chevron-down" class="w-5 h-5 transition-transform duration-300 flex-shrink-0" />
                 </button>
-                <div class="faq-answer px-6"><p class="text-gray-600 text-sm pb-6 leading-relaxed">Keamanan data adalah prioritas kami. POS Retail menggunakan Laravel dengan enkripsi data, audit trail untuk setiap perubahan, dan role-based access control. Backup database bisa dijadwalkan harian otomatis. Untuk deployment on-premise, data 100% di server Anda sendiri.</p></div>
+                <div class="faq-answer px-6"><p class="text-gray-600 text-sm pb-6 leading-relaxed">Keamanan data adalah prioritas kami. POS Resto menggunakan Laravel dengan enkripsi data, audit trail untuk setiap perubahan, dan role-based access control. Backup database bisa dijadwalkan harian otomatis. Untuk deployment on-premise, data 100% di server Anda sendiri.</p></div>
             </div>
             <div class="border border-gray-200 rounded-2xl overflow-hidden card-hover">
                 <button class="faq-toggle w-full flex items-center justify-between p-6 text-left font-semibold text-gray-900 hover:bg-gray-50 transition-colors" onclick="var a=this.nextElementSibling;var open=a.classList.contains('open');a.classList.toggle('open');a.style.maxHeight=open?'0px':a.scrollHeight+'px';this.querySelector('svg').style.transform=open?'rotate(0deg)':'rotate(180deg)'">
                     <span>Apakah ada aplikasi mobile untuk kasir?</span>
                     <x-ti name="chevron-down" class="w-5 h-5 transition-transform duration-300 flex-shrink-0" />
                 </button>
-                <div class="faq-answer px-6"><p class="text-gray-600 text-sm pb-6 leading-relaxed">Ya, POS Retail memiliki aplikasi mobile Android (APK) yang dibangun dengan Flutter. Aplikasi ini bisa digunakan untuk transaksi kasir mobile, scan barcode via kamera HP, cek stok cepat, dan approval purchase order. Cocok untuk outlet kecil yang tidak ingin investasi hardware PC.</p></div>
+                <div class="faq-answer px-6"><p class="text-gray-600 text-sm pb-6 leading-relaxed">Ya, POS Resto memiliki aplikasi mobile Android (APK) yang dibangun dengan Flutter. Aplikasi ini bisa digunakan untuk order waiter dari HP/tablet, pantau tiket dapur (KDS), cek stok bahan cepat, dan kelola meja. Cocok untuk resto yang ingin operasional tanpa banyak perangkat kasir.</p></div>
             </div>
         </div>
     </div>
@@ -839,13 +881,13 @@
                         <td class="py-4 px-5 font-semibold"><span class="bg-orange-100 text-orange-700 px-3 py-1 rounded-lg text-xs font-bold">Kasir</span></td>
                         <td class="py-4 px-5 font-mono text-gray-700">kasir@pos-retail.test</td>
                         <td class="py-4 px-5 font-mono text-gray-700">password</td>
-                        <td class="py-4 px-5 text-gray-500">Transaksi penjualan, scan barcode, cetak struk</td>
+                        <td class="py-4 px-5 text-gray-500">Transaksi penjualan dine-in/takeaway/delivery, cetak struk</td>
                     </tr>
                     <tr class="hover:bg-indigo-50/50 transition-colors">
                         <td class="py-4 px-5 font-semibold"><span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-lg text-xs font-bold">Gudang</span></td>
                         <td class="py-4 px-5 font-mono text-gray-700">gudang@pos-retail.test</td>
                         <td class="py-4 px-5 font-mono text-gray-700">password</td>
-                        <td class="py-4 px-5 text-gray-500">Kelola stok, stock opname, PO, transfer stok</td>
+                        <td class="py-4 px-5 text-gray-500">Kelola stok bahan, stock opname, PO, transfer stok</td>
                     </tr>
                 </tbody>
             </table>
@@ -869,37 +911,37 @@
         <div class="grid md:grid-cols-3 gap-8">
             <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 card-hover flex flex-col">
                 <h3 class="font-bold text-xl text-gray-900 mb-2">Starter</h3>
-                <p class="text-gray-500 text-sm mb-6">Untuk toko kecil dengan 1 outlet</p>
+                <p class="text-gray-500 text-sm mb-6">Untuk warung makan kecil dengan 1 outlet</p>
                 <div class="mb-6"><span class="text-4xl font-extrabold text-gray-900">Rp 0</span><span class="text-gray-500 text-sm">/bulan</span></div>
                 <ul class="space-y-3 text-sm text-gray-600 mb-8 flex-1">
                     <li class="flex items-start gap-2"><span class="text-green-500 mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> 1 Outlet</li>
                     <li class="flex items-start gap-2"><span class="text-green-500 mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> 3 User</li>
-                    <li class="flex items-start gap-2"><span class="text-green-500 mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> 500 Produk</li>
+                    <li class="flex items-start gap-2"><span class="text-green-500 mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> 500 Menu</li>
                     <li class="flex items-start gap-2"><span class="text-green-500 mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> Transaksi Unlimited</li>
                     <li class="flex items-start gap-2"><span class="text-green-500 mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> Laporan Dasar</li>
-                    <li class="flex items-start gap-2 text-gray-300"><span class="mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> Loyalitas Poin</li>
+                    <li class="flex items-start gap-2 text-gray-300"><span class="mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> Loyalitas Poin + QR Ordering</li>
                     <li class="flex items-start gap-2 text-gray-300"><span class="mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> Multi-outlet</li>
                 </ul>
                 <a href="/docs" class="block text-center px-6 py-3 border-2 border-gray-200 text-gray-700 rounded-xl font-semibold hover:border-indigo-300 hover:text-indigo-600 transition-all">Mulai Gratis</a>
             </div>
             <div class="bg-white rounded-2xl p-8 shadow-xl border-2 border-indigo-500 card-hover pricing-popular flex flex-col" style="transform: scale(1.03);">
                 <h3 class="font-bold text-xl text-gray-900 mb-2">Growth</h3>
-                <p class="text-gray-500 text-sm mb-6">Untuk toko berkembang dengan multi-outlet</p>
+                <p class="text-gray-500 text-sm mb-6">Untuk restoran & kafe berkembang dengan multi-outlet</p>
                 <div class="mb-6"><span class="text-4xl font-extrabold text-gray-900">Rp 299K</span><span class="text-gray-500 text-sm">/bulan</span></div>
                 <ul class="space-y-3 text-sm text-gray-600 mb-8 flex-1">
                     <li class="flex items-start gap-2"><span class="text-green-500 mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> 5 Outlet</li>
                     <li class="flex items-start gap-2"><span class="text-green-500 mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> 10 User</li>
-                    <li class="flex items-start gap-2"><span class="text-green-500 mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> 5.000 Produk</li>
+                    <li class="flex items-start gap-2"><span class="text-green-500 mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> 5.000 Menu & Bahan Baku</li>
                     <li class="flex items-start gap-2"><span class="text-green-500 mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> Laporan & Chart Interaktif</li>
-                    <li class="flex items-start gap-2"><span class="text-green-500 mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> Loyalitas Poin</li>
+                    <li class="flex items-start gap-2"><span class="text-green-500 mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> Loyalitas Poin + QR Ordering</li>
                     <li class="flex items-start gap-2"><span class="text-green-500 mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> Multi-outlet</li>
                     <li class="flex items-start gap-2"><span class="text-green-500 mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> Export PDF & Excel</li>
                 </ul>
-                <a href="/docs" class="block text-center px-6 py-3 btn-primary text-white rounded-xl font-semibold">Coba 14 Hari Gratis</a>
+                <a href="/docs" class="block text-center px-6 py-3 btn-primary text-white rounded-full font-semibold">Coba 14 Hari Gratis</a>
             </div>
             <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 card-hover flex flex-col">
                 <h3 class="font-bold text-xl text-gray-900 mb-2">Enterprise</h3>
-                <p class="text-gray-500 text-sm mb-6">Untuk jaringan retail besar</p>
+                <p class="text-gray-500 text-sm mb-6">Untuk jaringan restoran besar</p>
                 <div class="mb-6"><span class="text-4xl font-extrabold text-gray-900">Custom</span></div>
                 <ul class="space-y-3 text-sm text-gray-600 mb-8 flex-1">
                     <li class="flex items-start gap-2"><span class="text-green-500 mt-1 flex-shrink-0"><x-ti name="check" class="w-3.5 h-3.5" /></span> Outlet Unlimited</li>
@@ -917,83 +959,45 @@
 </section>
 @endif
 
-{{-- FINAL CTA --}}
-<section class="gradient-hero py-24 text-white">
-    <div class="max-w-3xl mx-auto text-center px-4 relative z-10">
-        <h2 class="text-3xl md:text-5xl font-extrabold mb-6">Siap Transformasi Toko Anda?</h2>
-        <p class="text-indigo-200 text-lg mb-10 max-w-xl mx-auto">Dari catatan manual ke sistem POS modern. Mulai gratis, upgrade sesuai kebutuhan.</p>
-        <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="/docs" class="px-8 py-3.5 bg-white text-indigo-700 rounded-xl font-bold text-lg hover:bg-indigo-50 transition-all shadow-xl shadow-indigo-900/30 inline-flex items-center gap-2 justify-center">
-                <x-ti name="book" class="w-5 h-5" />
-                Lihat Dokumentasi
-            </a>
-            <a href="/login" class="px-8 py-3.5 btn-outline rounded-xl font-bold text-lg inline-flex items-center gap-2 justify-center">
-                Coba Demo Live
-                <x-ti name="arrow-right" class="w-5 h-5" />
-            </a>
+{{-- FINAL CTA (mockup): banner biru --}}
+<section class="py-16 bg-white">
+    <div class="max-w-6xl mx-auto px-4">
+        <div class="rounded-3xl bg-gradient-to-r from-[#1d4ed8] to-[#3b82f6] px-8 py-10 md:px-12 md:py-12 flex flex-col md:flex-row items-center gap-6 shadow-xl shadow-blue-600/25">
+            <span class="w-14 h-14 shrink-0 rounded-2xl bg-white/15 text-white flex items-center justify-center"><x-ti name="rocket" class="w-7 h-7" /></span>
+            <div class="flex-1 text-center md:text-left">
+                <h2 class="text-xl md:text-2xl font-extrabold text-white leading-snug">Mulai Transformasi Bisnis Restoran Anda Sekarang!</h2>
+                <p class="text-blue-100 text-sm mt-1">Tingkatkan efisiensi, berikan pelayanan terbaik, dan tingkatkan keuntungan bisnis Anda.</p>
+            </div>
+            <a href="{{ $showPricing ? '#harga' : '/login' }}" class="shrink-0 px-8 py-3.5 rounded-full bg-white text-[#1d4ed8] font-bold text-sm hover:bg-blue-50 transition shadow-lg inline-flex items-center gap-2">Mulai Sekarang <span aria-hidden="true">→</span></a>
         </div>
     </div>
 </section>
 
-{{-- FOOTER --}}
-<footer class="bg-gray-950 text-gray-400 py-16">
-    <div class="max-w-6xl mx-auto px-4">
-        <div class="grid md:grid-cols-4 gap-10 mb-12">
-            <div class="md:col-span-1">
-                <div class="flex items-center gap-2.5 mb-4">
-                    @if($logoUrl)
-                        <img src="{{ $logoUrl }}" alt="{{ $appName }}" class="h-8 w-auto">
-                    @else
-                        <div class="w-9 h-9 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/30">
-                            <x-ti name="building-store" class="w-6 h-6 text-[white]" />
-                        </div>
-                    @endif
-                    <span class="font-bold text-white text-lg">{{ $appName }}</span>
-                </div>
-                <p class="text-sm leading-relaxed">Sistem kasir modern untuk toko retail Indonesia. Dibangun dengan Laravel.</p>
-                <div class="flex items-center gap-3 mt-4">
-                    @foreach($socialLinks as $soc)
-                        <a href="{{ $soc['url'] }}" target="_blank" rel="noopener" class="w-9 h-9 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-indigo-600 transition-colors" title="{{ $soc['label'] }}">
-                            <x-ti :name="$socialIcon($soc['label'] ?? '')" class="w-[18px] h-[18px]" />
-                        </a>
-                    @endforeach
-                </div>
-            </div>
-            <div>
-                <h4 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Menu</h4>
-                <x-cms-menu location="footer" class="space-y-2.5 text-sm" link-class="hover:text-white transition-colors block">
-                    <ul class="space-y-2.5 text-sm">
-                        <li><a href="/" class="hover:text-white transition-colors">Beranda</a></li>
-                        <li><a href="#fitur" class="hover:text-white transition-colors">Fitur</a></li>
-                        @if($showPricing)<li><a href="#harga" class="hover:text-white transition-colors">Harga</a></li>@endif
-                        <li><a href="/docs" class="hover:text-white transition-colors">Dokumentasi</a></li>
-                    </ul>
-                </x-cms-menu>
-            </div>
-            <div>
-                <h4 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Akses</h4>
-                <ul class="space-y-2.5 text-sm">
-                    <li><a href="/login" class="hover:text-white transition-colors">Login Admin</a></li>
-                    <li><a href="/docs" class="hover:text-white transition-colors">Tutorial Lengkap</a></li>
-                    <li><a href="/sitemap.xml" class="hover:text-white transition-colors">Sitemap</a></li>
-                    @if(\App\Support\DemoMode::enabled())
-                    <li><a href="#demo" class="hover:text-white transition-colors">Akun Demo</a></li>
-                    @endif
-                </ul>
-            </div>
-            <div>
-                <h4 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Legal</h4>
-                <ul class="space-y-2.5 text-sm">
-                    <li><a href="/privacy" class="hover:text-white transition-colors">Kebijakan Privasi</a></li>
-                    <li><a href="/terms" class="hover:text-white transition-colors">Syarat &amp; Ketentuan</a></li>
-                    <li><a href="/contact" class="hover:text-white transition-colors">Kontak</a></li>
-                </ul>
-            </div>
+{{-- FOOTER (mockup): satu baris --}}
+<footer class="bg-white border-t border-slate-100 py-6">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col lg:flex-row items-center gap-4">
+        <a href="/" class="flex items-center gap-2 shrink-0">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#2563eb] text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v20"/><path d="M4 2v6a3 3 0 0 0 3 3V2"/><path d="M4 2h3"/><path d="M17 2c-1.5 2-2 4-2 6 0 2.5 1 4 2 4v10"/><path d="M17 12h3a3 3 0 0 1 0 6h-3z"/><path d="M17 2v20"/></svg>
+            </span>
+            <span class="text-lg font-extrabold tracking-tight text-slate-900">POS <span class="text-[#2563eb]">Resto</span></span>
+        </a>
+        <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-semibold text-slate-600">
+            <a href="/" class="hover:text-[#2563eb]">Beranda</a>
+            <a href="#fitur" class="hover:text-[#2563eb]">Fitur</a>
+            <a href="#solusi" class="hover:text-[#2563eb]">Solusi</a>
+            <a href="/docs" class="hover:text-[#2563eb]">Panduan</a>
+            @if($showFaq)<a href="#faq" class="hover:text-[#2563eb]">FAQ</a>@endif
+            <a href="/contact" class="hover:text-[#2563eb]">Kontak</a>
+        </nav>
+        <div class="flex items-center gap-2 lg:ml-auto">
+            @foreach($socialLinks as $soc)
+                <a href="{{ $soc['url'] }}" target="_blank" rel="noopener" class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:border-[#2563eb] hover:text-[#2563eb] transition" title="{{ $soc['label'] }}">
+                    <x-ti :name="$socialIcon($soc['label'] ?? '')" class="w-4 h-4" />
+                </a>
+            @endforeach
         </div>
-        <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
-            <p>&copy; {{ date('Y') }} {{ $appName }}. Seluruh hak cipta dilindungi.</p>
-            <p class="text-gray-500">Dibangun dengan <span class="text-red-400">&hearts;</span> di Indonesia</p>
-        </div>
+        <p class="text-xs text-slate-400 lg:border-l lg:border-slate-200 lg:pl-4">&copy; {{ date('Y') }} {{ $appName }}. All rights reserved.</p>
     </div>
 </footer>
 

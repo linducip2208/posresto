@@ -82,7 +82,7 @@ class SystemSetting extends Model
 
     public static function getAppName(): string
     {
-        return static::getValue('app_name', 'POS Retail');
+        return static::getValue('app_name', 'POS Resto');
     }
 
     public static function getOrderTypes(): array

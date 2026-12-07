@@ -34,9 +34,9 @@ class RefreshPwaManifest extends Command
             return self::FAILURE;
         }
 
-        $name = (string) (BrandService::get('business_name', 'POS Retail') ?: 'POS Retail');
+        $name = (string) (BrandService::get('business_name', 'POS Resto') ?: 'POS Resto');
         $manifest['name'] = $name . ' - Kasir Modern';
-        $manifest['short_name'] = mb_substr($name, 0, 12) ?: 'POS Retail';
+        $manifest['short_name'] = mb_substr($name, 0, 12) ?: 'POS Resto';
         $manifest['description'] = 'Sistem Kasir Modern ' . $name;
         $manifest['theme_color'] = (string) (BrandService::color('primary_color') ?: '#4f46e5');
 

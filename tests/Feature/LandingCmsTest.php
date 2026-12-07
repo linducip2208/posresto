@@ -19,8 +19,8 @@ class LandingCmsTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('POS Retail — Mudah • Cepat • Terpercaya', false)
-            ->assertSee('Kelola Toko Lebih Mudah,', false)
+            ->assertSee('Solusi Lengkap untuk Bisnis Restoran', false)
+            ->assertSee('Aplikasi Kasir Restoran', false)
             ->assertSee('id="harga"', false)
             ->assertSee('Percaya Kami');
     }
@@ -60,7 +60,7 @@ class LandingCmsTest extends TestCase
             ->assertDontSee('Diliput Oleh')
             ->assertDontSee('Pertanyaan Umum');
         // Hero tetap ada.
-        $this->get('/')->assertSee('Jelajahi Fitur');
+        $this->get('/')->assertSee('Mulai Sekarang');
     }
 
     public function test_angka_statistik_kustom(): void

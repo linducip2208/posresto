@@ -199,19 +199,26 @@ class PaymentGatewayService
             return ['success' => false, 'message' => 'Payment not found'];
         }
 
-        $newStatus = match ($status) {
-            'settlement', 'success', 'SUCCESS', 'paid' => 'success',
-            'pending', 'PENDING' => 'pending',
-            'expire', 'failure', 'deny', 'cancel' => 'failed',
-            'refund', 'chargeback' => 'refunded',
-            default => null,
-        };
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($payment, $status, $orderNumber) {
+            // Kunci baris payment (anti double-proses webhook paralel).
+            $locked = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
 
-        if ($newStatus) {
+            $newStatus = match ($status) {
+                'settlement', 'success', 'SUCCESS', 'paid' => 'success',
+                'pending', 'PENDING' => 'pending',
+                'expire', 'failure', 'deny', 'cancel' => 'failed',
+                'refund', 'chargeback' => 'refunded',
+                default => null,
+            };
+
+            if (! $newStatus) {
+                return ['success' => true, 'status' => $locked->status];
+            }
+
             // Anti-replay: status terminal tidak boleh turun/menyimpang.
             // Replay webhook lama (mis. 'failure' setelah 'success') diabaikan.
             $terminal = ['success', 'failed', 'refunded'];
-            $current = $payment->status;
+            $current = $locked->status;
             if (in_array($current, $terminal, true) && $current !== $newStatus) {
                 Log::warning('Payment webhook replay ignored', [
                     'order_number' => $orderNumber,
@@ -222,20 +229,24 @@ class PaymentGatewayService
                 return ['success' => true, 'status' => $current, 'ignored' => 'replay'];
             }
 
-            $payment->update(['status' => $newStatus]);
+            if ($current === $newStatus) {
+                return ['success' => true, 'status' => $current, 'ignored' => 'duplicate'];
+            }
+
+            $locked->update(['status' => $newStatus]);
 
             if ($newStatus === 'success') {
-                $payment->order->update(['payment_status' => 'paid']);
+                $locked->order()->update(['payment_status' => 'paid']);
             }
 
             Log::info('Payment status updated via webhook', [
                 'order_number' => $orderNumber,
-                'old_status' => $payment->getOriginal('status'),
+                'old_status' => $current,
                 'new_status' => $newStatus,
             ]);
-        }
 
-        return ['success' => true, 'status' => $newStatus];
+            return ['success' => true, 'status' => $newStatus];
+        });
     }
 
     protected function extractOrderNumber(array $payload): ?string

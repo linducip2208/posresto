@@ -4,16 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FAQ — {{ \App\Services\BrandService::name() }}</title>
-    <meta name="description" content="Pertanyaan yang sering diajukan tentang aplikasi POS Retail.">
+    <meta name="description" content="Pertanyaan yang sering diajukan tentang aplikasi POS Resto.">
     <link rel="canonical" href="{{ config('app.url') }}/faq">
     <meta property="og:title" content="FAQ — {{ \App\Services\BrandService::name() }}">
-    <meta property="og:description" content="Pertanyaan yang sering diajukan tentang aplikasi POS Retail.">
+    <meta property="og:description" content="Pertanyaan yang sering diajukan tentang aplikasi POS Resto.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ config('app.url') }}/faq">
     <meta property="og:image" content="{{ config('app.url') }}/brand/logo-posretail.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="FAQ — {{ \App\Services\BrandService::name() }}">
-    <meta name="twitter:description" content="Pertanyaan yang sering diajukan tentang aplikasi POS Retail.">
+    <meta name="twitter:description" content="Pertanyaan yang sering diajukan tentang aplikasi POS Resto.">
     <meta name="twitter:image" content="{{ config('app.url') }}/brand/logo-posretail.png">
     @fonts
     @vite('resources/css/portal.css')
@@ -34,21 +34,21 @@
     <section class="bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900 text-white py-16">
         <div class="max-w-3xl mx-auto px-4 text-center">
             <h1 class="text-4xl font-extrabold mb-4">FAQ</h1>
-            <p class="text-blue-200 text-lg">Pertanyaan yang sering diajukan tentang aplikasi POS Retail.</p>
+            <p class="text-blue-200 text-lg">Pertanyaan yang sering diajukan tentang aplikasi POS Resto.</p>
         </div>
     </section>
 
     <div class="max-w-3xl mx-auto px-4 py-16">
         @php
         $faqs = [
-            ['q' => 'Apa itu POS Retail?', 'a' => 'POS Retail adalah aplikasi Point of Sale lengkap untuk bisnis retail di Indonesia. Mencakup manajemen produk, inventori, transaksi penjualan, pembelian, laporan keuangan, dan program loyalitas pelanggan.'],
-            ['q' => 'Apakah bisa multi-outlet?', 'a' => 'Ya, POS Retail mendukung multi-outlet (cabang). Setiap outlet bisa punya stok, karyawan, dan transaksi terpisah namun tetap terintegrasi dalam satu dashboard.'],
-            ['q' => 'Payment gateway apa yang didukung?', 'a' => 'POS Retail mendukung provider payment berbasis format REST Redirect, REST API, dan QR. Tambahkan nama, endpoint, credential, dan header sendiri melalui admin panel.'],
-            ['q' => 'Apakah ada fitur loyalitas pelanggan?', 'a' => 'Ya, POS Retail memiliki fitur loyalty points dan membership tier. Pelanggan otomatis mendapat poin setiap transaksi dan bisa naik tier untuk mendapatkan benefit lebih.'],
-            ['q' => 'Bagaimana dengan laporan keuangan?', 'a' => 'Tersedia 3 laporan utama: Laporan Penjualan (revenue, top produk), Laporan Keuangan (P&L, cash flow), dan Laporan Stok (nilai inventori, low stock alert). Semua bisa diexport ke PDF.'],
+            ['q' => 'Apa itu POS Resto?', 'a' => 'POS Resto adalah aplikasi Point of Sale lengkap untuk restoran, kafe, dan rumah makan di Indonesia. Mencakup manajemen meja, waiter & kasir, dapur (KDS), QR ordering, resep & food cost, inventori bahan, delivery, laporan resto, dan program loyalitas pelanggan.'],
+            ['q' => 'Apakah bisa multi-outlet?', 'a' => 'Ya, POS Resto mendukung multi-outlet (cabang). Setiap outlet bisa punya meja, stok bahan, karyawan, dan transaksi terpisah namun tetap terintegrasi dalam satu dashboard.'],
+            ['q' => 'Payment gateway apa yang didukung?', 'a' => 'POS Resto mendukung provider payment berbasis format REST Redirect, REST API, dan QR. Tambahkan nama, endpoint, credential, dan header sendiri melalui admin panel.'],
+            ['q' => 'Apakah ada fitur loyalitas pelanggan?', 'a' => 'Ya, POS Resto memiliki fitur loyalty points dan membership tier. Pelanggan otomatis mendapat poin setiap transaksi dan bisa naik tier untuk mendapatkan benefit lebih.'],
+            ['q' => 'Bagaimana dengan laporan keuangan?', 'a' => 'Tersedia laporan resto: penjualan per channel/jam/menu/pelayan, food cost teoritis vs aktual, waste, plus laporan keuangan (P&L, cash flow) dan laporan stok bahan. Semua bisa diexport ke PDF.'],
             ['q' => 'Apakah ada API untuk integrasi?', 'a' => 'Ya, tersedia REST API v1 untuk integrasi dengan aplikasi mobile atau third-party. Meliputi produk, kategori, pesanan, pelanggan, dan payment gateway.'],
-            ['q' => 'Bagaimana cara instalasi?', 'a' => 'POS Retail adalah aplikasi Laravel standar. Clone repository, jalankan composer install dan npm install, setup .env, migrate database, dan seed demo data. Lihat halaman /docs untuk tutorial lengkap.'],
-            ['q' => 'Apakah bisa custom/modifikasi?', 'a' => 'Source code POS Retail bisa dibeli untuk dimodifikasi sesuai kebutuhan bisnis Anda. Hubungi kami via WhatsApp untuk informasi lebih lanjut.'],
+            ['q' => 'Bagaimana cara instalasi?', 'a' => 'POS Resto adalah aplikasi Laravel standar. Clone repository, jalankan composer install dan npm install, setup .env, migrate database, dan seed demo data. Lihat halaman /docs untuk tutorial lengkap.'],
+            ['q' => 'Apakah bisa custom/modifikasi?', 'a' => 'Source code POS Resto bisa dibeli untuk dimodifikasi sesuai kebutuhan bisnis Anda. Hubungi kami via WhatsApp untuk informasi lebih lanjut.'],
         ];
         @endphp
         <div class="space-y-4">

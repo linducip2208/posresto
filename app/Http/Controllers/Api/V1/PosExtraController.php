@@ -111,19 +111,21 @@ class PosExtraController extends Controller
             return response()->json(['message' => 'Anda tidak memiliki akses ke outlet ini.'], 403);
         }
 
-        $exists = Shift::where('outlet_id', $request->outlet_id)->where('status', 'open')->exists();
-        if ($exists) {
-            return response()->json(['message' => 'Masih ada shift terbuka di outlet ini.'], 422);
-        }
+        $shift = \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
+            $exists = Shift::where('outlet_id', $request->outlet_id)->where('status', 'open')->lockForUpdate()->exists();
+            if ($exists) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['outlet_id' => 'Masih ada shift terbuka di outlet ini.']);
+            }
 
-        $shift = Shift::create([
-            'outlet_id' => $request->outlet_id,
-            'user_id' => $request->user()->id,
-            'started_at' => now(),
-            'starting_cash' => $request->starting_cash,
-            'status' => 'open',
-            'notes' => $request->notes,
-        ]);
+            return Shift::create([
+                'outlet_id' => $request->outlet_id,
+                'user_id' => $request->user()->id,
+                'started_at' => now(),
+                'starting_cash' => $request->starting_cash,
+                'status' => 'open',
+                'notes' => $request->notes,
+            ]);
+        });
 
         return response()->json(['data' => $shift], 201);
     }
@@ -142,25 +144,33 @@ class PosExtraController extends Controller
             return response()->json(['message' => 'Shift sudah ditutup.'], 422);
         }
 
-        $cashIn = (float) $shift->cashDrawerTransactions()->where('type', 'cash_in')->sum('amount');
-        $cashOut = (float) $shift->cashDrawerTransactions()->where('type', 'cash_out')->sum('amount');
-        // Kas fisik laci = pembayaran via metode offline/tunai saja.
-        // QRIS/transfer (online) tidak masuk laci sehingga dikecualikan.
-        $orderCash = (float) Payment::whereHas('order', fn ($q) => $q->where('outlet_id', $shift->outlet_id)
-            ->whereBetween('created_at', [$shift->started_at, now()]))
-            ->whereHas('paymentMethod', fn ($q) => $q->where('type', 'offline'))
-            ->sum('amount');
-        $expected = (float) $shift->starting_cash + $cashIn + $orderCash - $cashOut;
+        $shift = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $shift) {
+            $locked = Shift::whereKey($shift->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status !== 'open') {
+                throw \Illuminate\Validation\ValidationException::withMessages(['shift' => 'Shift sudah ditutup.']);
+            }
+            $cashIn = (float) $locked->cashDrawerTransactions()->where('type', 'cash_in')->sum('amount');
+            $cashOut = (float) $locked->cashDrawerTransactions()->where('type', 'cash_out')->sum('amount');
+            // Kas fisik laci = pembayaran via metode offline/tunai saja.
+            // QRIS/transfer (online) tidak masuk laci sehingga dikecualikan.
+            $orderCash = (float) Payment::whereHas('order', fn ($q) => $q->where('outlet_id', $locked->outlet_id)
+                ->whereBetween('created_at', [$locked->started_at, now()]))
+                ->whereHas('paymentMethod', fn ($q) => $q->where('type', 'offline'))
+                ->sum('amount');
+            $expected = (float) $locked->starting_cash + $cashIn + $orderCash - $cashOut;
 
-        $shift->update([
-            'ended_at' => now(),
-            'ending_cash' => $request->ending_cash,
-            'expected_cash' => $expected,
-            'difference' => (float) $request->ending_cash - $expected,
-            'status' => 'closed',
-        ]);
+            $locked->update([
+                'ended_at' => now(),
+                'ending_cash' => $request->ending_cash,
+                'expected_cash' => $expected,
+                'difference' => (float) $request->ending_cash - $expected,
+                'status' => 'closed',
+            ]);
 
-        return response()->json(['data' => $shift->fresh()]);
+            return $locked->fresh();
+        });
+
+        return response()->json(['data' => $shift]);
     }
 
     /** Topup / pakai deposit pelanggan (hutang-piutang sederhana). */
@@ -179,27 +189,31 @@ class PosExtraController extends Controller
         }
 
         $amount = (float) $request->amount;
-        if ($request->type === 'topup') {
-            $customer->increment('deposit_balance', $amount);
-        } elseif ($request->type === 'use') {
-            if ((float) $customer->deposit_balance < $amount) {
-                return response()->json(['message' => 'Saldo deposit kurang.'], 422);
-            }
-            $customer->decrement('deposit_balance', $amount);
-        } else {
-            $customer->increment('deposit_balance', $amount);
-        }
 
-        $log = CustomerDeposit::create([
-            'customer_id' => $customer->id,
-            'outlet_id' => $request->outlet_id,
-            'user_id' => $request->user()->id,
-            'type' => $request->type,
-            'amount' => $amount,
-            'balance_after' => $customer->fresh()->deposit_balance,
-            'reference' => 'pos_manual',
-            'notes' => $request->notes,
-        ]);
+        $log = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $customer, $amount, $user) {
+            $locked = Customer::whereKey($customer->id)->lockForUpdate()->firstOrFail();
+            if ($request->type === 'topup') {
+                $locked->increment('deposit_balance', $amount);
+            } elseif ($request->type === 'use') {
+                if ((float) $locked->deposit_balance < $amount) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['amount' => 'Saldo deposit kurang.']);
+                }
+                $locked->decrement('deposit_balance', $amount);
+            } else {
+                $locked->increment('deposit_balance', $amount);
+            }
+
+            return CustomerDeposit::create([
+                'customer_id' => $locked->id,
+                'outlet_id' => $request->outlet_id,
+                'user_id' => $user->id,
+                'type' => $request->type,
+                'amount' => $amount,
+                'balance_after' => $locked->fresh()->deposit_balance,
+                'reference' => 'pos_manual',
+                'notes' => $request->notes,
+            ]);
+        });
 
         return response()->json(['data' => $log], 201);
     }

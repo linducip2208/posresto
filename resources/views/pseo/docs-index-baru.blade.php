@@ -40,7 +40,7 @@
     <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
         <a href="/" class="flex items-center gap-2.5">
             <x-ti name="building-store" class="w-6 h-6 text-[#2563eb]" />
-            <span class="font-bold text-lg">POS Retail</span>
+            <span class="font-bold text-lg">POS Resto</span>
         </a>
         <div class="hidden md:flex items-center gap-6 text-sm font-medium">
             <a href="/" class="text-gray-600 hover:text-blue-600">Beranda</a>
@@ -62,7 +62,7 @@
 </div>
 
 <section class="gradient-hero text-white py-14 px-4 text-center">
-    <h1 class="text-3xl md:text-5xl font-extrabold mb-3">Dokumentasi POS Retail</h1>
+    <h1 class="text-3xl md:text-5xl font-extrabold mb-3">Dokumentasi POS Resto</h1>
     <p class="text-lg text-blue-200 max-w-2xl mx-auto">Panduan lengkap sistem kasir modern. Tutorial step-by-step, screenshot tiap menu, dan penjelasan semua fitur.</p>
     <div class="flex justify-center gap-4 mt-6">
         <a href="/login" class="px-6 py-2.5 bg-white text-blue-700 rounded-xl font-bold hover:bg-blue-50">Login Admin</a>
@@ -113,7 +113,7 @@
 <section id="tutorial" class="py-16 bg-white">
     <div class="max-w-4xl mx-auto px-4">
         <h2 class="text-2xl font-extrabold text-gray-900 mb-2">Tutorial Langkah demi Langkah</h2>
-        <p class="text-gray-500 mb-10">Ikuti tutorial berikut untuk menguasai seluruh alur bisnis POS Retail dari setup awal hingga integrasi.</p>
+        <p class="text-gray-500 mb-10">Ikuti tutorial berikut untuk menguasai seluruh alur bisnis POS Resto dari setup awal hingga integrasi.</p>
         @foreach($tutorial as $phase)
         <div class="mb-10 border border-gray-200 rounded-2xl p-6 md:p-8">
             <div class="flex items-center gap-4 mb-4">
@@ -150,7 +150,7 @@
                     <div class="browser-mock">
                         <div class="browser-mock-header">
                             <div class="browser-dot red"></div><div class="browser-dot yellow"></div><div class="browser-dot green"></div>
-                            <div class="browser-url">pos-retail/app/{{ $item['screenshot'] ?? 'dashboard' }}</div>
+                            <div class="browser-url">posresto/app/{{ $item['screenshot'] ?? 'dashboard' }}</div>
                         <img src="/marketing/screens/{{ $item['screenshot'] ?? 'dashboard' }}.png" alt="{{ $item['title'] }}" class="w-full" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML+='<div class=bg-gray-100 h-48 flex items-center justify-center text-gray-400>'+this.alt+'</div>'">
                     </div>
                 </div>
@@ -171,7 +171,7 @@
 </section>
 
 <section class="gradient-hero py-16 text-white text-center">
-    <h2 class="text-2xl md:text-3xl font-extrabold mb-4">Siap Mencoba POS Retail?</h2>
+    <h2 class="text-2xl md:text-3xl font-extrabold mb-4">Siap Mencoba POS Resto?</h2>
     <p class="text-blue-200 text-lg mb-8">Login dengan akun demo dan eksplorasi semua fitur.</p>
     <div class="flex justify-center gap-4">
         <a href="/login" class="px-8 py-3.5 bg-white text-blue-700 rounded-xl font-bold text-lg hover:bg-blue-50 shadow-lg">Login Admin</a>
@@ -181,8 +181,8 @@
 
 <footer class="bg-gray-900 text-gray-400 py-10 text-center text-sm">
     <div class="max-w-6xl mx-auto px-4">
-        <div class="font-bold text-white text-lg mb-2">POS Retail</div>
-        <p>&copy; {{ date('Y') }} POS Retail. Seluruh hak cipta dilindungi.</p>
+        <div class="font-bold text-white text-lg mb-2">POS Resto</div>
+        <p>&copy; {{ date('Y') }} POS Resto. Seluruh hak cipta dilindungi.</p>
         <div class="flex justify-center gap-6 mt-3"><a href="/" class="hover:text-white">Beranda</a><a href="/sitemap" class="hover:text-white">Sitemap</a></div>
     </div>
 </footer>

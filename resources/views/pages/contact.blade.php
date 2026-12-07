@@ -4,16 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kontak — {{ \App\Services\BrandService::name() }}</title>
-    <meta name="description" content="Hubungi kami untuk informasi lebih lanjut tentang aplikasi POS Retail.">
+    <meta name="description" content="Hubungi kami untuk informasi lebih lanjut tentang aplikasi POS Resto.">
     <link rel="canonical" href="{{ config('app.url') }}/contact">
     <meta property="og:title" content="Kontak — {{ \App\Services\BrandService::name() }}">
-    <meta property="og:description" content="Hubungi kami untuk informasi lebih lanjut tentang aplikasi POS Retail.">
+    <meta property="og:description" content="Hubungi kami untuk informasi lebih lanjut tentang aplikasi POS Resto.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ config('app.url') }}/contact">
     <meta property="og:image" content="{{ config('app.url') }}/brand/logo-posretail.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Kontak — {{ \App\Services\BrandService::name() }}">
-    <meta name="twitter:description" content="Hubungi kami untuk informasi lebih lanjut tentang aplikasi POS Retail.">
+    <meta name="twitter:description" content="Hubungi kami untuk informasi lebih lanjut tentang aplikasi POS Resto.">
     <meta name="twitter:image" content="{{ config('app.url') }}/brand/logo-posretail.png">
     @fonts
     @vite('resources/css/portal.css')

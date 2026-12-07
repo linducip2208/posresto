@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Dashboard default = /app (full POS Retail, standalone Blade).
+ * Dashboard default = /app (full POS Resto, standalone Blade).
  * Redirect HTTP biasa (bukan Livewire navigate) supaya <script> vendor
  * (Bootstrap dropdown, Chart.js) selalu dieksekusi browser.
  *

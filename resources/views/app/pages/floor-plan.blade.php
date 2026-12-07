@@ -26,7 +26,7 @@
     <div class="col-6 col-xl-3"><div class="card kpi-card grad-rose"><div class="kpi-top"><div class="min-w-0"><div class="kpi-label">Sesi open</div><div class="kpi-value">{{ number_format($stats['open_sessions']) }}</div></div><span class="icon-box tone-danger"><i class="bi bi-receipt"></i></span></div></div></div>
 </div>
 
-@foreach($areas as $area)<div class="card table-card mb-4">
+@forelse($areas as $area)<div class="card table-card mb-4">
     <div class="table-toolbar"><strong>{{ $area->name }}</strong><span class="text-muted ms-2">{{ ucfirst($area->area_type) }} &middot; lantai {{ $area->floor }}</span><a href="/app/floor-editor" class="btn btn-sm btn-outline-primary ms-auto">Editor denah</a></div>
     <div class="card-body">
         <div class="row g-3">
@@ -57,7 +57,9 @@
         </div>
     </div>
 </div>
-@endforeach
+@empty
+<div class="alert alert-info">Belum ada area/meja. Tambahkan area &amp; meja dulu agar floor plan tampil.</div>
+@endforelse
 
 <div class="card table-card">
     <div class="table-toolbar"><strong>Sesi open</strong></div>
@@ -79,12 +81,14 @@
                             </select>
                             <button class="btn btn-sm btn-outline-primary" type="submit">Pindah</button>
                         </form>
+                        @if($openSessions->where('id','!=',$s->id)->count())
                         <form method="POST" action="/app/resto/sessions/{{ $s->id }}/merge" class="d-inline-flex gap-1 mt-1">@csrf
                             <select name="source_session_id" class="form-select form-select-sm" required>
                                 @foreach($openSessions->where('id','!=',$s->id) as $src)<option value="{{ $src->id }}">{{ $src->session_number }}</option>@endforeach
                             </select>
                             <button class="btn btn-sm btn-outline-secondary" type="submit" onclick="return confirm('Gabung sesi?')">Gabung</button>
                         </form>
+                        @endif
                     </td>
                 </tr>
             @empty

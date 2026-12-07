@@ -447,6 +447,30 @@ return new class extends Migration
 
     public function down(): void
     {
+        // PENTING: lepas kolom FK di orders DULU sebelum tabel induk
+        // (table_sessions) di-drop — kalau tidak rollback MySQL gagal.
+        Schema::table('orders', function (Blueprint $table) {
+            if (Schema::hasColumn('orders', 'dining_table_id')) {
+                try {
+                    $table->dropForeign(['dining_table_id']);
+                } catch (\Throwable) {
+                }
+                $table->dropColumn('dining_table_id');
+            }
+            if (Schema::hasColumn('orders', 'table_session_id')) {
+                try {
+                    $table->dropForeign(['table_session_id']);
+                } catch (\Throwable) {
+                }
+                $table->dropColumn('table_session_id');
+            }
+            foreach (['order_channel', 'service_charge_amount', 'tip_amount', 'guest_count'] as $col) {
+                if (Schema::hasColumn('orders', $col)) {
+                    $table->dropColumn($col);
+                }
+            }
+        });
+
         Schema::dropIfExists('order_adjustments');
         Schema::dropIfExists('order_refunds');
         Schema::dropIfExists('order_cancellations');
@@ -477,28 +501,6 @@ return new class extends Migration
         Schema::table('order_items', function (Blueprint $table) {
             foreach (['item_notes', 'production_status', 'product_name_snapshot', 'unit_price_snapshot', 'tax_snapshot', 'discount_snapshot'] as $col) {
                 if (Schema::hasColumn('order_items', $col)) {
-                    $table->dropColumn($col);
-                }
-            }
-        });
-
-        Schema::table('orders', function (Blueprint $table) {
-            if (Schema::hasColumn('orders', 'dining_table_id')) {
-                try {
-                    $table->dropForeign(['dining_table_id']);
-                } catch (\Throwable) {
-                }
-                $table->dropColumn('dining_table_id');
-            }
-            if (Schema::hasColumn('orders', 'table_session_id')) {
-                try {
-                    $table->dropForeign(['table_session_id']);
-                } catch (\Throwable) {
-                }
-                $table->dropColumn('table_session_id');
-            }
-            foreach (['order_channel', 'service_charge_amount', 'tip_amount', 'guest_count'] as $col) {
-                if (Schema::hasColumn('orders', $col)) {
                     $table->dropColumn($col);
                 }
             }

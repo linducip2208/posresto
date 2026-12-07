@@ -51,11 +51,11 @@ Route::prefix('v1')->group(function () {
         Route::get('/orders/history', [OrderController::class, 'history']);
         Route::get('/orders/{order}', [OrderController::class, 'show']);
         Route::post('/orders', [OrderController::class, 'store']);
-        Route::post('/orders/sync-batch', [OrderController::class, 'syncBatch']);
-        Route::post('/orders/{order}/split', [OrderController::class, 'split']);
+        Route::post('/orders/sync-batch', [OrderController::class, 'syncBatch'])->middleware('throttle:30,1');
+        Route::post('/orders/{order}/split', [OrderController::class, 'split'])->middleware('throttle:30,1');
 
         // POS P2: refund, shift, deposit
-        Route::post('/orders/{order}/refund', [\App\Http\Controllers\Api\V1\PosExtraController::class, 'refund']);
+        Route::post('/orders/{order}/refund', [\App\Http\Controllers\Api\V1\PosExtraController::class, 'refund'])->middleware('throttle:30,1');
         Route::post('/shifts/open', [\App\Http\Controllers\Api\V1\PosExtraController::class, 'openShift']);
         Route::post('/shifts/{shift}/close', [\App\Http\Controllers\Api\V1\PosExtraController::class, 'closeShift']);
         Route::post('/customers/{customer}/deposits', [\App\Http\Controllers\Api\V1\PosExtraController::class, 'deposit']);

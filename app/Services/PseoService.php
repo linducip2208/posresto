@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 
 class PseoService
 {
-    protected string $brand = 'POS Retail';
+    protected string $brand = 'POS Resto';
     protected string $waNumber;
     protected string $sourceCodePrice;
 
@@ -196,7 +196,7 @@ class PseoService
 
         $data = [
             'seoMeta' => [
-                'title' => "Aplikasi POS Retail — Solusi Kasir Modern",
+                'title' => "Aplikasi POS Resto — Solusi Kasir Modern",
                 'description' => "Source code aplikasi POS / Point of Sale siap pakai. Kelola transaksi, stok, laporan, multi-outlet.",
                 'canonical' => url('/'),
             ],
@@ -216,9 +216,9 @@ class PseoService
 
         $titleMap = [
             'aplikasi-pos' => "Aplikasi POS di {$cityName} — Point of Sale Terbaik",
-            'software-kasir' => "Software Kasir di {$cityName} — Solusi POS Retail",
+            'software-kasir' => "Software Kasir di {$cityName} — Solusi POS Resto",
             'sistem-kasir' => "Sistem Kasir {$cityName} — Point of Sale Modern",
-            'program-kasir' => "Program Kasir di {$cityName} — POS Retail Source Code",
+            'program-kasir' => "Program Kasir di {$cityName} — POS Resto Source Code",
             'aplikasi-toko' => "Aplikasi Toko di {$cityName} — POS Multi-Outlet",
             'aplikasi-kasir' => "Aplikasi Kasir {$cityName} — POS System Terpercaya",
             'point-of-sale' => "Point of Sale di {$cityName} — Aplikasi Kasir Modern",
@@ -227,7 +227,7 @@ class PseoService
             'beli-aplikasi-pos' => "Beli Aplikasi POS di {$cityName} — Harga Source Code",
             'beli-source-code' => "Beli Source Code Aplikasi POS {$cityName}",
             'harga-source-code' => "Harga Source Code POS di {$cityName} — {$this->sourceCodePrice}",
-            'jual-aplikasi-kasir' => "Jual Aplikasi Kasir {$cityName} — Source Code POS Retail",
+            'jual-aplikasi-kasir' => "Jual Aplikasi Kasir {$cityName} — Source Code POS Resto",
             'aplikasi-pos-murah' => "Aplikasi POS Murah {$cityName} — Harga Terjangkau",
             'aplikasi-pos-terbaik' => "Aplikasi POS Terbaik di {$cityName} — Rekomendasi",
             'aplikasi-pos-terjangkau' => "Aplikasi POS Terjangkau {$cityName} — Budget Friendly",
@@ -239,9 +239,9 @@ class PseoService
             'pos-cloud-vs-lokal' => "POS Cloud vs Lokal di {$cityName} — Mana Lebih Baik?",
             'aplikasi-pos-vs-manual' => "Aplikasi POS vs Manual di {$cityName} — Perbandingan",
             'aplikasi-pos-untuk' => "Aplikasi POS untuk {$industryName} — Solusi Kasir",
-            'software-kasir-untuk' => "Software Kasir untuk {$industryName} — POS Retail",
+            'software-kasir-untuk' => "Software Kasir untuk {$industryName} — POS Resto",
             'pos-untuk' => "POS untuk {$industryName} — Aplikasi Point of Sale",
-            'aplikasi-kasir-dengan' => "Aplikasi Kasir dengan {$featureName} — POS Retail",
+            'aplikasi-kasir-dengan' => "Aplikasi Kasir dengan {$featureName} — POS Resto",
             'pos-dengan' => "POS dengan {$featureName} — Point of Sale Lengkap",
             'sistem-kasir-dengan' => "Sistem Kasir dengan {$featureName} — POS Modern",
             'aplikasi-pos-fitur' => "Aplikasi POS {$cityName} dengan {$featureName}",

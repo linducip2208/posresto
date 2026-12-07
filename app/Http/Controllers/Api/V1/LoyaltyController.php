@@ -19,6 +19,11 @@ class LoyaltyController extends Controller
     {
         $request->validate(['customer_id' => 'required|integer|exists:customers,id']);
         $customer = Customer::findOrFail($request->customer_id);
+        $user = $request->user();
+        if (! $user->hasPermission('*') && ! $user->hasPermission('view-loyalitas')
+            && ! $customer->orders()->whereIn('outlet_id', $user->getAccessibleOutletIds())->exists()) {
+            return response()->json(['message' => 'Anda tidak memiliki akses ke customer ini.'], 403);
+        }
 
         $earned = (float) LoyaltyPoint::where('customer_id', $customer->id)->sum('points_earned');
         $redeemed = (float) LoyaltyPoint::where('customer_id', $customer->id)->sum('points_redeemed');

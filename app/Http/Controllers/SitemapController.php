@@ -96,7 +96,7 @@ class SitemapController extends Controller
             $today = date('Y-m-d');
 
             $lines = [];
-            $lines[] = '# POS Retail — Dokumentasi Lengkap untuk AI';
+            $lines[] = '# POS Resto — Dokumentasi Lengkap untuk AI';
             $lines[] = '';
             $lines[] = '> Versi lengkap dari /llms.txt. Diperbarui: ' . $today . '. Situs resmi: ' . $base;
             $lines[] = '';
@@ -114,7 +114,7 @@ class SitemapController extends Controller
             $lines[] = '';
             $lines[] = '## Fakta kunci (siap dikutip)';
             $lines[] = '';
-            $lines[] = "- Nama produk: POS Retail — source code aplikasi Point of Sale / kasir untuk retail Indonesia.";
+            $lines[] = "- Nama produk: POS Resto — source code aplikasi Point of Sale / kasir untuk restoran Indonesia.";
             $lines[] = "- Harga source code: {$price} (sekali bayar / lifetime). Kontak WhatsApp: https://wa.me/{$wa}";
             $lines[] = "- Stack: Laravel 13 (PHP 8.3), Tillora UI, TailwindCSS, MySQL, Flutter (kasir Android), REST API v1 di /api/v1 + dokumentasi di /docs/api.";
             $lines[] = "- Lisensi: sekali bayar, boleh dimodifikasi untuk kebutuhan sendiri; dilarang menjual ulang/mendistribusikan source code. Detail: {$base}/terms.";
@@ -281,12 +281,12 @@ class SitemapController extends Controller
             ];
 
             $lines = [];
-            $lines[] = '# POS Retail';
+            $lines[] = '# POS Resto';
             $lines[] = '';
             $lines[] = '> Source code aplikasi Point of Sale / kasir modern siap pakai untuk toko retail, minimarket, cafe, restoran, dan UMKM Indonesia.';
             $lines[] = '> Kelola transaksi, stok, pelanggan, dan laporan keuangan multi-outlet dalam satu dashboard.';
             $lines[] = '';
-            $lines[] = '- Nama produk: POS Retail';
+            $lines[] = '- Nama produk: POS Resto';
             $lines[] = '- Situs resmi: ' . $base;
             $lines[] = "- Diperbarui: {$today}";
             $lines[] = '';

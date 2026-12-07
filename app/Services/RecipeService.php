@@ -84,38 +84,69 @@ class RecipeService
             if ($already) {
                 return;
             }
+
             foreach ($order->orderItems as $item) {
-                $headers = $item->product?->recipeHeaders;
-                if (! $headers || $headers->isEmpty()) {
-                    continue;
-                }
-
-                $header = $headers->firstWhere('status', 'active') ?? $headers->first();
-                $version = $header->versions()->where('status', 'active')->latest()->first()
-                    ?? $header->versions()->latest()->first();
-                if (! $version) {
-                    continue;
-                }
-
-                $recipeItems = \App\Models\RecipeItem::where(function ($q) use ($version, $header) {
-                    $q->where('recipe_version_id', $version->id)
-                        ->orWhere(function ($q2) use ($header) {
-                            $q2->whereNull('recipe_version_id')->whereHas('recipeHeader', fn ($qq) => $qq->where('id', $header->id));
-                        });
-                })->with('rawMaterial')->get();
-
-                foreach ($recipeItems as $ri) {
-                    if ($ri->is_optional) {
-                        continue;
-                    }
-                    $need = (float) $ri->quantity * (float) $item->quantity;
-                    if ($need <= 0) {
-                        continue;
-                    }
-                    static::consumeMaterialRecursive($order, $ri, $need, $header->name.' untuk order #'.$order->order_number, 0, []);
-                }
+                static::consumeProductQty($order, (int) $item->product_id, (float) $item->quantity, $order->order_number, 0);
             }
         });
+    }
+
+    /**
+     * Konsumsi resep satu produk sebanyak qty (satuan resep).
+     * Kombo (is_combo) diledakkan ke tiap isi paket — dapur hanya masak
+     * komponennya, jadi bahan yang berkurang adalah bahan komponen.
+     */
+    protected static function consumeProductQty(Order $order, int $productId, float $qty, string $context, int $depth): void
+    {
+        if ($qty <= 0 || $depth > 3) {
+            return;
+        }
+
+        $product = \App\Models\Product::find($productId);
+        if (! $product) {
+            return;
+        }
+
+        if ($product->is_combo) {
+            $combo = \App\Models\MenuCombo::with('items.product')->where('product_id', $product->id)->where('active', true)->first();
+            if ($combo && $combo->items->isNotEmpty()) {
+                foreach ($combo->items as $ci) {
+                    static::consumeProductQty($order, (int) $ci->product_id, (float) $ci->quantity * $qty, $context.' [kombo '.$combo->name.']', $depth + 1);
+                }
+
+                return;
+            }
+        }
+
+        $headers = $product->recipeHeaders;
+        if (! $headers || $headers->isEmpty()) {
+            return;
+        }
+
+        $header = $headers->firstWhere('status', 'active') ?? $headers->first();
+        $version = $header->versions()->where('status', 'active')->latest()->first()
+            ?? $header->versions()->latest()->first();
+        if (! $version) {
+            return;
+        }
+
+        $recipeItems = \App\Models\RecipeItem::where(function ($q) use ($version, $header) {
+            $q->where('recipe_version_id', $version->id)
+                ->orWhere(function ($q2) use ($header) {
+                    $q2->whereNull('recipe_version_id')->whereHas('recipeHeader', fn ($qq) => $qq->where('id', $header->id));
+                });
+        })->with('rawMaterial')->get();
+
+        foreach ($recipeItems as $ri) {
+            if ($ri->is_optional) {
+                continue;
+            }
+            $need = (float) $ri->quantity * $qty;
+            if ($need <= 0) {
+                continue;
+            }
+            static::consumeMaterialRecursive($order, $ri, $need, $header->name.' untuk order #'.$context, 0, []);
+        }
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Models\ReturnItem;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ReturController extends Controller
 {
@@ -69,25 +70,33 @@ class ReturController extends Controller
             return response()->json(['message' => 'Akses ditolak untuk outlet ini.'], 403);
         }
 
-        try {
-            Retur::assertCumulativeQty($order, collect($data['items'])->map(fn ($i) => [
+        $retur = DB::transaction(function () use ($data, $order, $request) {
+            $lockedOrder = \App\Models\Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            \App\Models\OrderItem::where('order_id', $lockedOrder->id)->lockForUpdate()->get();
+
+            Retur::assertCumulativeQty($lockedOrder, collect($data['items'])->map(fn ($i) => [
                 'product_id' => (int) $i['product_id'],
                 'quantity' => (int) $i['quantity'],
             ])->all());
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            throw $e;
-        }
 
-        $retur = DB::transaction(function () use ($data, $order, $request) {
+            // Harga SELALU dari baris order server (abaikan unit_price client).
             $total = 0;
+            $priced = [];
             foreach ($data['items'] as $i) {
-                $price = $i['unit_price'] ?? (float) (\App\Models\OrderItem::where('order_id', $order->id)
-                    ->where('product_id', $i['product_id'])->value('unit_price') ?? 0);
+                $line = \App\Models\OrderItem::where('order_id', $lockedOrder->id)
+                    ->where('product_id', $i['product_id'])->orderBy('id')->first();
+                if (! $line) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'items' => 'Produk #'.$i['product_id'].' tidak ada di order ini.',
+                    ]);
+                }
+                $price = (float) $line->unit_price;
+                $priced[] = ['product_id' => $i['product_id'], 'quantity' => $i['quantity'], 'price' => $price];
                 $total += $price * $i['quantity'];
             }
             $retur = Retur::create([
-                'order_id' => $order->id,
-                'outlet_id' => $order->outlet_id,
+                'order_id' => $lockedOrder->id,
+                'outlet_id' => $lockedOrder->outlet_id,
                 'user_id' => $request->user()->id,
                 'type' => 'customer_return',
                 'total_amount' => $total,
@@ -95,15 +104,13 @@ class ReturController extends Controller
                 'status' => 'pending',
                 'notes' => $data['notes'] ?? null,
             ]);
-            foreach ($data['items'] as $i) {
-                $price = $i['unit_price'] ?? (float) (\App\Models\OrderItem::where('order_id', $order->id)
-                    ->where('product_id', $i['product_id'])->value('unit_price') ?? 0);
+            foreach ($priced as $i) {
                 ReturnItem::create([
                     'return_id' => $retur->id,
                     'product_id' => $i['product_id'],
                     'quantity' => $i['quantity'],
-                    'unit_price' => $price,
-                    'subtotal' => $price * $i['quantity'],
+                    'unit_price' => $i['price'],
+                    'subtotal' => $i['price'] * $i['quantity'],
                 ]);
             }
 
@@ -125,16 +132,25 @@ class ReturController extends Controller
         if (! in_array((int) $retur->outlet_id, $this->outletIds($request), true)) {
             return response()->json(['message' => 'Akses ditolak untuk outlet ini.'], 403);
         }
-        if ($retur->status === 'completed') {
-            return response()->json(['data' => $retur, 'message' => 'Retur sudah selesai sebelumnya.']);
-        }
-        if ($retur->status !== 'pending') {
-            return response()->json(['message' => 'Hanya retur pending yang bisa disetujui.'], 422);
+
+        $result = DB::transaction(function () use ($retur) {
+            $locked = Retur::whereKey($retur->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status === 'completed') {
+                return ['data' => $locked, 'duplicate' => true];
+            }
+            if ($locked->status !== 'pending') {
+                throw ValidationException::withMessages(['status' => 'Hanya retur pending yang bisa disetujui.']);
+            }
+            $locked->update(['status' => 'completed']);
+
+            return ['data' => $locked->fresh()->load('returnItems')];
+        });
+
+        if (! empty($result['duplicate'])) {
+            return response()->json(['data' => $result['data'], 'message' => 'Retur sudah selesai sebelumnya.']);
         }
 
-        $retur->update(['status' => 'completed']);
-
-        return response()->json(['data' => $retur->fresh()->load('returnItems')]);
+        return response()->json(['data' => $result['data']]);
     }
 
     /** Tolak retur: pending → rejected (terminal, tanpa efek stok/jurnal). */

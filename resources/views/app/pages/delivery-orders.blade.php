@@ -72,7 +72,7 @@
     <ul class="list-group list-group-flush">
     @forelse($zones as $z)
         <li class="list-group-item d-flex justify-content-between align-items-center px-0">{{ $z->name }} — <strong>Rp {{ number_format($z->fee,0,',','.') }}</strong>
-        <form method="POST" action="/app/resto/zones/{{ $z->id }}">@csrf @method('DELETE')<button class="btn btn-sm btn-link text-danger" type="submit">&times;</button></form></li>
+        <form method="POST" action="/app/resto/zones/{{ $z->id }}">@csrf @method('DELETE')<button class="btn btn-sm btn-link text-danger" type="submit" onclick="return confirm('Hapus zona ini?')">&times;</button></form></li>
     @empty<li class="list-group-item px-0 text-muted">Belum ada zona (pakai ongkir flat).</li>@endforelse
     </ul>
 </div></div>

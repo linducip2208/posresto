@@ -1,4 +1,6 @@
-# FINAL RELEASE REPORT — POS RESTO v2.22.0
+# FINAL RELEASE REPORT — POS RESTO v2.26.0 (+ addendum sesi audit independen)
+
+Tanggal: 2026-12-06. Repo `linducip2208/posresto`, branch `main`.
 
 Tanggal: 2026-12-06. Repo `linducip2208/posresto`, branch `main`.
 Baseline: v2.14.0 retail → v2.22.0 resto (9 rilis bertahap, tanpa force-push).
@@ -74,3 +76,21 @@ d09ec5d → c5ec334 → 9fb9328 → 0eff582 → f00ded2 → fc3ba1f → 17571bf 
 ## 17. Penilaian jujur
 Bukan 100/100. Inti resto berfungsi + teruji; finalisasi penuh menunggu
 verifikasi fisik. Semua klaim di atas terverifikasi di repo.
+
+## 18. Addendum — sesi audit independen (belum di-commit, menunggu otorisasi)
+- 4 agen audit paralel: ARCHITECTURE_AUDIT, DB_DEEP_AUDIT, UI_AUDIT,
+  PERFORMANCE_AUDIT (read-only, tanpa ubah kode).
+- 30+ perbaikan P0–P3 diterapkan + teruji (detail: BUG_TRACKER B-59–B-91):
+  jurnal HPP, cancel transaksional, stok/voucher race, TOCTOU sesi,
+  matriks KDS, N+1, QR reject eksplisit, marketplace dedupe, scheduler
+  overlap, throttle rute berat, cache permission, cap ekspor, scope produk,
+  scoping loyalty, validasi portal, URL QR absolut, rename updateCall,
+  model Import, down() aman, unique per-outlet, FK tip, index laporan,
+  nav/empty-state/konfirmasi/flash UI.
+- Suite: 464/464 hijau, 2088 assertions (tidak ada tes dilemahkan).
+- Keputusan dokumentasi jujur: ensurePosAbility kompatibel (tidak diperketat),
+  OutletScope tanpa auth (by design), pelanggan tanpa order tak terlihat kasir
+  (konsisten pola existing), Blog $guarded aman (whitelist tervalidasi),
+  down() SQLite rapuh + duplikat prefix migrasi (kosmetik, tidak disentuh),
+  shifts.status default mati (semua create eksplisit), reservations phone
+  wajib (by design), QR tanpa captcha (throttle), tanpa websocket tracking.

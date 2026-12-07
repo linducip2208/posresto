@@ -135,7 +135,7 @@ class User extends Authenticatable implements CanResetPasswordContract
     public function getAccessibleOutletIds(): array
     {
         if (($this->role ?? null) === 'owner' || $this->hasPermission('*')) {
-            return Outlet::pluck('id')->toArray();
+            return \Illuminate\Support\Facades\Cache::remember('all_outlet_ids', 60, fn () => Outlet::pluck('id')->toArray());
         }
 
         return $this->outlets()->where('active', true)->pluck('outlets.id')->toArray();

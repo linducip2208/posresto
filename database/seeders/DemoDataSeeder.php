@@ -306,10 +306,10 @@ class DemoDataSeeder extends Seeder
         $settings = [];
         $keys = ['app_name', 'store_address', 'store_phone', 'tax_percent', 'loyalty_points_rate', 'low_stock_threshold', 'currency', 'timezone', 'receipt_footer', 'approval_threshold', 'hero_headline', 'hero_subheadline', 'whatsapp_number', 'pos_price', 'pos_features'];
         $values = [
-            'POS Retail', 'Jl. Raya Malioboro No. 10, Yogyakarta 55271', '0274-555001', '11', '10000', '10', 'IDR', 'Asia/Jakarta',
+            'POS Resto', 'Jl. Raya Malioboro No. 10, Yogyakarta 55271', '0274-555001', '11', '10000', '10', 'IDR', 'Asia/Jakarta',
             'Terima kasih telah berbelanja!', '5000000',
-            'Solusi Kasir Modern untuk Toko Retail Anda',
-            'Kelola produk, transaksi penjualan, inventori, pelanggan, dan laporan — semua dalam satu dashboard. Dukung multi-outlet, scan barcode, dan program loyalitas.',
+            'Solusi Kasir Modern untuk Restoran Anda',
+            'Kelola menu, order meja, dapur (KDS), QR ordering, inventori bahan, dan laporan food cost — semua dalam satu dashboard. Dukung multi-outlet, QR ordering, dan program loyalitas.',
             '6281296052010', 'Rp 4.999.000',
             "Full source code — Laravel + Tillora UI + TailwindCSS\n100+ halaman admin Tillora + laporan lengkap\nPOS Kasir, Inventori, Pembelian, Loyalitas lengkap\nPayment gateway dinamis berbasis format API\nCustomer portal, API v1, PSEO directory built-in\nMulti-outlet + Blog + IndexNow SEO\n52 tabel DB, approval workflow\nLifetime update + 6 bulan support",
         ];
@@ -318,9 +318,9 @@ class DemoDataSeeder extends Seeder
             foreach ([1, 2, 3] as $outletId) {
                 if ($i <= 2) {
                     $outletValues = [
-                        1 => ['POS Retail - Toko Pusat', 'Jl. Malioboro No. 10, Yogyakarta', '0274-555001'],
-                        2 => ['POS Retail - Cabang Timur', 'Jl. Solo Raya KM 5, Klaten', '0272-555002'],
-                        3 => ['POS Retail - Cabang Barat', 'Jl. Magelang KM 8, Sleman', '0274-555003'],
+                        1 => ['POS Resto - Outlet Pusat', 'Jl. Malioboro No. 10, Yogyakarta', '0274-555001'],
+                        2 => ['POS Resto - Cabang Timur', 'Jl. Solo Raya KM 5, Klaten', '0272-555002'],
+                        3 => ['POS Resto - Cabang Barat', 'Jl. Magelang KM 8, Sleman', '0274-555003'],
                     ];
                     $settings[] = ['key' => $key, 'value' => $outletValues[$outletId][$i], 'outlet_id' => $outletId, 'created_at' => $now, 'updated_at' => $now];
                 }

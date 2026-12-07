@@ -330,7 +330,8 @@ class JournalService
      * transaksi dengan SELECT ... FOR UPDATE, plus retry saat tetap
      * terjadi duplicate-key (dua request lolos bersamaan). Idempoten
      * per (reference_type, reference_id) agar retry order tidak dobel.
-     * Kegagalan jurnal tidak boleh menggagalkan penjualan → return null.
+     * Error DB/ketidakseimbangan dilempar (rollback transaksi pemanggil);
+     * hanya akun hilang / nominal nol yang return null (ter-log).
      */
     protected static function createJournal($date, array $items, string $refType, int $refId, string $desc): ?JournalEntry
     {
@@ -338,9 +339,8 @@ class JournalService
         $totalCredit = collect($items)->sum('credit');
 
         if (abs($totalDebit - $totalCredit) > 0.01) {
-            Log::warning("Journal unbalanced: debit={$totalDebit} credit={$totalCredit}");
-
-            return null;
+            Log::error("Journal unbalanced (bug): debit={$totalDebit} credit={$totalCredit} ref={$refType}#{$refId}");
+            throw new \LogicException("Jurnal tidak seimbang: debit {$totalDebit} vs kredit {$totalCredit}.");
         }
 
         if ($totalDebit == 0 && $totalCredit == 0) {
@@ -395,11 +395,11 @@ class JournalService
 
                 Log::error('Journal create failed: '.$e->getMessage());
 
-                return null;
+                throw $e;
             } catch (\Throwable $e) {
                 Log::error('Journal create failed: '.$e->getMessage());
 
-                return null;
+                throw $e;
             }
         }
 

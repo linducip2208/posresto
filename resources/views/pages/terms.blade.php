@@ -42,7 +42,7 @@
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 md:p-10 space-y-8 leading-relaxed text-slate-600">
             <section>
                 <h2 class="text-xl font-bold text-slate-900 mb-3">1. Definisi</h2>
-                <p>"Aplikasi" berarti source code dan sistem POS Retail beserta dokumentasinya. "Pembeli" berarti pihak yang membeli lisensi source code. "Kami" berarti penyedia/penjual resmi POS Retail.</p>
+                <p>"Aplikasi" berarti source code dan sistem POS Resto beserta dokumentasinya. "Pembeli" berarti pihak yang membeli lisensi source code. "Kami" berarti penyedia/penjual resmi POS Resto.</p>
             </section>
             <section>
                 <h2 class="text-xl font-bold text-slate-900 mb-3">2. Lisensi source code</h2>

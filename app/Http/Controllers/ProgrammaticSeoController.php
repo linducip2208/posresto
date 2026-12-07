@@ -32,27 +32,27 @@ class ProgrammaticSeoController extends Controller
     {
         $staticTitles = [
             'beli-aplikasi-pos' => 'Beli Aplikasi POS — Source Code Point of Sale Siap Pakai',
-            'beli-source-code-pos' => 'Beli Source Code POS Retail — Full Source Code Laravel',
+            'beli-source-code-pos' => 'Beli Source Code POS Resto — Full Source Code Laravel',
             'jual-source-code-pos' => 'Jual Source Code Aplikasi POS — Siap Pakai & Bergaransi',
-            'harga-source-code-pos' => 'Harga Source Code POS Retail — Mulai Rp 4.999.000',
+            'harga-source-code-pos' => 'Harga Source Code POS Resto — Mulai Rp 4.999.000',
             'source-code-aplikasi-pos' => 'Source Code Aplikasi POS — Point of Sale Terlengkap',
         ];
 
         $descriptions = [
             'beli-aplikasi-pos' => 'Beli aplikasi POS / Point of Sale source code lengkap. Laravel, multi-outlet, inventori, laporan keuangan. WA 081296052010.',
-            'beli-source-code-pos' => 'Beli source code POS Retail — aplikasi kasir modern siap pakai. 30+ fitur, 52 tabel database, API v1, PSEO built-in. WA 081296052010.',
-            'jual-source-code-pos' => 'Jual source code aplikasi POS Retail — sistem kasir lengkap untuk toko, minimarket, restoran. Siap pakai, lifetime update. WA 081296052010.',
-            'harga-source-code-pos' => 'Harga source code POS Retail — Rp 4.999.000 (lifetime). Dapat full source code + 6 bulan support + dokumentasi lengkap. WA 081296052010.',
+            'beli-source-code-pos' => 'Beli source code POS Resto — aplikasi kasir restoran modern siap pakai. Fitur resto lengkap, API v1, PSEO built-in. WA 081296052010.',
+            'jual-source-code-pos' => 'Jual source code aplikasi POS Resto — sistem kasir lengkap untuk restoran, kafe, dan rumah makan. Siap pakai, lifetime update. WA 081296052010.',
+            'harga-source-code-pos' => 'Harga source code POS Resto — Rp 4.999.000 (lifetime). Dapat full source code + 6 bulan support + dokumentasi lengkap. WA 081296052010.',
             'source-code-aplikasi-pos' => 'Source code aplikasi POS / Point of Sale — Laravel + Tillora UI + TailwindCSS. Multi-outlet, payment gateway, laporan. WA 081296052010.',
         ];
 
         $data = [
             'seoMeta' => [
                 'title' => $staticTitles[$slug] ?? ucwords(str_replace('-', ' ', $slug)),
-                'description' => $descriptions[$slug] ?? 'Aplikasi POS Retail — solusi point of sale untuk bisnis Indonesia.',
+                'description' => $descriptions[$slug] ?? 'Aplikasi POS Resto — solusi point of sale untuk restoran Indonesia.',
                 'canonical' => url("/{$slug}"),
             ],
-            'brand' => 'POS Retail',
+            'brand' => 'POS Resto',
             'waNumber' => '6281296052010',
             'sourceCodePrice' => 'Rp 4.999.000',
             'pattern' => $slug,
@@ -64,8 +64,8 @@ class ProgrammaticSeoController extends Controller
             'features' => array_slice($this->pseo->posFeatures(), 0, 8),
             'industries' => array_slice($this->pseo->industries(), 0, 8),
             'relatedPages' => $this->getRelatedPages($slug, ''),
-            'content' => "POS Retail adalah aplikasi Point of Sale (POS) / sistem kasir modern untuk bisnis retail Indonesia. Source code siap pakai. WA 081296052010.",
-            'heading' => $staticTitles[$slug] ?? 'POS Retail — Source Code Point of Sale',
+            'content' => "POS Resto adalah aplikasi Point of Sale (POS) / sistem kasir modern untuk restoran, kafe, dan rumah makan Indonesia. Source code siap pakai. WA 081296052010.",
+            'heading' => $staticTitles[$slug] ?? 'POS Resto — Source Code Point of Sale',
         ];
 
         return view('pseo.landing', $data);
@@ -73,9 +73,9 @@ class ProgrammaticSeoController extends Controller
 
     public function compare(string $slug): View
     {
-        $brand = 'POS Retail';
+        $brand = 'POS Resto';
         $parts = preg_split('/-vs-/', $slug, 2);
-        $a = ucwords(str_replace('-', ' ', $parts[0] ?? 'POS Retail'));
+        $a = ucwords(str_replace('-', ' ', $parts[0] ?? 'POS Resto'));
         $b = ucwords(str_replace('-', ' ', $parts[1] ?? 'Aplikasi Lain'));
 
         $title = "{$a} vs {$b} — Perbandingan Aplikasi POS Terbaik " . date('Y');
@@ -106,7 +106,7 @@ class ProgrammaticSeoController extends Controller
 
     public function alternatives(string $slug): View
     {
-        $brand = 'POS Retail';
+        $brand = 'POS Resto';
         $target = ucwords(str_replace('-', ' ', $slug));
 
         $title = "Alternatif {$target} — Aplikasi POS Pengganti Terbaik " . date('Y');
@@ -128,7 +128,7 @@ class ProgrammaticSeoController extends Controller
 
     public function bestCategory(string $slug): View
     {
-        $brand = 'POS Retail';
+        $brand = 'POS Resto';
         $industry = $this->pseo->industries();
         $match = collect($industry)->first(fn($i) => \Illuminate\Support\Str::slug($i['name']) === $slug);
         $cat = $match['name'] ?? ucwords(str_replace('-', ' ', $slug));
@@ -166,7 +166,7 @@ class ProgrammaticSeoController extends Controller
                 'canonical' => $canonical,
                 'schemaType' => $schemaType,
             ],
-            'brand' => 'POS Retail',
+            'brand' => 'POS Resto',
             'waNumber' => '6281296052010',
             'sourceCodePrice' => 'Rp 4.999.000',
             'pattern' => '',

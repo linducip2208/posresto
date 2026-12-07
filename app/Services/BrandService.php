@@ -57,7 +57,7 @@ class BrandService
         }
 
         return match ($key) {
-            'business_name' => SystemSetting::getValue('app_name', config('app.name', 'POS Retail')),
+            'business_name' => SystemSetting::getValue('app_name', config('app.name', 'POS Resto')),
             'whatsapp' => config('app.support_whatsapp', SystemSetting::getValue('whatsapp_number', '6281296052010')),
             'contact_email' => config('app.support_email', 'support@example.com'),
             'primary_color', 'secondary_color', 'accent_color' => self::DEFAULTS[$key] ?? $default,
@@ -77,7 +77,7 @@ class BrandService
     /** Nama bisnis untuk chrome UI (header, title, footer, struk). */
     public static function name(): string
     {
-        return (string) (self::get('business_name', config('app.name', 'POS Retail')) ?: 'POS Retail');
+        return (string) (self::get('business_name', config('app.name', 'POS Resto')) ?: 'POS Resto');
     }
 
     /** Full brand array for admin previews. */

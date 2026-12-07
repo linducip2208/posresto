@@ -18,9 +18,12 @@
                         <span><i class="bi bi-shop me-2"></i><span data-store-label>{{ \App\Models\Outlet::where('active', true)->value('name') ?? 'Semua Outlet' }}</span></span><i class="bi bi-chevron-expand"></i>
                     </button>
                     <ul class="dropdown-menu w-100">
+                        <li><h6 class="dropdown-header">Pindah toko</h6></li>
                         @foreach(\App\Models\Outlet::where('active', true)->limit(6)->get() as $mo)
-                        <li><a class="dropdown-item" href="/app">{{ $mo->name }}</a></li>
+                        <li><a class="dropdown-item" href="{{ url('/app?outlet='.$mo->id) }}">{{ $mo->name }}</a></li>
                         @endforeach
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ url('/app/stores-list') }}"><i class="bi bi-gear me-1"></i>Kelola toko</a></li>
                     </ul>
                 </div>
             </div>
@@ -56,9 +59,14 @@
                             <a class="mobile-nav-link" href="/app/waiter"><i class="bi bi-person-walking"></i>Waiter</a>
                             <a class="mobile-nav-link" href="/app/kitchen-display"><i class="bi bi-fire"></i>Kitchen display</a>
                             <a class="mobile-nav-link" href="/app/reservations"><i class="bi bi-calendar-check"></i>Reservasi & antrean</a>
+                            <a class="mobile-nav-link" href="/app/delivery-orders"><i class="bi bi-truck"></i>Delivery</a>
                             <div class="mega-title">Menu & resep</div>
                             <a class="mobile-nav-link" href="/app/menu-modifiers"><i class="bi bi-sliders"></i>Modifier & kombo</a>
                             <a class="mobile-nav-link" href="/app/recipes"><i class="bi bi-journal-text"></i>Resep & food cost</a>
+                            <a class="mobile-nav-link" href="/app/raw-materials"><i class="bi bi-basket"></i>Bahan baku</a>
+                            <a class="mobile-nav-link" href="/app/ingredient-batches"><i class="bi bi-boxes"></i>Batch bahan</a>
+                            <a class="mobile-nav-link" href="/app/food-wastage"><i class="bi bi-trash"></i>Food waste</a>
+                            <a class="mobile-nav-link" href="/app/resto-reports"><i class="bi bi-graph-up"></i>Laporan resto</a>
                         </div>
                     </div>
                 </div>

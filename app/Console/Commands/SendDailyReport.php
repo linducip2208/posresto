@@ -66,7 +66,7 @@ class SendDailyReport extends Command
 
         // 3. Kirim email jika diminta.
         if ($email = $this->option('email')) {
-            $brandMail = (string) (\App\Services\BrandService::get('business_name', 'POS Retail') ?: 'POS Retail');
+            $brandMail = (string) (\App\Services\BrandService::get('business_name', 'POS Resto') ?: 'POS Resto');
             try {
                 Mail::raw($message, function ($m) use ($email, $file, $date, $brandMail) {
                     $m->to($email)->subject("Laporan Harian {$date} — {$brandMail}")->attach($file);

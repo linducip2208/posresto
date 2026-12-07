@@ -45,7 +45,7 @@
 <body class="bg-gray-50 min-h-screen">
     <nav class="bg-blue-600 text-white">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-            <a href="/" class="font-bold text-lg">POS Retail</a>
+            <a href="/" class="font-bold text-lg">POS Resto</a>
             <div class="flex gap-4 text-sm">
                 <a href="/" class="hover:text-blue-200">Beranda</a>
                 <a href="/kategori" class="hover:text-blue-200">Kategori</a>
@@ -83,7 +83,7 @@
     </main>
     <footer class="bg-gray-800 text-gray-400 text-sm py-6 mt-8">
         <div class="max-w-6xl mx-auto px-4 text-center">
-            &copy; {{ date('Y') }} POS Retail. Semua harga dapat berubah sewaktu-waktu.
+            &copy; {{ date('Y') }} POS Resto. Semua harga dapat berubah sewaktu-waktu.
         </div>
     </footer>
 </body>

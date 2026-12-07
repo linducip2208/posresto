@@ -177,6 +177,8 @@ class MobileParityApiTest extends TestCase
         $this->getJson('/api/v1/loyalty/rewards')->assertOk();
 
         $customer = Customer::create(['name' => 'Budi', 'phone' => '0811', 'active' => true, 'total_points' => 1000]);
+        // Ringkasan loyalitas butuh tautan order di outlet kasir (isolasi outlet).
+        \App\Models\Order::create(['order_number' => 'LOY-1', 'customer_id' => $customer->id, 'outlet_id' => $this->outlet->id, 'user_id' => $this->kasir->id, 'subtotal' => 0, 'total_amount' => 0, 'payment_status' => 'paid', 'order_status' => 'completed']);
         \App\Models\LoyaltyReward::create(['name' => 'Diskon', 'points_required' => 100, 'discount_type' => 'fixed', 'discount_value' => 5000, 'active' => true]);
         $this->getJson('/api/v1/loyalty/summary?customer_id=' . $customer->id)->assertOk()
             ->assertJsonPath('data.total_points', 1000);

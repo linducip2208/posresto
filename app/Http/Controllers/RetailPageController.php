@@ -16,7 +16,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
- * Menyajikan SEMUA halaman template POS Retail di bawah /app/* — 100% data asli.
+ * Menyajikan SEMUA halaman template POS Resto di bawah /app/* — 100% data asli.
  * Pemetaan slug -> [Service, method]. sales-create diarahkan ke kasir /pos.
  */
 class RetailPageController extends Controller

@@ -38,15 +38,21 @@ class Order extends Model
         static::created(function (Order $order) {
             OrderCreated::dispatch($order);
 
+            // Referral hanya butuh total/customer — aman di sini.
+            // Jurnal TIDAK diposting di sini: orderItems belum ada saat event
+            // created menyala (dibuat setelah Order::create), sehingga HPP=0.
+            // Posting dilakukan eksplisit setelah item lengkap:
+            // CheckoutService (completed), splitBill (anak), updated→completed.
             if ($order->order_status === 'completed') {
-                JournalService::postOrderRevenue($order);
                 ReferralService::awardIfEligible($order);
             }
         });
 
         static::updated(function (Order $order) {
             if ($order->wasChanged('order_status') && $order->order_status === 'completed') {
-                JournalService::postOrderRevenue($order);
+                // Pakai fresh: instance pemanggil bisa membawa relasi basi.
+                $fresh = $order->fresh() ?? $order;
+                JournalService::postOrderRevenue($fresh->loadMissing('orderItems.product'));
                 ReferralService::awardIfEligible($order);
                 // QR/waiter pending → bayar belakangan: konsumsi resep saat lunas.
                 // Pakai fresh: instance pemanggil bisa membawa relasi basi
@@ -72,7 +78,25 @@ class Order extends Model
     {
         // Fresh dulu: instance pemanggil bisa membawa relasi basi.
         $order = $order->fresh() ?? $order;
-        $order->loadMissing('orderItems.product', 'orderItems.productVariant', 'payments', 'installments.schedules', 'taxInvoices', 'giftCardUsages.giftCard', 'loyaltyPoints.customer', 'paymentProofs', 'kitchenTickets.items');
+
+        // Idempotency: pembatalan ganda tidak mengulang efek.
+        if ($order->payment_status === 'refunded' && $order->remaining_amount == 0) {
+            $already = \App\Models\OrderCancellation::where('order_id', $order->id)->exists();
+            if ($already) {
+                return;
+            }
+        }
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($order) {
+            // Kunci baris order selama pembatalan (anti double-cancel paralel).
+            $locked = Order::whereKey($order->id)->lockForUpdate()->first();
+            if (! $locked || $locked->payment_status === 'refunded') {
+                if ($locked && \App\Models\OrderCancellation::where('order_id', $order->id)->exists()) {
+                    return;
+                }
+            }
+            $order = $locked ?? $order;
+            $order->loadMissing('orderItems.product', 'orderItems.productVariant', 'payments', 'installments.schedules', 'taxInvoices', 'giftCardUsages.giftCard', 'loyaltyPoints.customer', 'paymentProofs', 'kitchenTickets.items');
 
         // Batalkan tiket dapur yang belum final agar KDS tidak memproses order batal.
         foreach ($order->kitchenTickets as $ticket) {
@@ -193,6 +217,19 @@ class Order extends Model
 
         $order->updateQuietly(['payment_status' => 'refunded', 'remaining_amount' => 0]);
 
+        // Jejak pembatalan untuk idempotency + audit.
+        $anyServed = $order->kitchenTickets->contains(fn ($t) => $t->status === 'served');
+        $anyStarted = $order->kitchenTickets->contains(fn ($t) => in_array($t->status, ['accepted', 'preparing', 'ready'], true));
+        \App\Models\OrderCancellation::create([
+            'order_id' => $order->id,
+            'stage' => $anyServed ? 'after_served' : ($anyStarted ? 'in_production' : 'before_production'),
+            'reason' => 'order dibatalkan',
+            'stock_restored' => true,
+            'notes' => 'Stok produk dikembalikan; bahan matang tidak.',
+        ]);
+        }); // end DB::transaction
+
+        // Notifikasi di luar transaksi agar kegagalan kirim tak memutarbalikkan pembatalan.
         try {
             $whatsapp = new WhatsAppService;
             $whatsapp->sendOrderStatus($order);

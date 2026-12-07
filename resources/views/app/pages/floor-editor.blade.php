@@ -22,9 +22,11 @@
 <form method="POST" action="/app/resto/tables/positions" id="floorForm">@csrf
 <div class="card mb-3"><div class="card-body">
     <div id="floorCanvas" style="position:relative;height:480px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;overflow:hidden;touch-action:none">
-        @foreach($tables as $t)
+        @forelse($tables as $t)
         <div class="floor-table badge bg-{{ $t->status === 'available' ? 'success' : 'warning' }}" data-id="{{ $t->id }}" style="position:absolute;left:{{ min($t->pos_x,900) }}px;top:{{ min($t->pos_y,420) }}px;cursor:grab;padding:10px 14px;font-size:14px;user-select:none">{{ $t->name }}</div>
-        @endforeach
+        @empty
+        <div class="alert alert-info m-3">Belum ada meja. Tambahkan meja dulu di floor plan.</div>
+        @endforelse
     </div>
     <div id="floorInputs"></div>
     <button class="btn btn-primary mt-2" type="submit">Simpan posisi</button>

@@ -37,7 +37,7 @@
                         <td><span class="badge bg-secondary">{{ ucfirst($rsv->status) }}</span></td>
                         <td class="text-nowrap">
                             @if(in_array($rsv->status,['booked','confirmed']))<form method="POST" action="/app/resto/reservations/{{ $rsv->id }}/status" class="d-inline">@csrf<input type="hidden" name="status" value="seated"><button class="btn btn-sm btn-success" type="submit">Duduki</button></form>@endif
-                            @if(!in_array($rsv->status,['seated','completed','cancelled','no_show']))<form method="POST" action="/app/resto/reservations/{{ $rsv->id }}/status" class="d-inline">@csrf<input type="hidden" name="status" value="cancelled"><button class="btn btn-sm btn-outline-danger" type="submit">Batal</button></form>@endif
+                            @if(!in_array($rsv->status,['seated','completed','cancelled','no_show']))<form method="POST" action="/app/resto/reservations/{{ $rsv->id }}/status" class="d-inline">@csrf<input type="hidden" name="status" value="cancelled"><button class="btn btn-sm btn-outline-danger" type="submit" onclick="return confirm('Batalkan reservasi ini?')">Batal</button></form>@endif
                         </td>
                     </tr>
                 @empty

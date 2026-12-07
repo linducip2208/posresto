@@ -2,7 +2,14 @@
 @section('title','Kitchen Display')
 
 @section('content')
-<meta http-equiv="refresh" content="60">
+<script>
+// Refresh otomatis 60 detik; dilewati saat staf sedang mengetik/mengisi form.
+setInterval(function(){
+    var a = document.activeElement;
+    if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+    window.location.reload();
+}, 60000);
+</script>
 <div class="page-header">
     <div>
         <nav aria-label="Breadcrumb">
@@ -86,7 +93,7 @@
                     @if(in_array($t->status, ['accepted']))<form method="POST" action="/app/resto/kitchen/{{ $t->id }}/advance">@csrf<input type="hidden" name="to" value="preparing"><button class="btn btn-sm btn-warning" type="submit">Masak</button></form>@endif
                     @if(in_array($t->status, ['new','accepted','preparing']))<form method="POST" action="/app/resto/kitchen/{{ $t->id }}/advance">@csrf<input type="hidden" name="to" value="ready"><button class="btn btn-sm btn-success" type="submit">Siap</button></form>@endif
                     @if($t->status === 'ready')<form method="POST" action="/app/resto/kitchen/{{ $t->id }}/advance">@csrf<input type="hidden" name="to" value="served"><button class="btn btn-sm btn-success" type="submit">Sajikan</button></form>@endif
-                    @if($t->status === 'served')<form method="POST" action="/app/resto/kitchen/{{ $t->id }}/recall">@csrf<button class="btn btn-sm btn-outline-danger" type="submit">Recall</button></form>@endif
+                    @if($t->status === 'served')<form method="POST" action="/app/resto/kitchen/{{ $t->id }}/recall">@csrf<button class="btn btn-sm btn-outline-danger" type="submit" onclick="return confirm('Recall tiket ke dapur?')">Recall</button></form>@endif
                     @if(!in_array($t->status, ['served','cancelled']))<form method="POST" action="/app/resto/kitchen/{{ $t->id }}/advance">@csrf<input type="hidden" name="to" value="cancelled"><button class="btn btn-sm btn-outline-danger" type="submit" onclick="return confirm('Batalkan tiket?')">Batal</button></form>@endif
                 </div>
             </div>

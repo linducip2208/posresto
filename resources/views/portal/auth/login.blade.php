@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk — POS Retail</title>
+    <title>Masuk — POS Resto</title>
     @fonts
     @vite('resources/css/portal.css')
 </head>
@@ -11,7 +11,7 @@
 
     <div class="w-full max-w-md">
         <div class="text-center mb-8">
-            <a href="/" class="inline-block text-2xl font-bold text-[#206bc4]">POS Retail</a>
+            <a href="/" class="inline-block text-2xl font-bold text-[#206bc4]">POS Resto</a>
             <p class="text-sm text-gray-500 mt-2">Masuk ke portal pelanggan</p>
         </div>
 

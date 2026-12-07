@@ -48,16 +48,17 @@ class TableService
 
     public static function transferSession(TableSession $session, DiningTable $target, int $userId): TableSession
     {
-        if ($session->status !== 'open') {
-            throw ValidationException::withMessages(['session' => 'Hanya sesi open yang bisa dipindah.']);
-        }
-
-        $conflict = TableSession::where('dining_table_id', $target->id)->where('status', 'open')->first();
-        if ($conflict) {
-            throw ValidationException::withMessages(['dining_table_id' => 'Meja tujuan sedang dipakai.']);
-        }
-
         return DB::transaction(function () use ($session, $target, $userId) {
+            $session = TableSession::whereKey($session->id)->lockForUpdate()->firstOrFail();
+            if ($session->status !== 'open') {
+                throw ValidationException::withMessages(['session' => 'Hanya sesi open yang bisa dipindah.']);
+            }
+
+            $conflict = TableSession::where('dining_table_id', $target->id)->where('status', 'open')->lockForUpdate()->first();
+            if ($conflict) {
+                throw ValidationException::withMessages(['dining_table_id' => 'Meja tujuan sedang dipakai.']);
+            }
+
             $oldTable = $session->table;
             $session->update(['dining_table_id' => $target->id]);
 
@@ -88,6 +89,14 @@ class TableService
         }
 
         return DB::transaction(function () use ($target, $source, $userId) {
+            $target = TableSession::whereKey($target->id)->lockForUpdate()->firstOrFail();
+            $source = TableSession::whereKey($source->id)->lockForUpdate()->firstOrFail();
+            foreach ([$target, $source] as $s) {
+                if ($s->status !== 'open') {
+                    throw ValidationException::withMessages(['session' => 'Hanya sesi open yang bisa digabung.']);
+                }
+            }
+
             Order::where('table_session_id', $source->id)->update([
                 'table_session_id' => $target->id,
                 'dining_table_id' => $target->dining_table_id,
@@ -110,14 +119,16 @@ class TableService
 
     public static function closeSession(TableSession $session, int $userId): TableSession
     {
-        $openOrders = Order::where('table_session_id', $session->id)
-            ->whereNotIn('order_status', ['completed', 'cancelled'])
-            ->count();
-        if ($openOrders > 0) {
-            throw ValidationException::withMessages(['session' => 'Masih ada '.$openOrders.' order aktif di sesi ini.']);
-        }
-
         return DB::transaction(function () use ($session, $userId) {
+            $session = TableSession::whereKey($session->id)->lockForUpdate()->firstOrFail();
+            $openOrders = Order::where('table_session_id', $session->id)
+                ->whereNotIn('order_status', ['completed', 'cancelled'])
+                ->lockForUpdate()
+                ->count();
+            if ($openOrders > 0) {
+                throw ValidationException::withMessages(['session' => 'Masih ada '.$openOrders.' order aktif di sesi ini.']);
+            }
+
             $session->update(['status' => 'closed', 'closed_at' => now(), 'closed_by' => $userId]);
             if ($session->table) {
                 static::setTableStatus($session->table, 'available', $userId, $session->id, 'Sesi ditutup');

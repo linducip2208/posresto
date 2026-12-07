@@ -516,8 +516,8 @@ class DocsController extends Controller
     protected function seoMeta(): array
     {
         return [
-            'title' => 'Dokumentasi POS Retail — Panduan Lengkap Sistem Kasir',
-            'description' => 'Dokumentasi lengkap POS Retail: tutorial langkah demi langkah, fitur-fitur, akun demo, dan panduan penggunaan sistem kasir modern untuk toko retail Indonesia.',
+            'title' => 'Dokumentasi POS Resto — Panduan Lengkap Sistem Kasir',
+            'description' => 'Dokumentasi lengkap POS Resto: tutorial langkah demi langkah, fitur-fitur, akun demo, dan panduan penggunaan sistem kasir modern untuk restoran Indonesia.',
         ];
     }
 }

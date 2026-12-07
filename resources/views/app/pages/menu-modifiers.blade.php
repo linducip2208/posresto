@@ -21,7 +21,7 @@
 
 <div class="row g-app">
     <div class="col-xl-7">
-        @foreach($groups as $g)
+        @forelse($groups as $g)
         <div class="card table-card mb-3">
             <div class="table-toolbar"><strong>{{ $g->name }}</strong><span class="text-muted ms-2">{{ $g->selection_type }} &middot; maks {{ $g->max_select }}{{ $g->required ? ' &middot; wajib' : '' }}</span></div>
             <div class="card-body p-0"><div class="table-responsive"><table class="table mb-0">
@@ -46,7 +46,9 @@
                 </form>
             </div>
         </div>
-        @endforeach
+        @empty
+        <div class="alert alert-info">Belum ada grup modifier. Buat grup pertama di kanan.</div>
+        @endforelse
     </div>
     <div class="col-xl-5">
         <div class="card mb-3">
@@ -69,7 +71,7 @@
                 @forelse($combos as $c)
                 <div class="border rounded p-2 mb-2"><strong>{{ $c->name }}</strong> — Rp {{ number_format($c->combo_price,0,',','.') }}
                     <ul class="mb-1 small text-muted">@foreach($c->items as $it)<li>{{ $it->quantity }} &times; {{ $it->product?->name }}
-                        <form method="POST" action="/app/resto/combos/items/{{ $it->id }}" class="d-inline">@csrf @method('DELETE')<button class="btn btn-sm btn-link text-danger p-0" type="submit">&times;</button></form>
+                        <form method="POST" action="/app/resto/combos/items/{{ $it->id }}" class="d-inline">@csrf @method('DELETE')<button class="btn btn-sm btn-link text-danger p-0" type="submit" onclick="return confirm('Hapus isi kombo ini?')">&times;</button></form>
                     </li>@endforeach</ul>
                     <form method="POST" action="/app/resto/combos/items" class="d-flex gap-1">@csrf
                         <input type="hidden" name="menu_combo_id" value="{{ $c->id }}">
@@ -125,7 +127,7 @@
             <ul class="list-group list-group-flush" style="max-height:260px;overflow:auto">
             @forelse($channelPrices as $cp)
                 <li class="list-group-item d-flex justify-content-between align-items-center px-0">{{ $cp->product?->name }} &middot; {{ $channels[$cp->channel] ?? $cp->channel }} — <strong>Rp {{ number_format($cp->price,0,',','.') }}</strong>
-                <form method="POST" action="/app/resto/channel-prices/{{ $cp->id }}">@csrf @method('DELETE')<button class="btn btn-sm btn-link text-danger" type="submit">&times;</button></form></li>
+                <form method="POST" action="/app/resto/channel-prices/{{ $cp->id }}">@csrf @method('DELETE')<button class="btn btn-sm btn-link text-danger" type="submit" onclick="return confirm('Hapus harga channel ini?')">&times;</button></form></li>
             @empty<li class="list-group-item px-0 text-muted">Belum ada harga khusus.</li>@endforelse
             </ul>
         </div></div>
@@ -144,7 +146,7 @@
             <ul class="list-group list-group-flush" style="max-height:260px;overflow:auto">
             @forelse($availability as $a)
                 <li class="list-group-item d-flex justify-content-between align-items-center px-0"><span>{{ $a->product?->name }} &middot; {{ $a->day_of_week ?? 'tiap hari' }} {{ $a->start_time ? substr($a->start_time,0,5).'-'.substr($a->end_time,0,5) : '' }}</span>
-                <form method="POST" action="/app/resto/availability/{{ $a->id }}">@csrf @method('DELETE')<button class="btn btn-sm btn-link text-danger" type="submit">&times;</button></form></li>
+                <form method="POST" action="/app/resto/availability/{{ $a->id }}">@csrf @method('DELETE')<button class="btn btn-sm btn-link text-danger" type="submit" onclick="return confirm('Hapus jadwal ini?')">&times;</button></form></li>
             @empty<li class="list-group-item px-0 text-muted">Belum ada jadwal khusus.</li>@endforelse
             </ul>
         </div></div>

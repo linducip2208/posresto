@@ -33,7 +33,11 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('raw_materials', function (Blueprint $table) {
-            $table->dropUnique('raw_materials_outlet_code_unique');
+            try {
+                $table->dropUnique('raw_materials_outlet_code_unique');
+            } catch (\Throwable) {
+                // Index mungkin tidak ada (migrasi parsial) — lanjutkan.
+            }
         });
         Schema::table('raw_materials', function (Blueprint $table) {
             $table->unique('code');

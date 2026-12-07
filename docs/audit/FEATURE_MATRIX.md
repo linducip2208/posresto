@@ -19,6 +19,8 @@ Skor 0–10 + bukti (file/tes).
 - Waiting list + seat — A (RestaurantPagesTest)
 - QR call waiter + minta bill + anti-spam — A (WaiterCallTest)
 - Denah drag-and-drop — A (ContinuousBatchTest; editor + simpan massal)
+- Reservasi ke sesi meja otomatis (ConnectionTest; tolak bila meja dipakai)
+- Kombo memakai resep komponen (ConnectionTest)
 
 ## KDS (9)
 - Routing multi-stasiun + parsial + recall + delayed — A (KitchenFlowTest)
