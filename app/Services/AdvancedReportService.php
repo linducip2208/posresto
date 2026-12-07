@@ -52,6 +52,7 @@ class AdvancedReportService
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->leftJoin('products', 'order_items.product_id', '=', 'products.id')
             ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
+            ->whereNull('order_items.deleted_at')
             ->whereBetween('orders.created_at', [$startDate, $endDate.' 23:59:59'])
             ->when($outletId !== null, fn ($q) => static::scopeOutlet($q, 'orders.outlet_id', $outletId))
             ->where('orders.order_status', 'completed')
@@ -99,6 +100,7 @@ class AdvancedReportService
 
         $sold = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->whereNull('order_items.deleted_at')
             ->where('orders.order_status', 'completed')
             ->where('orders.created_at', '>=', $since)
             ->when($outletId !== null, fn ($q) => static::scopeOutlet($q, 'orders.outlet_id', $outletId))
@@ -380,6 +382,7 @@ class AdvancedReportService
         $top = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->leftJoin('products', 'order_items.product_id', '=', 'products.id')
+            ->whereNull('order_items.deleted_at')
             ->whereDate('orders.created_at', $date)
             ->when($outletId !== null, fn ($q) => static::scopeOutlet($q, 'orders.outlet_id', $outletId))
             ->where('orders.order_status', 'completed')

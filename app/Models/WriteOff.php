@@ -13,6 +13,7 @@ class WriteOff extends Model
     protected $fillable = [
         'writeoff_number', 'product_id', 'product_variant_id', 'outlet_id',
         'user_id', 'quantity', 'unit_cost', 'total_loss', 'reason', 'notes',
+        'status', 'approved_by', 'approved_at',
     ];
 
     public function product(): BelongsTo { return $this->belongsTo(Product::class); }

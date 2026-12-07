@@ -199,11 +199,26 @@ class RestaurantController extends Controller
         }
         $this->authorizeOutlet($outletId);
 
+        // Guard double-booking meja: meja yang sama di tanggal + slot yang
+        // berdekatan (±2 jam) tidak boleh dibooking dua kali.
+        if (! empty($data['dining_table_id'])) {
+            $slot = substr((string) $data['time_slot'], 0, 5);
+            $clash = Reservation::where('outlet_id', $outletId)
+                ->where('dining_table_id', $data['dining_table_id'])
+                ->whereDate('reservation_date', $data['reservation_date'])
+                ->whereIn('status', ['booked', 'confirmed', 'seated'])
+                ->get()
+                ->first(fn ($r) => abs((int) str_replace(':', '', substr($r->time_slot, 0, 5)) - (int) str_replace(':', '', $slot)) <= 200);
+            if ($clash) {
+                return back()->withErrors(['dining_table_id' => 'Meja sudah dibooking ' . $clash->reservation_number . ' di jam tersebut.']);
+            }
+        }
+
         // Guard overbooking: tamu terbooking ±2 jam >= 2x kapasitas → tolak.
         $slot = substr((string) $data['time_slot'], 0, 5);
         $capacity = DiningTable::where('outlet_id', $outletId)->where('active', true)->sum('capacity');
         $booked = Reservation::where('outlet_id', $outletId)
-            ->where('reservation_date', $data['reservation_date'])
+            ->whereDate('reservation_date', $data['reservation_date'])
             ->whereIn('status', ['booked', 'confirmed'])
             ->get()
             ->filter(fn ($r) => abs((int) str_replace(':', '', substr($r->time_slot, 0, 5)) - (int) str_replace(':', '', $slot)) <= 200)
@@ -234,6 +249,32 @@ class RestaurantController extends Controller
         $data = $request->validate(['status' => 'required|string|in:booked,confirmed,seated,cancelled,no_show,completed']);
         $rsv = Reservation::findOrFail($id);
         $this->authorizeOutlet($rsv->outlet_id);
+
+        // Mesin status: terminal (cancelled/no_show/completed) terkunci;
+        // seated hanya dari booked/confirmed; completed/no_show hanya dari seated.
+        $from = (string) $rsv->status;
+        $to = (string) $data['status'];
+        $terminal = ['cancelled', 'no_show', 'completed'];
+        $allowed = [
+            'booked' => ['confirmed', 'seated', 'cancelled'],
+            'confirmed' => ['seated', 'cancelled'],
+            'seated' => ['completed', 'no_show', 'cancelled'],
+        ];
+        if (in_array($from, $terminal, true) || ! in_array($to, $allowed[$from] ?? [$from], true)) {
+            return back()->withErrors(['status' => "Transisi {$from} → {$to} tidak diizinkan."]);
+        }
+        // Seated di meja yang sama: tolak bila sudah ada sesi open lain.
+        if ($to === 'seated' && $rsv->dining_table_id) {
+            $clash = Reservation::where('outlet_id', $rsv->outlet_id)
+                ->where('dining_table_id', $rsv->dining_table_id)
+                ->whereDate('reservation_date', $rsv->reservation_date)
+                ->where('id', '!=', $rsv->id)
+                ->where('status', 'seated')
+                ->exists();
+            if ($clash) {
+                return back()->withErrors(['dining_table_id' => 'Meja reservasi sedang dipakai reservasi lain.']);
+            }
+        }
         $rsv->update(['status' => $data['status']]);
 
         // Duduki → buka sesi meja otomatis agar alur reservasi → sesi → order tersambung.
@@ -532,6 +573,12 @@ class RestaurantController extends Controller
             'session_id' => 'nullable|integer|exists:table_sessions,id',
             'pin' => 'required|string|max:20',
         ]);
+        // Anti brute-force PIN: max 5x/menit per outlet+IP.
+        $outletKey = (string) ($data['outlet_id'] ?? $data['session_id'] ?? 'x');
+        $throttleKey = 'waiter-pin:' . $outletKey . ':' . $request->ip();
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            return back()->withErrors(['pin' => 'Terlalu banyak percobaan. Coba lagi ' . \Illuminate\Support\Facades\RateLimiter::availableIn($throttleKey) . ' detik.']);
+        }
         $outletId = $data['outlet_id'] ?? null;
         $session = null;
         if (! empty($data['session_id'])) {
@@ -541,8 +588,10 @@ class RestaurantController extends Controller
         $this->authorizeOutlet($outletId);
         $hash = (string) \App\Models\SystemSetting::getValue('waiter_pin_hash', '', (int) $outletId);
         if (! $hash || ! \Illuminate\Support\Facades\Hash::check($data['pin'], $hash)) {
+            \Illuminate\Support\Facades\RateLimiter::hit($throttleKey, 60);
             return back()->withErrors(['pin' => 'PIN salah.']);
         }
+        \Illuminate\Support\Facades\RateLimiter::clear($throttleKey);
         static::waiterUnlock((int) $outletId);
 
         if ($session) {
@@ -630,10 +679,17 @@ class RestaurantController extends Controller
         }
 
         \Illuminate\Support\Facades\DB::transaction(function () use ($material, $data) {
+            $transferNo = 'TRM-' . now()->format('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
             \App\Services\RecipeService::deductMaterial(
                 $material->outlet_id, $material->id, (float) $data['quantity'],
-                'transfer_out', null, 'Transfer ke outlet #'.$data['to_outlet_id']
+                'transfer_out', null, 'Transfer ke outlet #' . $data['to_outlet_id'] . " [{$transferNo}]"
             );
+            \App\Models\IngredientMovement::where('raw_material_id', $material->id)
+                ->where('outlet_id', $material->outlet_id)
+                ->where('reference_type', 'transfer_out')
+                ->whereNull('reference_id')
+                ->latest('id')->limit(1)
+                ->update(['reference_number' => $transferNo]);
             $dest = \App\Models\RawMaterial::where('outlet_id', $data['to_outlet_id'])
                 ->where('code', $material->code)->first();
             if (! $dest) {
@@ -650,6 +706,7 @@ class RestaurantController extends Controller
                 'quantity' => (float) $data['quantity'],
                 'balance_after' => (float) $dest->fresh()->current_stock,
                 'reference_type' => 'transfer',
+                'reference_number' => $transferNo,
                 'notes' => 'Transfer dari outlet #'.$material->outlet_id.' ('.$material->code.')',
                 'created_by' => auth()->id(),
             ]);
@@ -684,6 +741,8 @@ class RestaurantController extends Controller
                 'status' => 'available',
             ]);
             $material->increment('current_stock', $data['quantity']);
+            // Harga beli terakhir menjadi acuan food cost berikutnya.
+            $material->update(['cost_per_unit' => $data['unit_cost']]);
             \App\Models\IngredientMovement::create([
                 'raw_material_id' => $material->id,
                 'outlet_id' => $material->outlet_id,

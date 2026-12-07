@@ -36,10 +36,11 @@ class JournalService
      *   yang sama persis agar neto konsisten.
      */
     /**
-     * HPP satuan: resep aktif > harga pokok produk.
+     * HPP per unit: resep aktif > harga pokok produk.
      * Single source of truth = BOM; cost_price hanya fallback.
+     * Public agar checkout bisa snapshot HPP saat item dibuat.
      */
-    protected static function resolveUnitCost(?Product $product): float
+    public static function resolveUnitCost(?Product $product): float
     {
         if ($product) {
             $headers = $product->relationLoaded('recipeHeaders')
@@ -62,13 +63,33 @@ class JournalService
         return 0.0;
     }
 
+    /**
+     * Post journal saat order completed.
+     * Debit: Piutang Usaha (= total tagihan)    Credit: Pendapatan (= total − tip)
+     * Debit: HPP (snapshot resep saat jual)     Credit: Persediaan
+     * Tambahan bila ada: Titipan Tip (liabilitas), Deposit Pelanggan (pelunasan).
+     *
+     * KONVENSI AKUNTANSI (jangan diubah tanpa restatement):
+     * - Metode NETO: pendapatan dicatat sebesar total_amount dikurangi tip
+     *   (tip bukan pendapatan resto). Diskon TIDAK dijurnal terpisah karena
+     *   sudah neto di total — menjurnalnya lagi akan menghitung diskon 2x.
+     *   Rincian diskon tetap terlacak di order_items/order.
+     * - Piutang = total_amount persis (utang pelanggan yang sebenarnya),
+     *   tidak pernah negatif. Order Rp 0 (gratis/diskon 100%) hanya
+     *   menjurnal HPP bila ada.
+     * - HPP memakai snapshot unit_cost saat item dibuat (historis benar),
+     *   fallback ke resep aktif, terakhir ke harga pokok produk.
+     * - Semua jurnal turunan (cancel/split/return) memakai mirror terbalik
+     *   yang sama persis agar neto konsisten.
+     */
     public static function postOrderRevenue(Order $order): ?JournalEntry
     {
         $arAccount = static::getAccount('1-1100', 'Piutang Usaha');
         $revenueAccount = static::getAccount('4-1000', 'Pendapatan Penjualan');
         $cogsAccount = static::getAccount('5-1000', 'HPP');
         $inventoryAccount = static::getAccount('1-1300', 'Persediaan');
-        $discAccount = static::getAccount('4-1100', 'Diskon Penjualan');
+        $tipAccount = static::getAccount('2-5000', 'Titipan Tip Karyawan');
+        $depositAccount = static::getAccount('2-4000', 'Deposit Pelanggan');
 
         if (! $revenueAccount) {
             Log::warning('Journal: revenue account not found');
@@ -77,28 +98,37 @@ class JournalService
         }
 
         $items = [];
-        $totalRevenue = $order->total_amount;
-        $totalDiscount = $order->discount_amount ?? 0;
+        $totalRevenue = round((float) $order->total_amount - (float) ($order->tip_amount ?? 0), 2);
+        $totalTip = round((float) ($order->tip_amount ?? 0), 2);
+        $depositUsed = round((float) ($order->deposit_amount ?? 0), 2);
         $totalCOGS = 0;
 
         $order->loadMissing('orderItems.product.recipeHeaders.versions');
         foreach ($order->orderItems as $item) {
-            $cost = static::resolveUnitCost($item->product) * $item->quantity;
-            $totalCOGS += $cost;
+            $cost = (float) ($item->unit_cost ?? static::resolveUnitCost($item->product));
+            $totalCOGS += round($cost * (float) $item->quantity, 2);
         }
 
-        // Piutang / Kas
-        if ($arAccount) {
-            $items[] = ['account_id' => $arAccount->id, 'debit' => $totalRevenue - $totalDiscount, 'credit' => 0, 'description' => 'Piutang penjualan'];
+        // Piutang = total tagihan persis (tidak pernah negatif).
+        if ($arAccount && (float) $order->total_amount > 0) {
+            $items[] = ['account_id' => $arAccount->id, 'debit' => (float) $order->total_amount, 'credit' => 0, 'description' => 'Piutang penjualan'];
         }
 
-        // Diskon
-        if ($totalDiscount > 0 && $discAccount) {
-            $items[] = ['account_id' => $discAccount->id, 'debit' => $totalDiscount, 'credit' => 0, 'description' => 'Diskon penjualan'];
+        // Pendapatan neto (di luar tip).
+        if ($totalRevenue > 0) {
+            $items[] = ['account_id' => $revenueAccount->id, 'debit' => 0, 'credit' => $totalRevenue, 'description' => 'Pendapatan penjualan'];
         }
 
-        // Pendapatan
-        $items[] = ['account_id' => $revenueAccount->id, 'debit' => 0, 'credit' => $totalRevenue, 'description' => 'Pendapatan penjualan'];
+        // Tip = titipan, bukan pendapatan.
+        if ($totalTip > 0 && $tipAccount) {
+            $items[] = ['account_id' => $tipAccount->id, 'debit' => 0, 'credit' => $totalTip, 'description' => 'Titipan tip karyawan'];
+        }
+
+        // Deposit melunasi piutang.
+        if ($depositUsed > 0 && $depositAccount && $arAccount) {
+            $items[] = ['account_id' => $depositAccount->id, 'debit' => $depositUsed, 'credit' => 0, 'description' => 'Pakai deposit pelanggan'];
+            $items[] = ['account_id' => $arAccount->id, 'debit' => 0, 'credit' => $depositUsed, 'description' => 'Pelunasan via deposit'];
+        }
 
         // HPP
         if ($totalCOGS > 0 && $cogsAccount && $inventoryAccount) {
@@ -106,12 +136,17 @@ class JournalService
             $items[] = ['account_id' => $inventoryAccount->id, 'debit' => 0, 'credit' => $totalCOGS, 'description' => 'Keluar persediaan'];
         }
 
+        if (empty($items)) {
+            return null;
+        }
+
         return static::createJournal($order->created_at, $items, 'order', $order->id, "Penjualan #{$order->order_number}");
     }
 
     /**
      * Reverse journal saat order dicancel.
-     * Reverse dari postOrderRevenue — balik semua debit/credit.
+     * Mirror persis postOrderRevenue — hanya bila jurnal aslinya ada
+     * (order pending yang belum posting tidak menghasilkan jurnal hantu).
      */
     public static function reverseOrderRevenue(Order $order): ?JournalEntry
     {
@@ -119,7 +154,8 @@ class JournalService
         $revenueAccount = static::getAccount('4-1000', 'Pendapatan Penjualan');
         $cogsAccount = static::getAccount('5-1000', 'HPP');
         $inventoryAccount = static::getAccount('1-1300', 'Persediaan');
-        $discAccount = static::getAccount('4-1100', 'Diskon Penjualan');
+        $tipAccount = static::getAccount('2-5000', 'Titipan Tip Karyawan');
+        $depositAccount = static::getAccount('2-4000', 'Deposit Pelanggan');
 
         if (! $revenueAccount) {
             Log::warning('Journal reverse: revenue account not found');
@@ -127,29 +163,45 @@ class JournalService
             return null;
         }
 
+        // Tanpa jurnal asli: tidak ada yang perlu dibalik (anti hantu).
+        $hasOriginal = JournalEntry::where('reference_type', 'order')
+            ->where('reference_id', $order->id)->exists();
+        if (! $hasOriginal) {
+            return null;
+        }
+
         $items = [];
-        $totalRevenue = $order->total_amount;
-        $totalDiscount = $order->discount_amount ?? 0;
+        $totalRevenue = round((float) $order->total_amount - (float) ($order->tip_amount ?? 0), 2);
+        $totalTip = round((float) ($order->tip_amount ?? 0), 2);
+        $depositUsed = round((float) ($order->deposit_amount ?? 0), 2);
         $totalCOGS = 0;
 
         $order->loadMissing('orderItems.product.recipeHeaders.versions');
         foreach ($order->orderItems as $item) {
-            $cost = static::resolveUnitCost($item->product) * $item->quantity;
-            $totalCOGS += $cost;
+            $cost = (float) ($item->unit_cost ?? static::resolveUnitCost($item->product));
+            $totalCOGS += round($cost * (float) $item->quantity, 2);
         }
 
         // Reverse Piutang / Kas → credit (dulu debit)
-        if ($arAccount) {
-            $items[] = ['account_id' => $arAccount->id, 'debit' => 0, 'credit' => $totalRevenue - $totalDiscount, 'description' => 'Pembatalan piutang penjualan'];
-        }
-
-        // Reverse Diskon → credit (dulu debit)
-        if ($totalDiscount > 0 && $discAccount) {
-            $items[] = ['account_id' => $discAccount->id, 'debit' => 0, 'credit' => $totalDiscount, 'description' => 'Pembatalan diskon penjualan'];
+        if ($arAccount && (float) $order->total_amount > 0) {
+            $items[] = ['account_id' => $arAccount->id, 'debit' => 0, 'credit' => (float) $order->total_amount, 'description' => 'Pembatalan piutang penjualan'];
         }
 
         // Reverse Pendapatan → debit (dulu credit)
-        $items[] = ['account_id' => $revenueAccount->id, 'debit' => $totalRevenue, 'credit' => 0, 'description' => 'Pembatalan pendapatan penjualan'];
+        if ($totalRevenue > 0) {
+            $items[] = ['account_id' => $revenueAccount->id, 'debit' => $totalRevenue, 'credit' => 0, 'description' => 'Pembatalan pendapatan penjualan'];
+        }
+
+        // Reverse Titipan tip → debit (dulu credit)
+        if ($totalTip > 0 && $tipAccount) {
+            $items[] = ['account_id' => $tipAccount->id, 'debit' => $totalTip, 'credit' => 0, 'description' => 'Pembatalan titipan tip'];
+        }
+
+        // Reverse pakai deposit → balik (dulu Dr Deposit / Cr AR)
+        if ($depositUsed > 0 && $depositAccount && $arAccount) {
+            $items[] = ['account_id' => $arAccount->id, 'debit' => $depositUsed, 'credit' => 0, 'description' => 'Batal pakai deposit'];
+            $items[] = ['account_id' => $depositAccount->id, 'debit' => 0, 'credit' => $depositUsed, 'description' => 'Kembali deposit pelanggan'];
+        }
 
         // Reverse HPP → credit (dulu debit), Persediaan → debit (dulu credit)
         if ($totalCOGS > 0 && $cogsAccount && $inventoryAccount) {
@@ -157,7 +209,19 @@ class JournalService
             $items[] = ['account_id' => $inventoryAccount->id, 'debit' => $totalCOGS, 'credit' => 0, 'description' => 'Kembali persediaan'];
         }
 
-        return static::createJournal(now(), $items, 'order_cancel', $order->id, "Pembatalan order #{$order->order_number}");
+        if (empty($items)) {
+            return null;
+        }
+
+        $mirror = static::createJournal(now(), $items, 'order_cancel', $order->id, "Pembatalan order #{$order->order_number}");
+        if ($mirror) {
+            JournalEntry::where('reference_type', 'order')
+                ->where('reference_id', $order->id)
+                ->where('status', '!=', 'voided')
+                ->update(['status' => 'voided']);
+        }
+
+        return $mirror;
     }
 
     /**
@@ -173,7 +237,6 @@ class JournalService
         $revenueAccount = static::getAccount('4-1000', 'Pendapatan Penjualan');
         $cogsAccount = static::getAccount('5-1000', 'HPP');
         $inventoryAccount = static::getAccount('1-1300', 'Persediaan');
-        $discAccount = static::getAccount('4-1100', 'Diskon Penjualan');
 
         if (! $revenueAccount) {
             Log::warning('Journal: revenue account not found');
@@ -183,24 +246,22 @@ class JournalService
 
         $items = [];
         $totalRevenue = (float) $child->total_amount;
-        $totalDiscount = (float) ($child->discount_amount ?? 0);
         $totalCOGS = 0;
 
         $child->loadMissing('orderItems.product.recipeHeaders.versions');
         foreach ($child->orderItems as $item) {
-            $totalCOGS += (static::resolveUnitCost($item->product) * $item->quantity);
+            $cost = (float) ($item->unit_cost ?? static::resolveUnitCost($item->product));
+            $totalCOGS += round($cost * (float) $item->quantity, 2);
         }
 
         // Reverse dari postOrderRevenue — balik semua debit/credit.
-        if ($arAccount) {
-            $items[] = ['account_id' => $arAccount->id, 'debit' => 0, 'credit' => $totalRevenue - $totalDiscount, 'description' => 'Split bill — pindah piutang'];
+        if ($arAccount && $totalRevenue > 0) {
+            $items[] = ['account_id' => $arAccount->id, 'debit' => 0, 'credit' => $totalRevenue, 'description' => 'Split bill — pindah piutang'];
         }
 
-        if ($totalDiscount > 0 && $discAccount) {
-            $items[] = ['account_id' => $discAccount->id, 'debit' => 0, 'credit' => $totalDiscount, 'description' => 'Split bill — pindah diskon'];
+        if ($totalRevenue > 0) {
+            $items[] = ['account_id' => $revenueAccount->id, 'debit' => $totalRevenue, 'credit' => 0, 'description' => 'Split bill — pindah pendapatan'];
         }
-
-        $items[] = ['account_id' => $revenueAccount->id, 'debit' => $totalRevenue, 'credit' => 0, 'description' => 'Split bill — pindah pendapatan'];
 
         if ($totalCOGS > 0 && $cogsAccount && $inventoryAccount) {
             $items[] = ['account_id' => $cogsAccount->id, 'debit' => 0, 'credit' => $totalCOGS, 'description' => 'Split bill — pindah HPP'];
@@ -212,7 +273,7 @@ class JournalService
 
     /**
      * Post journal saat payment diterima.
-     * Debit: Kas    Credit: Piutang Usaha
+     * Debit: Kas (neto setelah kembalian)    Credit: Piutang Usaha
      */
     public static function postPaymentReceived(Payment $payment): ?JournalEntry
     {
@@ -225,11 +286,18 @@ class JournalService
             return null;
         }
 
-        $items = [];
-        $items[] = ['account_id' => $cashAccount->id, 'debit' => $payment->amount, 'credit' => 0, 'description' => 'Penerimaan pembayaran'];
+        // Kembalian tunai langsung keluar lagi — yang tercatat hanya kas bersih.
+        $net = round((float) $payment->amount - (float) ($payment->change_amount ?? 0), 2);
 
-        if ($arAccount) {
-            $items[] = ['account_id' => $arAccount->id, 'debit' => 0, 'credit' => $payment->amount, 'description' => 'Pelunasan piutang'];
+        $items = [];
+        $items[] = ['account_id' => $cashAccount->id, 'debit' => max(0, $net), 'credit' => 0, 'description' => 'Penerimaan pembayaran'];
+
+        if ($arAccount && $net > 0) {
+            $items[] = ['account_id' => $arAccount->id, 'debit' => 0, 'credit' => $net, 'description' => 'Pelunasan piutang'];
+        }
+
+        if (empty($items) || $net <= 0) {
+            return null;
         }
 
         return static::createJournal($payment->created_at, $items, 'payment', $payment->id, "Pembayaran order #{$payment->order?->order_number}");
@@ -237,7 +305,8 @@ class JournalService
 
     /**
      * Reverse journal saat payment direfund karena order dicancel.
-     * Reverse dari postPaymentReceived — balik debit/credit.
+     * Reverse dari postPaymentReceived — balik debit/credit, pakai kas NETO.
+     * Dilewati bila jurnal aslinya tidak ada (anti hantu).
      */
     public static function reversePaymentReceived(Payment $payment): ?JournalEntry
     {
@@ -250,22 +319,53 @@ class JournalService
             return null;
         }
 
-        $items = [];
-        $items[] = ['account_id' => $cashAccount->id, 'debit' => 0, 'credit' => $payment->amount, 'description' => 'Refund pembayaran'];
-
-        if ($arAccount) {
-            $items[] = ['account_id' => $arAccount->id, 'debit' => $payment->amount, 'credit' => 0, 'description' => 'Kembali piutang'];
+        $hasOriginal = JournalEntry::where('reference_type', 'payment')
+            ->where('reference_id', $payment->id)->exists();
+        if (! $hasOriginal) {
+            return null;
+        }
+        $alreadyReversed = JournalEntry::where('reference_type', 'payment_refund')
+            ->where('reference_id', $payment->id)
+            ->where('status', '!=', 'voided')->exists();
+        if ($alreadyReversed) {
+            return null;
         }
 
-        return static::createJournal(now(), $items, 'payment_refund', $payment->id, "Refund pembayaran order #{$payment->order?->order_number}");
+        $net = round((float) $payment->amount - (float) ($payment->change_amount ?? 0), 2);
+        if ($net <= 0) {
+            return null;
+        }
+
+        $items = [];
+        $items[] = ['account_id' => $cashAccount->id, 'debit' => 0, 'credit' => $net, 'description' => 'Refund pembayaran'];
+
+        if ($arAccount) {
+            $items[] = ['account_id' => $arAccount->id, 'debit' => $net, 'credit' => 0, 'description' => 'Kembali piutang'];
+        }
+
+        $mirror = static::createJournal(now(), $items, 'payment_refund', $payment->id, "Refund pembayaran order #{$payment->order?->order_number}");
+        if ($mirror) {
+            JournalEntry::where('reference_type', 'payment')
+                ->where('reference_id', $payment->id)
+                ->where('status', '!=', 'voided')
+                ->update(['status' => 'voided']);
+        }
+
+        return $mirror;
     }
 
     /**
      * Post journal saat expense dibuat.
      * Debit: Beban    Credit: Kas
+     * Idempoten per ('expense', id) — aman dipanggil ulang.
      */
     public static function postExpense(Expense $expense): ?JournalEntry
     {
+        $existing = JournalEntry::where('reference_type', 'expense')->where('reference_id', $expense->id)->exists();
+        if ($existing || (float) $expense->amount <= 0) {
+            return null;
+        }
+
         $categoryMap = [
             'operasional' => '5-2000', 'utilities' => '5-3000', 'sewa' => '5-4000',
             'gaji' => '5-5000', 'marketing' => '5-6000', 'maintenance' => '5-7000',
@@ -294,6 +394,52 @@ class JournalService
     }
 
     /**
+     * Balik jurnal expense (ubah/hapus): mirror persis dengan nilai lama,
+     * lalu tandai jurnal asli void agar boleh diposting ulang.
+     * Idempoten per ('expense_reverse', id).
+     */
+    public static function reverseExpense(Expense $expense, ?array $old = null): ?JournalEntry
+    {
+        $old = $old ?? $expense->getOriginal();
+        $amount = (float) ($old['amount'] ?? $expense->amount);
+        if ($amount <= 0) {
+            return null;
+        }
+        $existing = JournalEntry::where('reference_type', 'expense_reverse')->where('reference_id', $expense->id)->exists();
+        if ($existing) {
+            return null;
+        }
+
+        $categoryMap = [
+            'operasional' => '5-2000', 'utilities' => '5-3000', 'sewa' => '5-4000',
+            'gaji' => '5-5000', 'marketing' => '5-6000', 'maintenance' => '5-7000',
+            'lainnya' => '5-8000',
+        ];
+        $expenseCode = $categoryMap[$old['category'] ?? $expense->category] ?? '5-8000';
+        $expenseAccount = Account::where('code', $expenseCode)->first()
+            ?? static::getAccount('5-2000', 'Beban Operasional');
+        $cashAccount = static::getAccount('1-1000', 'Kas');
+
+        if (! $expenseAccount || ! $cashAccount) {
+            return null;
+        }
+
+        $reversed = static::createJournal(now(), [
+            ['account_id' => $expenseAccount->id, 'debit' => 0, 'credit' => $amount, 'description' => 'Koreksi beban: '.($old['description'] ?? '')],
+            ['account_id' => $cashAccount->id, 'debit' => $amount, 'credit' => 0, 'description' => 'Kembali kas koreksi beban'],
+        ], 'expense_reverse', $expense->id, "Koreksi beban #{$expense->id}");
+
+        if ($reversed) {
+            JournalEntry::where('reference_type', 'expense')
+                ->where('reference_id', $expense->id)
+                ->where('status', '!=', 'voided')
+                ->update(['status' => 'voided']);
+        }
+
+        return $reversed;
+    }
+
+    /**
      * Post journal saat retur penjualan (customer return) selesai.
      * Reverse pendapatan & HPP sesuai nilai retur.
      */
@@ -313,9 +459,25 @@ class JournalService
         $totalRefund = $retur->total_amount;
         $totalCOGS = 0;
 
-        $retur->loadMissing('returnItems.product.recipeHeaders.versions');
+        $retur->loadMissing(['returnItems.product.recipeHeaders.versions', 'returnItems.orderItem', 'order.orderItems']);
+        $orderCosts = [];
+        if ($retur->order) {
+            foreach ($retur->order->orderItems as $oi) {
+                // Snapshot historis (tetap benar walau resep berubah kemudian).
+                if (! isset($orderCosts[(int) $oi->product_id]) || (float) ($oi->unit_cost ?? 0) > 0) {
+                    $orderCosts[(int) $oi->product_id] = (float) ($oi->unit_cost ?? 0);
+                }
+            }
+        }
         foreach ($retur->returnItems as $item) {
-            $totalCOGS += static::resolveUnitCost($item->product) * $item->quantity;
+            $unitCost = (float) ($item->orderItem->unit_cost ?? 0);
+            if ($unitCost <= 0) {
+                $unitCost = (float) ($orderCosts[(int) $item->product_id] ?? 0);
+            }
+            if ($unitCost <= 0) {
+                $unitCost = static::resolveUnitCost($item->product);
+            }
+            $totalCOGS += round($unitCost * (float) $item->quantity, 2);
         }
 
         $items = [
@@ -332,6 +494,65 @@ class JournalService
         }
 
         return static::createJournal(now(), $items, 'return', $retur->id, "Retur #{$retur->return_number}");
+    }
+
+    /**
+     * Post journal saat deposit pelanggan dipakai manual (di luar order).
+     * Untuk pemakaian via checkout, jurnalnya sudah termasuk postOrderRevenue
+     * (satu paket, idempoten) — jangan panggil ganda.
+     * Debit: Deposit Pelanggan    Credit: Piutang Usaha
+     */
+    public static function postDepositUse(\App\Models\CustomerDeposit $log): ?JournalEntry
+    {
+        $depositAccount = static::getAccount('2-4000', 'Deposit Pelanggan');
+        $arAccount = static::getAccount('1-1100', 'Piutang Usaha');
+
+        if (! $depositAccount || ! $arAccount || (float) $log->amount <= 0) {
+            return null;
+        }
+
+        return static::createJournal($log->created_at ?? now(), [
+            ['account_id' => $depositAccount->id, 'debit' => (float) $log->amount, 'credit' => 0, 'description' => 'Pakai deposit pelanggan'],
+            ['account_id' => $arAccount->id, 'debit' => 0, 'credit' => (float) $log->amount, 'description' => 'Pelunasan via deposit'],
+        ], 'customer_deposit', $log->id, "Pakai deposit #{$log->id}");
+    }
+
+    /**
+     * Post journal saat topup deposit (uang titipan masuk).
+     * Debit: Kas    Credit: Deposit Pelanggan
+     */
+    public static function postDepositTopup(\App\Models\CustomerDeposit $log): ?JournalEntry
+    {
+        $cashAccount = static::getAccount('1-1000', 'Kas');
+        $depositAccount = static::getAccount('2-4000', 'Deposit Pelanggan');
+
+        if (! $cashAccount || ! $depositAccount || (float) $log->amount <= 0) {
+            return null;
+        }
+
+        return static::createJournal($log->created_at ?? now(), [
+            ['account_id' => $cashAccount->id, 'debit' => (float) $log->amount, 'credit' => 0, 'description' => 'Terima titipan deposit'],
+            ['account_id' => $depositAccount->id, 'debit' => 0, 'credit' => (float) $log->amount, 'description' => 'Hutang deposit pelanggan'],
+        ], 'customer_deposit', $log->id, "Topup deposit #{$log->id}");
+    }
+
+    /**
+     * Post journal saat deposit di-refund tunai.
+     * Debit: Deposit Pelanggan    Credit: Kas
+     */
+    public static function postDepositRefund(\App\Models\CustomerDeposit $log): ?JournalEntry
+    {
+        $cashAccount = static::getAccount('1-1000', 'Kas');
+        $depositAccount = static::getAccount('2-4000', 'Deposit Pelanggan');
+
+        if (! $cashAccount || ! $depositAccount || (float) $log->amount <= 0) {
+            return null;
+        }
+
+        return static::createJournal($log->created_at ?? now(), [
+            ['account_id' => $depositAccount->id, 'debit' => (float) $log->amount, 'credit' => 0, 'description' => 'Refund deposit pelanggan'],
+            ['account_id' => $cashAccount->id, 'debit' => 0, 'credit' => (float) $log->amount, 'description' => 'Kas keluar refund deposit'],
+        ], 'customer_deposit', $log->id, "Refund deposit #{$log->id}");
     }
 
     /**
@@ -382,8 +603,11 @@ class JournalService
         }
 
         // Idempotency: jangan posting dua kali untuk referensi yang sama.
+        // Jurnal yang sudah void TIDAK dihitung (boleh diposting ulang,
+        // mis. koreksi expense) — void = pembatalan eksplisit.
         $existing = JournalEntry::where('reference_type', $refType)
             ->where('reference_id', $refId)
+            ->where('status', '!=', 'voided')
             ->first();
         if ($existing) {
             return $existing;
@@ -397,6 +621,7 @@ class JournalService
                     // Double-check idempotency di dalam transaksi (anti-race).
                     $existing = JournalEntry::where('reference_type', $refType)
                         ->where('reference_id', $refId)
+                        ->where('status', '!=', 'voided')
                         ->lockForUpdate()
                         ->first();
                     if ($existing) {
@@ -485,6 +710,8 @@ class JournalService
             ['2-1000', 'Hutang Usaha', 'liability'],
             ['2-2000', 'Hutang Bank', 'liability'],
             ['2-3000', 'Pendapatan Diterima Dimuka', 'liability'],
+            ['2-4000', 'Deposit Pelanggan', 'liability'],
+            ['2-5000', 'Titipan Tip Karyawan', 'liability'],
 
             // Ekuitas (3-)
             ['3-1000', 'Modal Pemilik', 'equity'],

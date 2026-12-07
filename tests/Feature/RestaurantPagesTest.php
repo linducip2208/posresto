@@ -104,11 +104,11 @@ class RestaurantPagesTest extends TestCase
                 'item_notes' => 'Pedas pisah',
                 'modifiers' => [['modifier_option_id' => $opt->id, 'quantity' => 1]],
             ]],
-            'payments' => [['payment_method_id' => $pm->id, 'amount' => 24150]],
+            'payments' => [['payment_method_id' => $pm->id, 'amount' => 26150]],
         ], $owner->id);
 
-        // 20000 + 3000 modifier = 23000; service 5% = 1150; total 24150.
-        $this->assertEquals(24150, (float) $order->total_amount);
+        // 20000 + 3000 modifier = 23000; service 5% = 1150; tip 2000 ditagih → total 26150.
+        $this->assertEquals(26150, (float) $order->total_amount);
         $this->assertEquals(1150, (float) $order->service_charge_amount);
         $this->assertEquals(2000, (float) $order->tip_amount);
         $this->assertEquals('dine_in', $order->order_channel);

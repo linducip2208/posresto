@@ -11,6 +11,7 @@ use App\Models\Outlet;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\PurchaseOrder;
+use Illuminate\Validation\ValidationException;
 use App\Models\PurchaseRequisition;
 use App\Models\RawMaterial;
 use App\Models\SerialNumber;
@@ -667,69 +668,107 @@ class SupplyController extends Controller
             'product_variant_id' => 'nullable|exists:product_variants,id',
             'outlet_id' => 'required|exists:outlets,id',
             'quantity' => 'required|integer|min:1|max:100000',
-            'unit_cost' => 'required|numeric|min:0',
             'reason' => 'required|in:' . implode(',', self::WRITEOFF_REASONS),
             'notes' => 'nullable|string|max:1000',
         ]);
         $this->authorizeOutlet($data['outlet_id'] ?? null);
 
-        DB::transaction(function () use ($data) {
+        $record = DB::transaction(function () use ($data) {
             $prefix = 'WO-' . now()->format('Ymd') . '-';
             $last = WriteOff::where('writeoff_number', 'like', $prefix . '%')->orderByDesc('writeoff_number')->value('writeoff_number');
             $seq = $last ? ((int) substr($last, -4) + 1) : 1;
 
-            $record = WriteOff::create($data + [
+            // Harga pokok SELALU dari server (anti mark-up/mark-down manual),
+            // stok dicek agar tidak minus.
+            $product = Product::whereKey($data['product_id'])->lockForUpdate()->firstOrFail();
+            $variant = null;
+            if (! empty($data['product_variant_id'])) {
+                $variant = ProductVariant::whereKey($data['product_variant_id'])->where('product_id', $product->id)->lockForUpdate()->firstOrFail();
+                $available = (int) $variant->current_stock;
+                $unitCost = (float) ($variant->cost_price ?? $product->cost_price ?? 0);
+            } else {
+                $available = (int) $product->current_stock;
+                $unitCost = (float) ($product->cost_price ?? 0);
+            }
+            if ($available < (int) $data['quantity']) {
+                throw ValidationException::withMessages(['quantity' => 'Stok tidak cukup (sisa ' . $available . ').']);
+            }
+
+            return WriteOff::create($data + [
                 'writeoff_number' => $prefix . str_pad((string) $seq, 4, '0', STR_PAD_LEFT),
                 'user_id' => auth()->id(),
-                'total_loss' => (float) $data['unit_cost'] * (int) $data['quantity'],
+                'unit_cost' => $unitCost,
+                'total_loss' => round($unitCost * (int) $data['quantity'], 2),
+                'status' => 'pending',
             ]);
+        });
 
-            if ($record->product_variant_id) {
-                ProductVariant::whereKey($record->product_variant_id)->decrement('current_stock', $record->quantity);
+        return redirect('/app/stock-opnames')->with('success', 'Write-off ' . $record->writeoff_number . ' dicatat — menunggu approval manager.');
+    }
+
+    public function writeoffApprove(Request $request, WriteOff $writeoff)
+    {
+        $this->need('edit-inventori');
+        $this->authorizeOutlet($writeoff->outlet_id);
+
+        if ($writeoff->status !== 'pending') {
+            return back()->withErrors(['writeoff' => 'Hanya write-off pending yang bisa disetujui.']);
+        }
+
+        DB::transaction(function () use ($writeoff) {
+            $locked = WriteOff::whereKey($writeoff->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status !== 'pending') {
+                return;
+            }
+
+            if ($locked->product_variant_id) {
+                $variant = ProductVariant::whereKey($locked->product_variant_id)->lockForUpdate()->firstOrFail();
+                if ((int) $variant->current_stock < (int) $locked->quantity) {
+                    throw ValidationException::withMessages(['quantity' => 'Stok varian tidak cukup (sisa ' . (int) $variant->current_stock . ').']);
+                }
+                $variant->decrement('current_stock', $locked->quantity);
             } else {
-                Product::whereKey($record->product_id)->decrement('current_stock', $record->quantity);
+                $product = Product::whereKey($locked->product_id)->lockForUpdate()->firstOrFail();
+                if ((int) $product->current_stock < (int) $locked->quantity) {
+                    throw ValidationException::withMessages(['quantity' => 'Stok tidak cukup (sisa ' . (int) $product->current_stock . ').']);
+                }
+                $product->decrement('current_stock', $locked->quantity);
             }
 
             StockMovement::create([
-                'product_id' => $record->product_id,
-                'product_variant_id' => $record->product_variant_id,
-                'outlet_id' => $record->outlet_id,
+                'product_id' => $locked->product_id,
+                'product_variant_id' => $locked->product_variant_id,
+                'outlet_id' => $locked->outlet_id,
                 'type' => 'adjustment',
-                'quantity' => -$record->quantity,
+                'quantity' => -$locked->quantity,
                 'reference_type' => 'writeoff',
-                'reference_id' => $record->id,
-                'notes' => 'Write-off: ' . $record->writeoff_number,
+                'reference_id' => $locked->id,
+                'notes' => 'Write-off: ' . $locked->writeoff_number,
             ]);
 
             $expenseAccount = Account::firstOrCreate(
                 ['code' => '5-9000'],
                 ['name' => 'Beban Write-Off', 'type' => 'expense', 'normal_balance' => 'debit', 'active' => true]
             );
-            $inventoryAccount = Account::firstOrCreate(
-                ['code' => '1-1300'],
-                ['name' => 'Persediaan', 'type' => 'asset', 'normal_balance' => 'debit', 'active' => true]
-            );
 
             $journal = JournalEntry::create([
                 'journal_number' => JournalEntry::generateNextNumber(true),
                 'journal_date' => today(),
                 'reference_type' => 'writeoff',
-                'reference_id' => $record->id,
-                'description' => 'Write-Off: ' . $record->writeoff_number,
+                'reference_id' => $locked->id,
+                'description' => 'Write-off: ' . $locked->writeoff_number,
                 'status' => 'posted',
                 'posted_at' => now(),
             ]);
-            $journal->items()->create([
-                'account_id' => $expenseAccount->id, 'debit' => $record->total_loss,
-                'credit' => 0, 'description' => 'Beban write-off barang',
+            $journal->items()->createMany([
+                ['account_id' => $expenseAccount->id, 'debit' => $locked->total_loss, 'credit' => 0, 'description' => 'Beban write-off barang'],
+                ['account_id' => Account::firstOrCreate(['code' => '1-1300'], ['name' => 'Persediaan', 'type' => 'asset', 'normal_balance' => 'debit', 'active' => true])->id, 'debit' => 0, 'credit' => $locked->total_loss, 'description' => 'Pengurangan persediaan'],
             ]);
-            $journal->items()->create([
-                'account_id' => $inventoryAccount->id, 'debit' => 0,
-                'credit' => $record->total_loss, 'description' => 'Pengurangan persediaan',
-            ]);
+
+            $locked->update(['status' => 'approved', 'approved_by' => auth()->id(), 'approved_at' => now()]);
         });
 
-        return redirect('/app/stock-adjustments')->with('success', 'Write-off dicatat (stok, mutasi, dan jurnal terposting).');
+        return back()->with('success', 'Write-off disetujui & stok dikurangi.');
     }
 
     public const BIN_ZONES = ['Depan', 'Belakang', 'Atas', 'Gudang'];

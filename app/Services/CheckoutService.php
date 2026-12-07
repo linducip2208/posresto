@@ -374,12 +374,23 @@ class CheckoutService
             $taxable = max(0, $subtotal - $totalDiscount);
             $taxAmount = round($taxable * $taxPercent / 100, 2);
             $serviceChargeAmount = round($taxable * $serviceChargePercent / 100, 2);
-            $totalAmount = round($taxable + $taxAmount + $serviceChargeAmount + $deliveryFee, 2);
+            // Tip ditagih ke tamu (masuk total) — dicatat terpisah sebagai titipan, bukan pendapatan.
+            $totalAmount = round($taxable + $taxAmount + $serviceChargeAmount + $deliveryFee + $tipAmount, 2);
 
             $payments = collect($paymentsInput)->map(fn ($p) => [
                 'payment_method_id' => (int) ($p['payment_method_id'] ?? 0),
                 'amount' => (float) ($p['amount'] ?? 0),
             ])->values();
+            // Metode bayar wajib ada & aktif (anti ID metode ngawur/nonaktif).
+            if ($payments->isNotEmpty()) {
+                $methodIds = $payments->pluck('payment_method_id')->unique()->values()->all();
+                $validMethods = \App\Models\PaymentMethod::whereIn('id', $methodIds)->where('active', true)->pluck('id')->all();
+                foreach ($methodIds as $mid) {
+                    if (! in_array($mid, $validMethods, true)) {
+                        throw ValidationException::withMessages(['payments' => 'Metode pembayaran tidak valid atau nonaktif.']);
+                    }
+                }
+            }
             foreach ($payments as $p) {
                 if ($p['payment_method_id'] <= 0 || $p['amount'] < 0) {
                     throw ValidationException::withMessages(['payments' => 'Pembayaran tidak valid.']);
@@ -419,6 +430,7 @@ class CheckoutService
                 'tax_amount' => $taxAmount,
                 'service_charge_amount' => $serviceChargeAmount,
                 'tip_amount' => $tipAmount,
+                'delivery_fee' => $deliveryFee,
                 'total_amount' => $totalAmount,
                 'deposit_amount' => $deposit,
                 'remaining_amount' => max(0, $totalAmount - $totalPaid - $deposit),
@@ -446,6 +458,8 @@ class CheckoutService
                     'discount_percent' => $line['discount_percent'],
                     'discount_amount' => $line['discount_amount'],
                     'subtotal' => $line['subtotal'],
+                    // Snapshot HPP saat jual — jurnal historis tetap benar walau resep berubah.
+                    'unit_cost' => round((float) \App\Services\JournalService::resolveUnitCost($product), 2),
                     'serial_number' => implode(',', $line['serial_numbers']),
                     'item_notes' => $line['item_notes'],
                     'production_status' => 'new',
@@ -468,12 +482,15 @@ class CheckoutService
                     ]);
                 }
 
-                // Tandai serial terjual
+                // Tandai serial terjual — kondisional atomik: bila sudah
+                // diambil transaksi paralel, affected < count → tolak.
                 $warrantyMonths = (int) ($product->warranty_months ?? 0);
+                $marked = 0;
                 foreach ($line['serial_numbers'] as $sn) {
-                    SerialNumber::where('product_id', $line['product_id'])
+                    $marked += (int) SerialNumber::where('product_id', $line['product_id'])
                         ->where('serial_number', $sn)
                         ->where('status', 'in_stock')
+                        ->lockForUpdate()
                         ->update([
                             'status' => 'sold',
                             'order_item_id' => $orderItem->id,
@@ -482,6 +499,9 @@ class CheckoutService
                                 ? now()->addMonths($warrantyMonths)->toDateString()
                                 : null,
                         ]);
+                }
+                if ($marked < count($line['serial_numbers'])) {
+                    throw ValidationException::withMessages(['items' => "IMEI \"{$product->name}\" sudah terpakai transaksi lain, ulangi."]);
                 }
 
                 // Kurangi varian (jika ada) DAN induk — konsisten, anti inflasi/deflasi.
@@ -518,15 +538,64 @@ class CheckoutService
                 }
             }
 
-            // 7. Payments
+            // 7. Payments — kembalian dihitung DULU agar jurnal kas langsung neto.
+            $offlineIds = \App\Models\PaymentMethod::whereIn('id', collect($payments)->pluck('payment_method_id')->unique()->values()->all())
+                ->where('type', 'offline')->pluck('id')->all();
+            $offlinePaid = 0.0;
+            foreach ($payments as $p) {
+                if (in_array((int) $p['payment_method_id'], $offlineIds, true)) {
+                    $offlinePaid += (float) $p['amount'];
+                }
+            }
+            $totalPaidGross = (float) collect($payments)->sum('amount');
+            $cashNeeded = max(0, round($totalAmount - ($totalPaidGross - $offlinePaid) - $deposit, 2));
+            $changeLeft = max(0, round($offlinePaid - $cashNeeded, 2));
+
+            $paymentIds = [];
+            $reversed = array_reverse($payments->all(), true);
+            $changeByIdx = [];
+            foreach ($reversed as $idx => $p) {
+                $give = 0.0;
+                if ($changeLeft > 0 && in_array((int) $p['payment_method_id'], $offlineIds, true)) {
+                    $give = min($changeLeft, (float) $p['amount']);
+                    $changeLeft = round($changeLeft - $give, 2);
+                }
+                $changeByIdx[$idx] = $give;
+            }
             foreach ($payments as $idx => $p) {
-                Payment::create([
+                $pay = Payment::create([
                     'order_id' => $order->id,
                     'payment_method_id' => $p['payment_method_id'],
                     'amount' => $p['amount'],
+                    'change_amount' => $changeByIdx[$idx] ?? 0,
                     'split_index' => $idx,
                     'status' => 'success',
                     'paid_at' => now(),
+                ]);
+                $paymentIds[] = $pay->id;
+            }
+
+            // 7b. Deposit: wajib ada customer + saldo cukup; langsung didebet.
+            if ($deposit > 0) {
+                if (empty($order->customer_id)) {
+                    throw ValidationException::withMessages(['deposit_amount' => 'Deposit butuh data pelanggan.']);
+                }
+                $customer = \App\Models\Customer::whereKey($order->customer_id)->lockForUpdate()->firstOrFail();
+                if ((float) $customer->deposit_balance < $deposit) {
+                    throw ValidationException::withMessages(['deposit_amount' => 'Saldo deposit kurang (sisa Rp '.number_format((float) $customer->deposit_balance, 0, ',', '.').').']);
+                }
+                $customer->decrement('deposit_balance', $deposit);
+                $depLog = \App\Models\CustomerDeposit::create([
+                    'customer_id' => $customer->id,
+                    'outlet_id' => $outletId,
+                    'user_id' => $userId,
+                    // ENUM kolom: topup|deduct|refund — 'deduct' = pakai deposit.
+                    // Jurnalnya ikut postOrderRevenue (satu paket, idempoten).
+                    'type' => 'deduct',
+                    'amount' => $deposit,
+                    'balance_after' => (float) $customer->fresh()->deposit_balance,
+                    'reference' => 'order:'.$order->id,
+                    'notes' => 'Pakai deposit untuk order #'.$order->order_number,
                 ]);
             }
 
@@ -572,6 +641,14 @@ class CheckoutService
                 // Jurnal pendapatan: item sudah lengkap di titik ini (HPP benar).
                 JournalService::postOrderRevenue($fresh->loadMissing('orderItems.product'));
                 RecipeService::consumeForOrder($fresh);
+                // Order besar wajib persetujuan manager (→ pending_approval).
+                try {
+                    if (app(\App\Services\ApprovalService::class)->needsApproval($fresh)) {
+                        app(\App\Services\ApprovalService::class)->flagForApproval($fresh);
+                    }
+                } catch (\Throwable $e) {
+                    \Log::warning('Gagal flag approval order #'.$fresh->order_number.': '.$e->getMessage());
+                }
             }
 
             return $fresh->fresh();
@@ -637,8 +714,10 @@ class CheckoutService
             $subtotal = round((float) $order->orderItems()->sum('subtotal'), 2);
             $order->update([
                 'subtotal' => $subtotal,
-                'total_amount' => round($subtotal - (float) $order->discount_amount + (float) $order->tax_amount + (float) $order->service_charge_amount, 2),
+                // total = subtotal − diskon + pajak + service + ongkir + tip (konsisten dengan checkout)
+                'total_amount' => round($subtotal - (float) $order->discount_amount + (float) $order->tax_amount + (float) $order->service_charge_amount + (float) ($order->delivery_fee ?? 0) + (float) ($order->tip_amount ?? 0), 2),
             ]);
+            static::recomputePayment($order->fresh());
 
             OrderStatusEvent::create([
                 'order_id' => $order->id,
@@ -713,8 +792,10 @@ class CheckoutService
             $subtotal = round((float) $order->orderItems()->sum('subtotal'), 2);
             $order->update([
                 'subtotal' => $subtotal,
-                'total_amount' => round($subtotal - (float) $order->discount_amount + (float) $order->tax_amount + (float) $order->service_charge_amount, 2),
+                // total = subtotal − diskon + pajak + service + ongkir + tip (konsisten dengan checkout)
+                'total_amount' => round($subtotal - (float) $order->discount_amount + (float) $order->tax_amount + (float) $order->service_charge_amount + (float) ($order->delivery_fee ?? 0) + (float) ($order->tip_amount ?? 0), 2),
             ]);
+            static::recomputePayment($order->fresh());
 
             OrderStatusEvent::create([
                 'order_id' => $order->id,
@@ -727,9 +808,53 @@ class CheckoutService
         });
     }
 
-    public function splitBill(Order $order, array $moves, int $userId, array $payments = []): Order
+    /**
+     * Rekonsiliasi pembayaran order: hitung ulang sisa + status, dan
+     * naikkan pending → completed saat lunas (hook updated memposting
+     * jurnal + konsumsi resep + referral tepat sekali).
+     * Wajib dipanggil setiap ada perubahan pembayaran di luar checkout.
+     */
+    public static function settleOrder(Order $order): Order
     {
-        return DB::transaction(function () use ($order, $moves, $userId, $payments) {
+        return DB::transaction(function () use ($order) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $paid = (float) \App\Models\Payment::where('order_id', $order->id)
+                ->whereIn('status', ['success', 'confirmed', 'completed'])
+                ->whereNull('deleted_at')->sum('amount');
+            $remaining = max(0, round((float) $order->total_amount - $paid - (float) ($order->deposit_amount ?? 0), 2));
+            $order->update([
+                'payment_status' => $remaining <= 0 ? 'paid' : ($paid > 0 ? 'partial' : 'pending'),
+                'remaining_amount' => $remaining,
+            ]);
+            if ($remaining <= 0 && $order->order_status === 'pending') {
+                $order->update(['order_status' => 'completed']);
+            }
+
+            return $order->fresh();
+        });
+    }
+
+    /**
+     * Hitung ulang sisa + status bayar dari total terkini (void/ubah qty).
+     */
+    protected static function recomputePayment(Order $order): Order
+    {
+        return DB::transaction(function () use ($order) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $paid = (float) \App\Models\Payment::where('order_id', $order->id)
+                ->whereIn('status', ['success', 'confirmed', 'completed'])->sum('amount');
+            $remaining = max(0, round((float) $order->total_amount - $paid - (float) ($order->deposit_amount ?? 0), 2));
+            $order->update([
+                'payment_status' => $remaining <= 0 ? 'paid' : ($paid > 0 ? 'partial' : 'pending'),
+                'remaining_amount' => $remaining,
+            ]);
+
+            return $order->fresh();
+        });
+    }
+
+    public function splitBill(Order $order, array $moves, int $userId, array $payments = []): Order
+    {        return DB::transaction(function () use ($order, $moves, $userId, $payments) {
             // Kunci baris induk (anti-race antar split paralel) + baca ulang.
             $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
             $order->loadMissing('orderItems');
@@ -789,6 +914,7 @@ class CheckoutService
                     'quantity' => $qty,
                     'discount_amount' => $movedDiscount,
                     'subtotal' => $movedSubtotal,
+                    'parent_fully_moved' => $qty >= $item->quantity,
                 ];
             }
 
@@ -841,6 +967,8 @@ class CheckoutService
                     'discount_percent' => $item->discount_percent,
                     'discount_amount' => $line['discount_amount'],
                     'subtotal' => $line['subtotal'],
+                    // Snapshot HPP ikut pindah agar jurnal anak tepat.
+                    'unit_cost' => $item->unit_cost ?? \App\Services\JournalService::resolveUnitCost($item->product),
                     'item_notes' => $item->item_notes,
                     'production_status' => $item->production_status ?? 'new',
                     'product_name_snapshot' => $item->product_name_snapshot ?? $item->product?->name,
@@ -881,6 +1009,57 @@ class CheckoutService
             // jurnal penyeimbang porsi pindah.
             JournalService::postOrderRevenue($child->fresh('orderItems.product'));
             JournalService::postOrderSplit($child->fresh('orderItems.product'));
+
+            // Konsumsi resep untuk porsi anak bila induk belum mengonsumsi
+            // (induk pending). Bila induk sudah completed, bahan sudah terpotong.
+            $parentConsumed = \App\Models\IngredientMovement::where('reference_type', 'recipe_consume')
+                ->where('reference_id', $order->id)->exists();
+            if (! $parentConsumed) {
+                RecipeService::consumeForOrder($child->fresh());
+            }
+
+            // Dapur: anak dapat tiket sendiri. Baris induk yang pindah PENUH
+            // dan belum dimasak dibatalkan agar tidak dimasak ganda;
+            // pindah sebagian: qty tiket induk disesuaikan.
+            $fullyMovedParentIds = [];
+            foreach ($childLines as $line) {
+                if (! empty($line['parent_fully_moved'])) {
+                    $fullyMovedParentIds[] = (int) $line['item']->id;
+                }
+            }
+            if ($fullyMovedParentIds) {
+                \App\Models\KitchenTicketItem::whereIn('order_item_id', $fullyMovedParentIds)
+                    ->whereNotIn('status', ['served', 'cancelled'])
+                    ->update(['status' => 'cancelled', 'notes' => 'Pindah split bill']);
+            }
+            foreach ($order->orderItems()->whereNotIn('id', $fullyMovedParentIds)->get() as $remaining) {
+                $movedQty = 0;
+                foreach ($childLines as $line) {
+                    if ((int) $line['item']->id === (int) $remaining->id) {
+                        $movedQty += (int) $line['quantity'];
+                    }
+                }
+                if ($movedQty <= 0) {
+                    continue;
+                }
+                foreach (\App\Models\KitchenTicketItem::where('order_item_id', $remaining->id)->whereNotIn('status', ['served', 'cancelled'])->get() as $ti) {
+                    $take = min((int) $ti->quantity, $movedQty);
+                    if ($take <= 0) {
+                        continue;
+                    }
+                    $newQty = (int) $ti->quantity - $take;
+                    if ($newQty <= 0) {
+                        $ti->update(['status' => 'cancelled', 'notes' => 'Pindah split bill']);
+                    } else {
+                        $ti->update(['quantity' => $newQty]);
+                    }
+                    $movedQty -= $take;
+                    if ($movedQty <= 0) {
+                        break;
+                    }
+                }
+            }
+            KitchenService::routeOrder($child->fresh());
 
             $paid = 0;
             foreach ($payments as $idx => $p) {

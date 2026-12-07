@@ -212,7 +212,12 @@ class PaymentGatewayService
             };
 
             if (! $newStatus) {
-                return ['success' => true, 'status' => $locked->status];
+                Log::warning('Payment webhook status tidak dikenal', [
+                    'order_number' => $orderNumber,
+                    'raw_status' => $status,
+                ]);
+
+                return ['success' => false, 'status' => $current, 'message' => 'Status webhook tidak dikenal'];
             }
 
             // Anti-replay: status terminal tidak boleh turun/menyimpang.
@@ -233,10 +238,11 @@ class PaymentGatewayService
                 return ['success' => true, 'status' => $current, 'ignored' => 'duplicate'];
             }
 
-            $locked->update(['status' => $newStatus]);
+            $locked->update(['status' => $newStatus, 'paid_at' => $newStatus === 'success' ? now() : $locked->paid_at]);
 
             if ($newStatus === 'success') {
-                $locked->order()->update(['payment_status' => 'paid']);
+                // Selesaikan order bila lunas: hook updated memposting jurnal + konsumsi resep.
+                \App\Services\CheckoutService::settleOrder($locked->order()->firstOrFail());
             }
 
             Log::info('Payment status updated via webhook', [

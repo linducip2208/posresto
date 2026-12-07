@@ -72,6 +72,8 @@ class PosExtraController extends Controller
                 ReturnItem::create([
                     'return_id' => $r->id,
                     'product_id' => $item->product_id,
+                    'product_variant_id' => $item->product_variant_id,
+                    'order_item_id' => $item->id,
                     'quantity' => (int) $row['quantity'],
                     'unit_price' => $item->unit_price,
                 ]);
@@ -153,10 +155,11 @@ class PosExtraController extends Controller
             $cashOut = (float) $locked->cashDrawerTransactions()->where('type', 'cash_out')->sum('amount');
             // Kas fisik laci = pembayaran via metode offline/tunai saja.
             // QRIS/transfer (online) tidak masuk laci sehingga dikecualikan.
+            // Kembalian tunai sudah keluar laci lagi → kurangi.
             $orderCash = (float) Payment::whereHas('order', fn ($q) => $q->where('outlet_id', $locked->outlet_id)
                 ->whereBetween('created_at', [$locked->started_at, now()]))
                 ->whereHas('paymentMethod', fn ($q) => $q->where('type', 'offline'))
-                ->sum('amount');
+                ->selectRaw('COALESCE(SUM(amount),0) - COALESCE(SUM(change_amount),0) as net')->value('net');
             $expected = (float) $locked->starting_cash + $cashIn + $orderCash - $cashOut;
 
             $locked->update([
@@ -178,10 +181,12 @@ class PosExtraController extends Controller
     {
         $request->validate([
             'outlet_id' => 'required|exists:outlets,id',
-            'type' => 'required|in:topup,use,refund',
+            'type' => 'required|in:topup,deduct,refund,use',
             'amount' => 'required|numeric|min:1|max:1000000000',
             'notes' => 'nullable|string|max:1000',
         ]);
+        // Alias lama 'use' dipetakan ke 'deduct' (enum DB hanya topup|deduct|refund).
+        $type = $request->input('type') === 'use' ? 'deduct' : $request->input('type');
 
         $user = $request->user();
         if (! $user->hasPermission('*') && ! in_array((int) $request->outlet_id, $user->getAccessibleOutletIds(), true)) {
@@ -189,12 +194,13 @@ class PosExtraController extends Controller
         }
 
         $amount = (float) $request->amount;
+        $type = $request->input('type') === 'use' ? 'deduct' : $request->input('type');
 
-        $log = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $customer, $amount, $user) {
+        $log = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $customer, $amount, $user, $type) {
             $locked = Customer::whereKey($customer->id)->lockForUpdate()->firstOrFail();
-            if ($request->type === 'topup') {
+            if ($type === 'topup') {
                 $locked->increment('deposit_balance', $amount);
-            } elseif ($request->type === 'use') {
+            } elseif ($type === 'deduct') {
                 if ((float) $locked->deposit_balance < $amount) {
                     throw \Illuminate\Validation\ValidationException::withMessages(['amount' => 'Saldo deposit kurang.']);
                 }
@@ -203,16 +209,27 @@ class PosExtraController extends Controller
                 $locked->increment('deposit_balance', $amount);
             }
 
-            return CustomerDeposit::create([
+            $log = CustomerDeposit::create([
                 'customer_id' => $locked->id,
                 'outlet_id' => $request->outlet_id,
                 'user_id' => $user->id,
-                'type' => $request->type,
+                'type' => $type,
                 'amount' => $amount,
                 'balance_after' => $locked->fresh()->deposit_balance,
                 'reference' => 'pos_manual',
                 'notes' => $request->notes,
             ]);
+
+            // Jurnal menyusul record agar idempoten per record.
+            if ($type === 'topup') {
+                \App\Services\JournalService::postDepositTopup($log->fresh());
+            } elseif ($type === 'deduct') {
+                \App\Services\JournalService::postDepositUse($log->fresh(), null);
+            } else {
+                \App\Services\JournalService::postDepositRefund($log->fresh());
+            }
+
+            return $log;
         });
 
         return response()->json(['data' => $log], 201);

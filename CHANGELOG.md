@@ -3,6 +3,28 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.28.0] - 2026-12-07
+
+### Akurasi finansial + approval inventori + guard resto
+- Akurasi order: tip ditagih & masuk total (liabilitas, bukan pendapatan),
+  deposit didebet dari titipan, kembalian tercatat tanpa masuk kas,
+  AR tak pernah negatif, diskon 100% aman (NET, tanpa baris diskon ganda).
+- Jurnal anti-hantu: cancel/retur/split memirror persis + idempoten;
+  item order soft-delete (lindungi KDS/audit); retur menaut ke item asal.
+- HPP dari resep aktif + konversi satuan; approve resep sinkron cost_price
+  (tolak nol); batch kedaluwarsa dikarantina otomatis; transfer bahan
+  bernomor referensi bersama.
+- Opname bahan baku + approval manager (system_qty dari server, stok
+  bergerak hanya saat approve, idempoten); write-off antre approval
+  dengan HPP dari server (anti mark-up) + guard stok; halaman persetujuan
+  /app/stock-opnames.
+- Reservasi: anti double-booking meja (whereDate, ±2 jam), mesin status
+  terkunci (terminal final, seated→completed/no-show), guard overbooking
+  diperbaiki (whereDate).
+- Keamanan: PIN waiter di-throttle (5x/menit), webhook unknown-status
+  fail-closed (success=false), QR status/sukses ter-skoping outlet.
+- Suite 487 hijau (FinancialCore 9 + InventoryApproval 3 bukti baru).
+
 ## [2.27.0] - 2026-12-07
 
 ### Rebrand penuh POS Retail → POS Resto + kunci laba rugi

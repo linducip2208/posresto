@@ -46,23 +46,32 @@
                                 <div class="card st-row border">
                                     <div class="card-body">
                                         <div class="mb-2">
-                                            <label class="form-label">Produk *</label>
-                                            <select name="items[0][product_id]" class="form-select form-select-lg st-product" required>
+                                            <label class="form-label">Produk (isi salah satu)</label>
+                                            <select name="items[0][product_id]" class="form-select form-select-lg st-product">
                                                 <option value="">— Pilih produk —</option>
                                                 @foreach($products as $p)
                                                     <option value="{{ $p->id }}">{{ $p->name }} ({{ $p->sku }})</option>
                                                 @endforeach
                                             </select>
                                         </div>
+                                        <div class="mb-2">
+                                            <label class="form-label">atau Bahan baku</label>
+                                            <select name="items[0][raw_material_id]" class="form-select form-select-lg st-material">
+                                                <option value="">— Pilih bahan (opsional) —</option>
+                                                @foreach($materialOptions as $m)
+                                                    <option value="{{ $m['id'] }}">{{ $m['label'] }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
                                         <div class="row g-2">
                                             <div class="col-6">
-                                                <label class="form-label">Stok sistem</label>
-                                                <input name="items[0][system_qty]" type="number" min="0" value="0" class="form-control form-control-lg st-system" readonly>
-                                                <div class="form-text st-info">Pilih produk dahulu.</div>
+                                                <label class="form-label">Stok sistem (info)</label>
+                                                <input type="number" value="0" class="form-control form-control-lg st-system" readonly tabindex="-1">
+                                                <div class="form-text st-info">Pilih produk/bahan dahulu.</div>
                                             </div>
                                             <div class="col-6">
                                                 <label class="form-label">Stok fisik *</label>
-                                                <input name="items[0][actual_qty]" type="number" min="0" value="0" class="form-control form-control-lg" required inputmode="numeric">
+                                                <input name="items[0][actual_stock]" type="number" min="0" value="0" class="form-control form-control-lg" required inputmode="numeric">
                                             </div>
                                         </div>
                                         <button type="button" class="btn btn-ghost btn-sm mt-2 st-remove"><i class="bi bi-trash3"></i>Hapus baris</button>
@@ -80,13 +89,14 @@
                 <script>
                 (function(){
                     var productOptions = @json($productOptions);
+                    var materialOptions = @json($materialOptions ?? []);
                     var stockMap = @json($stockMap);
                     var rowsWrap = document.getElementById('stRows');
                     var idx = 1;
 
-                    function stockOf(id) {
+                    function stockOf(kind, id) {
                         for (var i = 0; i < stockMap.length; i++) {
-                            if (String(stockMap[i].id) === String(id)) return stockMap[i].stock;
+                            if (stockMap[i].kind === kind && String(stockMap[i].id) === String(id)) return stockMap[i].stock;
                         }
                         return 0;
                     }
@@ -99,26 +109,41 @@
                         return html;
                     }
 
+                    function materialOpts() {
+                        var html = '<option value="">— Pilih bahan (opsional) —</option>';
+                        for (var i = 0; i < materialOptions.length; i++) {
+                            html += '<option value="' + materialOptions[i].id + '">' + materialOptions[i].label + '</option>';
+                        }
+                        return html;
+                    }
+
                     function refreshRow(card) {
-                        var sel = card.querySelector('.st-product');
+                        var selP = card.querySelector('.st-product');
+                        var selM = card.querySelector('.st-material');
                         var sys = card.querySelector('.st-system');
                         var info = card.querySelector('.st-info');
-                        var st = stockOf(sel.value);
+                        // Pilih salah satu: produk ATAU bahan.
+                        if (selM && selM.value) { selP.value = ''; }
+                        var kind = (selM && selM.value) ? 'material' : 'product';
+                        var id = (selM && selM.value) ? selM.value : selP.value;
+                        var st = id ? stockOf(kind, id) : 0;
                         sys.value = st;
-                        info.textContent = sel.value ? 'Stok saat ini: ' + st + '.' : 'Pilih produk dahulu.';
+                        info.textContent = id ? ('Stok saat ini: ' + st + '.') : 'Pilih produk/bahan dahulu.';
                     }
 
                     document.getElementById('stAdd').addEventListener('click', function(){
                         var div = document.createElement('div');
                         div.className = 'card st-row border';
                         div.innerHTML = '<div class="card-body">'
-                            + '<div class="mb-2"><label class="form-label">Produk *</label>'
-                            + '<select name="items[' + idx + '][product_id]" class="form-select form-select-lg st-product" required>' + productOpts() + '</select></div>'
-                            + '<div class="row g-2"><div class="col-6"><label class="form-label">Stok sistem</label>'
-                            + '<input name="items[' + idx + '][system_qty]" type="number" min="0" value="0" class="form-control form-control-lg st-system" readonly>'
-                            + '<div class="form-text st-info">Pilih produk dahulu.</div></div>'
+                            + '<div class="mb-2"><label class="form-label">Produk (isi salah satu)</label>'
+                            + '<select name="items[' + idx + '][product_id]" class="form-select form-select-lg st-product">' + productOpts() + '</select></div>'
+                            + '<div class="mb-2"><label class="form-label">atau Bahan baku</label>'
+                            + '<select name="items[' + idx + '][raw_material_id]" class="form-select form-select-lg st-material">' + materialOpts() + '</select></div>'
+                            + '<div class="row g-2"><div class="col-6"><label class="form-label">Stok sistem (info)</label>'
+                            + '<input type="number" value="0" class="form-control form-control-lg st-system" readonly tabindex="-1">'
+                            + '<div class="form-text st-info">Pilih produk/bahan dahulu.</div></div>'
                             + '<div class="col-6"><label class="form-label">Stok fisik *</label>'
-                            + '<input name="items[' + idx + '][actual_qty]" type="number" min="0" value="0" class="form-control form-control-lg" required inputmode="numeric"></div></div>'
+                            + '<input name="items[' + idx + '][actual_stock]" type="number" min="0" value="0" class="form-control form-control-lg" required inputmode="numeric"></div></div>'
                             + '<button type="button" class="btn btn-ghost btn-sm mt-2 st-remove"><i class="bi bi-trash3"></i>Hapus baris</button>'
                             + '</div>';
                         rowsWrap.appendChild(div);
@@ -126,9 +151,9 @@
                     });
 
                     rowsWrap.addEventListener('change', function(e){
-                        var sel = e.target.closest('.st-product');
-                        if (!sel) return;
-                        refreshRow(sel.closest('.st-row'));
+                        var card = e.target.closest('.st-row');
+                        if (!card) return;
+                        refreshRow(card);
                     });
 
                     rowsWrap.addEventListener('click', function(e){

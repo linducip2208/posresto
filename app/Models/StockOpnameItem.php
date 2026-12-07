@@ -11,7 +11,7 @@ class StockOpnameItem extends Model
     use HasFactory;
 
     protected $fillable = [
-        'stock_opname_id', 'product_id', 'product_variant_id',
+        'stock_opname_id', 'product_id', 'product_variant_id', 'raw_material_id',
         'system_stock', 'actual_stock', 'difference', 'notes',
     ];
 

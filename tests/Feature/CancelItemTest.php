@@ -43,7 +43,8 @@ class CancelItemTest extends TestCase
         $this->actingAs($owner);
         $this->delete("/app/resto/order-items/{$itemId}", ['reason' => 'salah catat'])->assertRedirect();
         $this->assertEquals(49, (int) $p->fresh()->current_stock);
-        $this->assertDatabaseMissing('order_items', ['id' => $itemId]);
+        // Soft-delete: baris dilindungi untuk KDS/audit, bukan hilang fisik.
+        $this->assertSoftDeleted('order_items', ['id' => $itemId]);
         $this->assertDatabaseHas('stock_movements', ['reference_type' => 'order_item_cancel', 'reference_id' => $order->id]);
     }
 

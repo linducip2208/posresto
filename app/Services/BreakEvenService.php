@@ -23,27 +23,15 @@ class BreakEvenService
 {
     public const FIXED_CATEGORIES = ['sewa', 'gaji', 'utilities'];
 
-    public static function compute(?int $outletId, int $year, int $month): array
+    /**
+     * Mutasi neto sekumpulan akun jurnal pada satu basis:
+     * journal_date + outlet dari order/retur terkait. Dengan mirror
+     * (cancel/split/retur), angka sudah neto sendiri — tidak perlu
+     * pengecualian status order.
+     */
+    protected static function journalNet(array $codes, ?int $outletId, string $start, string $end, string $direction = 'credit'): float
     {
-        $start = sprintf('%04d-%02d-01', $year, $month);
-        $end = date('Y-m-t', strtotime($start));
-
-        // --- Omzet: order completed pada bulan berjalan ---
-        $orders = Order::where('order_status', 'completed')
-            ->whereDate('created_at', '>=', $start)
-            ->whereDate('created_at', '<=', $end)
-            ->when($outletId, fn ($q) => $q->where('outlet_id', $outletId));
-        $revenue = (float) (clone $orders)->sum('total_amount');
-        $orderCount = (int) (clone $orders)->count();
-        $qty = (float) \App\Models\OrderItem::whereHas('order', fn ($q) => $q
-            ->where('order_status', 'completed')
-            ->whereDate('created_at', '>=', $start)
-            ->whereDate('created_at', '<=', $end)
-            ->when($outletId, fn ($qq) => $qq->where('outlet_id', $outletId)))
-            ->sum('quantity');
-
-        // --- HPP: mutasi neto akun 5-1000 dari jurnal terposting ---
-        $cogsQuery = DB::table('journal_entry_items as jei')
+        $q = DB::table('journal_entry_items as jei')
             ->join('journal_entries as je', 'je.id', '=', 'jei.journal_entry_id')
             ->join('accounts as a', 'a.id', '=', 'jei.account_id')
             ->leftJoin('orders as o', function ($j) {
@@ -55,16 +43,42 @@ class BreakEvenService
                     ->where('je.reference_type', 'return');
             })
             ->where('je.status', 'posted')
-            ->where('a.code', '5-1000')
+            ->whereIn('a.code', $codes)
             ->whereDate('je.journal_date', '>=', $start)
             ->whereDate('je.journal_date', '<=', $end);
         if ($outletId) {
-            $cogsQuery->where(function ($q) use ($outletId) {
-                $q->where('o.outlet_id', $outletId)
+            $q->where(function ($qq) use ($outletId) {
+                $qq->where('o.outlet_id', $outletId)
                     ->orWhere('r.outlet_id', $outletId);
             });
         }
-        $cogs = (float) $cogsQuery->selectRaw('COALESCE(SUM(jei.debit - jei.credit), 0) as cogs')->value('cogs');
+        $expr = $direction === 'credit' ? 'COALESCE(SUM(jei.credit - jei.debit), 0)' : 'COALESCE(SUM(jei.debit - jei.credit), 0)';
+
+        return (float) $q->selectRaw("{$expr} as net")->value('net');
+    }
+
+    public static function compute(?int $outletId, int $year, int $month): array
+    {
+        $start = sprintf('%04d-%02d-01', $year, $month);
+        $end = date('Y-m-t', strtotime($start));
+
+        // --- Omzet: neto akun pendapatan (4-1000 + kontra 4-1100 historis) ---
+        // Basis jurnal (journal_date), konsisten dengan HPP.
+        $revenue = round(static::journalNet(['4-1000', '4-1100'], $outletId, $start, $end, 'credit'), 2);
+        $cogs = round(static::journalNet(['5-1000'], $outletId, $start, $end, 'debit'), 2);
+
+        // Terjual & jumlah order tetap dari transaksi (untuk BEP porsi).
+        $orders = Order::where('order_status', 'completed')
+            ->whereDate('created_at', '>=', $start)
+            ->whereDate('created_at', '<=', $end)
+            ->when($outletId, fn ($q) => $q->where('outlet_id', $outletId));
+        $orderCount = (int) (clone $orders)->count();
+        $qty = (float) \App\Models\OrderItem::whereHas('order', fn ($q) => $q
+            ->where('order_status', 'completed')
+            ->whereDate('created_at', '>=', $start)
+            ->whereDate('created_at', '<=', $end)
+            ->when($outletId, fn ($qq) => $qq->where('outlet_id', $outletId)))
+            ->sum('quantity');
 
         // --- Biaya: tetap (sewa/gaji/utilities) vs variabel (sisanya) ---
         $expenses = Expense::whereDate('expense_date', '>=', $start)

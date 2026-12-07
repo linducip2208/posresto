@@ -896,13 +896,20 @@ class UtilityData
     {
         $outlets = Outlet::where('active', true)->orderBy('name')->get(['id', 'name', 'code']);
         $products = Product::orderBy('name')
-            ->get(['id', 'name', 'sku', 'current_stock']);
+            ->get(['id', 'name', 'sku', 'current_stock', 'outlet_id']);
+        $materials = \App\Models\RawMaterial::where('active', true)->orderBy('name')
+            ->get(['id', 'name', 'code', 'current_stock', 'outlet_id']);
 
         $stockMap = [];
         $productOptions = [];
         foreach ($products as $p) {
-            $stockMap[] = ['id' => $p->id, 'stock' => (int) $p->current_stock];
+            $stockMap[] = ['kind' => 'product', 'id' => $p->id, 'outlet_id' => $p->outlet_id, 'stock' => (int) $p->current_stock];
             $productOptions[] = ['id' => $p->id, 'label' => $p->name.' ('.$p->sku.')'];
+        }
+        $materialOptions = [];
+        foreach ($materials as $m) {
+            $stockMap[] = ['kind' => 'material', 'id' => $m->id, 'outlet_id' => $m->outlet_id, 'stock' => (int) $m->current_stock];
+            $materialOptions[] = ['id' => $m->id, 'label' => $m->name.($m->code ? ' ('.$m->code.')' : '')];
         }
 
         return [
@@ -910,6 +917,7 @@ class UtilityData
             'products' => $products,
             'stockMap' => $stockMap,
             'productOptions' => $productOptions,
+            'materialOptions' => $materialOptions,
             'selectedOutletId' => (string) $r->input('outlet_id', ''),
         ];
     }

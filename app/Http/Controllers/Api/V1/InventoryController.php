@@ -42,6 +42,7 @@ class InventoryController extends Controller
         $rows = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->join('products', 'order_items.product_id', '=', 'products.id')
+            ->whereNull('order_items.deleted_at')
             ->where('orders.order_status', 'completed')
             ->where('orders.created_at', '>=', now()->subWeeks($weeks))
             ->when($orderScope !== null, fn ($q) => $q->whereIn('orders.outlet_id', $orderScope))

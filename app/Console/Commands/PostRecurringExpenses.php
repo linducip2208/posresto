@@ -34,6 +34,11 @@ class PostRecurringExpenses extends Command
         }
         $ym = str_replace('-', '', $month);
         $date = $this->option('date') ?: $month . '-01';
+        if (substr($date, 0, 7) !== $month) {
+            $this->error('--date harus berada dalam bulan --month.');
+
+            return self::FAILURE;
+        }
 
         $rows = RecurringExpense::withoutGlobalScopes()
             ->where('active', true)

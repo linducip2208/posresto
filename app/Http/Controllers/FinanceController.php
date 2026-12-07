@@ -300,17 +300,22 @@ class FinanceController extends Controller
     {
         $this->need('edit-finance');
 
+        $old = $expense->getOriginal();
         $expense->update($this->expenseData($request));
+        // Jurnal lama dibalik lalu diposting ulang dengan nilai baru.
+        \App\Services\JournalService::reverseExpense($expense->fresh(), $old);
+        \App\Services\JournalService::postExpense($expense->fresh());
 
-        return redirect('/app/expenses')->with('success', 'Biaya disimpan.');
+        return redirect('/app/expenses')->with('success', 'Biaya disimpan (jurnal lama dibalik, jurnal baru terposting).');
     }
 
     public function expenseDestroy(Expense $expense)
     {
         $this->need('delete-finance');
+        \App\Services\JournalService::reverseExpense($expense);
         $expense->delete();
 
-        return redirect('/app/expenses')->with('success', 'Biaya dihapus (jurnal yang sudah terposting tidak ikut terhapus).');
+        return redirect('/app/expenses')->with('success', 'Biaya dihapus dan jurnalnya dibalik.');
     }
 
     // ── Biaya rutin bulanan (gaji, sewa, listrik/air) ────────────
@@ -461,6 +466,7 @@ class FinanceController extends Controller
             'notes' => 'nullable|string|max:1000',
         ]);
         $net = round((float) $data['base_salary'] + (float) $data['allowances'] + (float) $payroll->commission - (float) $payroll->late_deduction - (float) $data['deductions'], 2);
+        abort_if($net < 0, 422, 'Gaji bersih tidak boleh negatif. Kurangi potongan atau tambah tunjangan.');
         $payroll->update($data + ['net_pay' => $net]);
 
         return redirect('/app/payrolls?outlet_id=' . $payroll->outlet_id . '&year=' . $payroll->year . '&month=' . $payroll->month)->with('success', 'Payroll disimpan.');

@@ -63,7 +63,8 @@ class StockOpnameController extends Controller
             'outlet_id' => 'required|integer|exists:outlets,id',
             'notes' => 'nullable|string|max:1000',
             'items' => 'required|array|min:1|max:500',
-            'items.*.product_id' => 'required|integer|exists:products,id',
+            'items.*.product_id' => 'nullable|integer|exists:products,id|required_without:items.*.raw_material_id',
+            'items.*.raw_material_id' => 'nullable|integer|exists:raw_materials,id|required_without:items.*.product_id',
             'items.*.actual_stock' => 'required|integer|min:0|max:1000000',
         ]);
 
@@ -86,14 +87,27 @@ class StockOpnameController extends Controller
             ]);
 
             foreach ($data['items'] as $i) {
-                $system = (int) (Product::where('id', $i['product_id'])->value('current_stock') ?? 0);
-                StockOpnameItem::create([
-                    'stock_opname_id' => $opname->id,
-                    'product_id' => $i['product_id'],
-                    'system_stock' => $system,
-                    'actual_stock' => $i['actual_stock'],
-                    'difference' => $i['actual_stock'] - $system,
-                ]);
+                if (! empty($i['raw_material_id'])) {
+                    $material = \App\Models\RawMaterial::where('id', $i['raw_material_id'])
+                        ->where('outlet_id', $data['outlet_id'])->firstOrFail();
+                    $system = (int) $material->current_stock;
+                    StockOpnameItem::create([
+                        'stock_opname_id' => $opname->id,
+                        'raw_material_id' => $material->id,
+                        'system_stock' => $system,
+                        'actual_stock' => $i['actual_stock'],
+                        'difference' => $i['actual_stock'] - $system,
+                    ]);
+                } else {
+                    $system = (int) (Product::where('id', $i['product_id'])->value('current_stock') ?? 0);
+                    StockOpnameItem::create([
+                        'stock_opname_id' => $opname->id,
+                        'product_id' => $i['product_id'],
+                        'system_stock' => $system,
+                        'actual_stock' => $i['actual_stock'],
+                        'difference' => $i['actual_stock'] - $system,
+                    ]);
+                }
             }
 
             return $opname;
@@ -103,8 +117,8 @@ class StockOpnameController extends Controller
     }
 
     /**
-     * Setujui opname: terapkan selisih ke stok (actual - system),
-     * sama seperti alur stock take web.
+     * Setujui opname: terapkan selisih ke stok via model terpusat
+     * (mendukung produk DAN bahan baku).
      */
     public function approve(Request $request, StockOpname $stockOpname): JsonResponse
     {
@@ -117,27 +131,12 @@ class StockOpnameController extends Controller
         if ($stockOpname->status === 'completed') {
             return response()->json(['data' => $stockOpname, 'message' => 'Opname sudah selesai sebelumnya.']);
         }
-        if ($stockOpname->status !== 'pending') {
-            return response()->json(['message' => 'Hanya opname pending yang bisa disetujui.'], 422);
-        }
 
-        DB::transaction(function () use ($stockOpname) {
-            foreach ($stockOpname->stockOpnameItems as $item) {
-                if ((int) $item->difference !== 0) {
-                    Product::where('id', $item->product_id)->update(['current_stock' => $item->actual_stock]);
-                    StockMovement::create([
-                        'product_id' => $item->product_id,
-                        'outlet_id' => $stockOpname->outlet_id,
-                        'type' => $item->difference > 0 ? 'in' : 'out',
-                        'quantity' => abs($item->difference),
-                        'reference_type' => 'opname',
-                        'reference_id' => $stockOpname->id,
-                        'notes' => 'Koreksi opname #' . $stockOpname->opname_number,
-                    ]);
-                }
-            }
-            $stockOpname->update(['status' => 'completed']);
-        });
+        try {
+            $stockOpname->applyApproval();
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
 
         return response()->json(['data' => $stockOpname->fresh()]);
     }

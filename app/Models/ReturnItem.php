@@ -36,12 +36,23 @@ class ReturnItem extends Model
     }
 
     protected $fillable = [
-        'return_id', 'product_id', 'quantity', 'unit_price', 'subtotal',
+        'return_id', 'product_id', 'product_variant_id', 'order_item_id',
+        'quantity', 'unit_price', 'subtotal',
     ];
 
     public function retur(): BelongsTo
     {
         return $this->belongsTo(Retur::class, 'return_id');
+    }
+
+    public function variant(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\ProductVariant::class, 'product_variant_id');
+    }
+
+    public function orderItem(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\OrderItem::class, 'order_item_id');
     }
 
     public function product(): BelongsTo

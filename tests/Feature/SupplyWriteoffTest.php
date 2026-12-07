@@ -35,14 +35,25 @@ class SupplyWriteoffTest extends TestCase
         $o = Outlet::create(['name' => 'Pusat', 'code' => 'PST', 'active' => true]);
         $p = Product::create(['name' => 'Susu', 'selling_price' => 15000, 'cost_price' => 10000, 'current_stock' => 20, 'active' => true]);
 
+        // Harga pokok dari server (anti mark-up manual); write-off masuk
+        // antre approval dulu — stok & jurnal belum bergerak.
         $this->post('/app/supply/writeoffs', [
             'product_id' => $p->id, 'outlet_id' => $o->id,
-            'quantity' => 3, 'unit_cost' => 10000, 'reason' => 'expired',
-        ])->assertRedirect('/app/stock-adjustments');
+            'quantity' => 3, 'reason' => 'expired',
+        ])->assertRedirect('/app/stock-opnames');
 
         $wo = WriteOff::firstOrFail();
         $this->assertStringStartsWith('WO-', $wo->writeoff_number);
         $this->assertSame(30000.0, (float) $wo->total_loss);
+        $this->assertSame('pending', $wo->status);
+        // Belum approve → stok utuh, belum ada mutasi/jurnal.
+        $this->assertSame(20, $p->fresh()->current_stock);
+        $this->assertSame(0, StockMovement::where('reference_type', 'writeoff')->count());
+        $this->assertSame(0, JournalEntry::where('reference_type', 'writeoff')->count());
+
+        // Approve → stok berkurang + mutasi + jurnal seimbang.
+        $this->post("/app/supply/writeoffs/{$wo->id}/approve")->assertRedirect();
+        $this->assertSame('approved', $wo->fresh()->status);
         $this->assertSame(17, $p->fresh()->current_stock);
 
         $mov = StockMovement::where('reference_type', 'writeoff')->firstOrFail();

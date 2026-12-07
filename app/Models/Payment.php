@@ -15,14 +15,23 @@ class Payment extends Model
     protected static function booted(): void
     {
         static::created(function (Payment $payment) {
-            if (in_array($payment->status, ['success', 'confirmed', 'completed'])) {
-                \App\Services\JournalService::postPaymentReceived($payment);
+            if (in_array($payment->status, ['success', 'confirmed', 'completed'], true)) {
+                \App\Services\JournalService::postPaymentReceived($payment->fresh() ?? $payment);
+            }
+        });
+
+        // Pembayaran yang belakangan lunas (pending → success): jurnal susulan.
+        // Idempoten via cek jurnal existing di dalam createJournal.
+        static::updated(function (Payment $payment) {
+            if ($payment->wasChanged('status')
+                && in_array($payment->status, ['success', 'confirmed', 'completed'], true)) {
+                \App\Services\JournalService::postPaymentReceived($payment->fresh() ?? $payment);
             }
         });
     }
 
     protected $fillable = [
-        'order_id', 'payment_method_id', 'amount',
+        'order_id', 'payment_method_id', 'amount', 'change_amount',
         'split_index', 'reference_number', 'status', 'paid_at',
     ];
 
@@ -33,6 +42,7 @@ class Payment extends Model
             'payment_method_id' => 'integer',
             'split_index' => 'integer',
             'amount' => 'decimal:2',
+            'change_amount' => 'decimal:2',
             'paid_at' => 'datetime',
         ];
     }

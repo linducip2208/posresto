@@ -39,6 +39,13 @@ class RecipeService
                 $cost = (float) ($item->rawMaterial?->cost_per_unit ?? 0);
                 // Bahan setengah-jadi: pakai biaya sub-resep aktif (rekursif, anti-siklus).
                 $material = $item->rawMaterial;
+                // Harga bahan per SATUAN STOK; qty resep dikonversi dulu.
+                $qtyInStockUnit = static::convertQty(
+                    $item->unit_id ?? null,
+                    $material?->unit_id ?? null,
+                    (float) $item->quantity,
+                    'resep id '.$version->header_id
+                );
                 if ($material && $material->is_semi_finished && $material->product_id && ! in_array($material->id, $visited, true)) {
                     $subVersion = \App\Models\RecipeVersion::whereHas('header', fn ($q) => $q->where('product_id', $material->product_id))
                         ->where('status', 'active')->latest()->first()
@@ -48,7 +55,7 @@ class RecipeService
                         $cost = (float) $subVersion->cost_per_serving;
                     }
                 }
-                $qty = (float) $item->quantity * (1 + (float) $item->waste_percent / 100);
+                $qty = (float) ($qtyInStockUnit ?? $item->quantity) * (1 + (float) $item->waste_percent / 100);
                 $line = $qty * $cost;
                 $item->update(['cost_snapshot' => round($line, 2)]);
                 $total += $line;
@@ -65,12 +72,13 @@ class RecipeService
             ]);
 
             // Single source of truth = BOM: versi AKTIF mendorong harga
-            // pokok produk agar HPP jurnal, laporan margin, dan nilai
-            // persediaan selalu memakai food cost terbaru. Versi draft
-            // tidak menyentuh cost produk (masih eksperimen).
-            if ($version->status === 'active' && $version->header?->product_id) {
+            // pokok produk agar HPP jurnal tetap benar. Jangan timpa dengan
+            // NOL (bahan belum ada harga) — nol akan men-Nol-kan HPP.
+            if ($version->status === 'active' && $version->header?->product_id && (float) $perServing > 0) {
                 \App\Models\Product::whereKey($version->header->product_id)
                     ->update(['cost_price' => round($perServing, 2)]);
+            } elseif ($version->status === 'active') {
+                \Illuminate\Support\Facades\Log::warning("Resep {$version->id} aktif tapi food cost Rp 0 — cek harga bahan.");
             }
 
             return $version->fresh();
@@ -98,6 +106,27 @@ class RecipeService
                 static::consumeProductQty($order, (int) $item->product_id, (float) $item->quantity, $order->order_number, 0);
             }
         });
+    }
+
+    /**
+     * Konversi qty antar satuan via unit_conversions.
+     * Konvensi: 1 from_unit = conversion_rate to_unit (mis. 1 kg = 1000 g).
+     * Tanpa baris konversi: warning + pakai angka apa adanya (terlihat di log).
+     */
+    public static function convertQty(?int $fromUnitId, ?int $toUnitId, float $qty, string $context = ''): float
+    {
+        if (! $fromUnitId || ! $toUnitId || (int) $fromUnitId === (int) $toUnitId || $qty == 0) {
+            return $qty;
+        }
+        $conv = \App\Models\UnitConversion::where('from_unit_id', $fromUnitId)
+            ->where('to_unit_id', $toUnitId)
+            ->first();
+        if (! $conv || (float) $conv->conversion_rate <= 0) {
+            \Illuminate\Support\Facades\Log::warning("Resep tanpa konversi satuan: unit {$fromUnitId} -> {$toUnitId} {$context}; dipakai 1:1, perbaiki data master.");
+            return $qty;
+        }
+
+        return $qty * (float) $conv->conversion_rate;
     }
 
     /**
@@ -154,6 +183,8 @@ class RecipeService
             if ($need <= 0) {
                 continue;
             }
+            // Satuan resep -> satuan stok bahan (mis. resep pakai gram, stok kg).
+            $need = static::convertQty($ri->unit_id ?? null, $ri->rawMaterial?->unit_id, $need, "resep {$header->name}");
             static::consumeMaterialRecursive($order, $ri, $need, $header->name.' untuk order #'.$context, 0, []);
         }
     }
@@ -206,6 +237,13 @@ class RecipeService
         $outletId = $orderOrOutlet instanceof Order ? $orderOrOutlet->outlet_id : (int) $orderOrOutlet;
 
         DB::transaction(function () use ($material, $outletId, $qty, $refType, $refId, $notes) {
+            // Karantina otomatis: batch kedaluwarsa tidak boleh dipakai lagi.
+            IngredientBatch::where('raw_material_id', $material->id)
+                ->where('outlet_id', $outletId)
+                ->where('status', 'available')
+                ->whereNotNull('expiry_date')
+                ->whereDate('expiry_date', '<', today())
+                ->update(['status' => 'expired']);
             $remaining = $qty;
 
             if ($material->track_batch) {

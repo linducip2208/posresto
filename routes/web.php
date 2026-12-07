@@ -536,6 +536,7 @@ Route::prefix('/app/supply')->middleware('auth')->name('supply.')->group(functio
 
     Route::get('/writeoffs/baru', [App\Http\Controllers\SupplyController::class, 'writeoffCreate'])->name('writeoffs.create');
     Route::post('/writeoffs', [App\Http\Controllers\SupplyController::class, 'writeoffStore'])->name('writeoffs.store');
+    Route::post('/writeoffs/{writeoff}/approve', [App\Http\Controllers\SupplyController::class, 'writeoffApprove'])->name('writeoffs.approve');
 });
 
 // Master data di UI Tillora (kategori, brand, satuan, pembayaran).
@@ -686,6 +687,8 @@ Route::prefix('/app/resto')->middleware('auth')->name('resto.')->group(function 
 
 // Resto: halaman waiter eksplisit (PIN-gated) — harus sebelum catch-all /app/{page}.
 Route::get('/app/waiter', [App\Http\Controllers\RestaurantController::class, 'waiterFloor'])->middleware('auth')->name('resto.waiter.floor');
+Route::get('/app/stock-opnames', [App\Http\Controllers\RetailStoreController::class, 'stockOpnames'])->name('tillora.stockopnames')->middleware('auth');
+Route::post('/app/stock-opnames/{stockOpname}/approve', [App\Http\Controllers\RetailStoreController::class, 'approveStockOpname'])->name('tillora.stockopnames.approve')->middleware('auth');
 
 // Catch-all halaman Tillora: HARUS di bawah semua grup /app/* agar tidak
 // menelan rute satu-segmen seperti /app/website.

@@ -307,9 +307,10 @@ class RetailStoreController extends Controller
         $v = $request->validate([
             'outlet_id' => ['required', 'exists:outlets,id'],
             'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => ['required', 'exists:products,id'],
-            'items.*.system_qty' => ['required', 'integer', 'min:0'],
-            'items.*.actual_qty' => ['required', 'integer', 'min:0'],
+            'items.*.product_id' => ['nullable', 'exists:products,id', 'required_without:items.*.raw_material_id'],
+            'items.*.raw_material_id' => ['nullable', 'exists:raw_materials,id', 'required_without:items.*.product_id'],
+            'items.*.actual_stock' => ['required', 'integer', 'min:0'],
+            'items.*.notes' => ['nullable', 'string', 'max:500'],
         ]);
         $this->authorizeOutlet($v['outlet_id'] ?? null);
 
@@ -320,31 +321,64 @@ class RetailStoreController extends Controller
                 ->orderByRaw('LENGTH(opname_number) DESC, opname_number DESC')->first();
             $num = $last ? (int) substr($last->opname_number, strlen($prefix)) + 1 : 1;
 
+            // Sistemangka SELALU dari database (input client diabaikan) dan
+            // opname berstatus pending — diterapkan setelah approve.
             $opname = \App\Models\StockOpname::create([
                 'opname_number' => $prefix.str_pad($num, 4, '0', STR_PAD_LEFT),
                 'outlet_id' => $v['outlet_id'],
                 'user_id' => auth()->id(),
-                'status' => 'completed',
-                'notes' => 'Stock take via halaman Tillora pada '.\Carbon\Carbon::now()->format('d/m/Y H:i'),
+                'status' => 'pending',
+                'notes' => 'Stock take Tillora pada '.\Carbon\Carbon::now()->format('d/m/Y H:i').' — menunggu approval.',
             ]);
 
             foreach ($v['items'] as $i) {
-                $diff = (int) $i['actual_qty'] - (int) $i['system_qty'];
-                $opname->stockOpnameItems()->create([
-                    'product_id' => $i['product_id'],
-                    'system_stock' => (int) $i['system_qty'],
-                    'actual_stock' => (int) $i['actual_qty'],
-                    'difference' => $diff,
-                    'notes' => 'Stock take Tillora',
-                ]);
-                if ($diff !== 0) {
-                    \App\Models\Product::where('id', $i['product_id'])->update(['current_stock' => (int) $i['actual_qty']]);
+                if (! empty($i['raw_material_id'])) {
+                    $material = \App\Models\RawMaterial::where('id', $i['raw_material_id'])->where('outlet_id', $v['outlet_id'])->firstOrFail();
+                    $system = (int) $material->current_stock;
+                    $opname->stockOpnameItems()->create([
+                        'raw_material_id' => $material->id,
+                        'system_stock' => $system,
+                        'actual_stock' => (int) $i['actual_stock'],
+                        'difference' => (int) $i['actual_stock'] - $system,
+                        'notes' => $i['notes'] ?? 'Stock take bahan',
+                    ]);
+                } else {
+                    $system = (int) \App\Models\Product::where('id', $i['product_id'])->value('current_stock');
+                    $opname->stockOpnameItems()->create([
+                        'product_id' => $i['product_id'],
+                        'system_stock' => $system,
+                        'actual_stock' => (int) $i['actual_stock'],
+                        'difference' => (int) $i['actual_stock'] - $system,
+                        'notes' => $i['notes'] ?? 'Stock take Tillora',
+                    ]);
                 }
                 $count++;
             }
         });
 
-        return redirect('/app/inventory-history')->with('success', "Stock take selesai — {$count} produk dicatat.");
+        return redirect('/app/stock-opnames')->with('success', "Stock take dicatat ({$count} baris) — menunggu approval manager.");
+    }
+
+    public function stockOpnames()
+    {
+        $this->need('view-inventori');
+
+        $rows = \App\Models\StockOpname::with(['outlet', 'user', 'stockOpnameItems'])
+            ->latest()->take(50)->get();
+        $pendingWriteoffs = \App\Models\WriteOff::with(['outlet', 'user', 'product'])
+            ->where('status', 'pending')->latest()->take(50)->get();
+
+        return view('app.pages.stock-opnames', compact('rows', 'pendingWriteoffs'));
+    }
+
+    public function approveStockOpname(Request $request, \App\Models\StockOpname $stockOpname)
+    {
+        $this->need('edit-inventori');
+        $this->authorizeOutlet($stockOpname->outlet_id);
+
+        $stockOpname->applyApproval();
+
+        return redirect('/app/stock-opnames')->with('success', 'Opname #' . $stockOpname->opname_number . ' disetujui & diterapkan.');
     }
 
     public function profileUpdate(Request $request)

@@ -364,6 +364,57 @@ class OrderController extends Controller
         return response()->json(['data' => $this->formatOrder($child)], 201);
     }
 
+    /**
+     * Tambah pembayaran ke order aktif/pending (mis. QR self-order bayar
+     * belakangan, pelunasan parsial). Lunas otomatis → completed.
+     */
+    public function pay(Request $request, Order $order): JsonResponse
+    {
+        if ($denied = $this->ensurePosAbility($request)) {
+            return $denied;
+        }
+        $data = $request->validate([
+            'amount' => 'required|numeric|min:1|max:1000000000',
+            'payment_method_id' => 'required|integer|exists:payment_methods,id',
+            'change_amount' => 'nullable|numeric|min:0|lte:amount',
+        ]);
+
+        $user = $request->user();
+        if (! $user->hasPermission('*') && ! in_array((int) $order->outlet_id, $user->getAccessibleOutletIds(), true)) {
+            return response()->json(['message' => 'Tidak ada akses.'], 403);
+        }
+        if (in_array($order->order_status, ['cancelled', 'refunded', 'void'], true)) {
+            return response()->json(['message' => 'Order sudah tidak aktif.'], 422);
+        }
+        $method = \App\Models\PaymentMethod::whereKey((int) $data['payment_method_id'])->where('active', true)->first();
+        if (! $method) {
+            return response()->json(['message' => 'Metode pembayaran tidak valid atau nonaktif.'], 422);
+        }
+
+        $order = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $order, $data, $user, $method) {
+            $locked = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $paidSoFar = (float) \App\Models\Payment::where('order_id', $locked->id)
+                ->whereIn('status', ['success', 'confirmed', 'completed'])->sum('amount');
+            $remaining = max(0, (float) $locked->total_amount - $paidSoFar - (float) ($locked->deposit_amount ?? 0));
+            $amount = min((float) $data['amount'], $remaining);
+            if ($amount <= 0) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['amount' => 'Order sudah lunas.']);
+            }
+            \App\Models\Payment::create([
+                'order_id' => $locked->id,
+                'payment_method_id' => $method->id,
+                'amount' => $amount,
+                'change_amount' => (float) ($data['change_amount'] ?? 0),
+                'status' => 'completed',
+                'paid_at' => now(),
+            ]);
+
+            return CheckoutService::settleOrder($locked->fresh());
+        });
+
+        return response()->json(['data' => $this->formatOrder($order->load(['orderItems.product', 'payments']))]);
+    }
+
     private function formatOrder(Order $order): array
     {
         $data = $order->toArray();

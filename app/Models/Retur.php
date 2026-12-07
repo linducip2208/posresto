@@ -133,6 +133,9 @@ class Retur extends Model
         }
 
         DB::transaction(function () {
+            // Refresh: total_amount dihitung ulang oleh ReturnItem::saved
+            // via query builder, instance ini masih basi.
+            $this->refresh();
             // Backstop: validasi kumulatif juga saat retur dari admin panel.
             if ($this->order_id) {
                 $order = Order::where('id', $this->order_id)->lockForUpdate()->first();
@@ -148,13 +151,21 @@ class Retur extends Model
 
             foreach ($this->returnItems as $item) {
                 $product = $item->product;
+                $variantId = $item->product_variant_id;
 
-                if ($product) {
+                if ($variantId) {
+                    $variant = \App\Models\ProductVariant::whereKey($variantId)->lockForUpdate()->first();
+                    if ($variant) {
+                        $variant->increment('current_stock', $item->quantity);
+                    }
+                } elseif ($product) {
                     $product->increment('current_stock', $item->quantity);
+                }
 
+                if ($product || $variantId) {
                     StockMovement::create([
                         'product_id' => $item->product_id,
-                        'product_variant_id' => null,
+                        'product_variant_id' => $variantId,
                         'outlet_id' => $this->outlet_id,
                         'type' => 'in',
                         'quantity' => $item->quantity,
@@ -165,9 +176,11 @@ class Retur extends Model
                 }
 
                 if ($product && $product->tracksSerial() && $this->order_id) {
-                    $orderItemIds = OrderItem::where('order_id', $this->order_id)
-                        ->where('product_id', $item->product_id)
-                        ->pluck('id');
+                    $orderItemIds = $item->order_item_id
+                        ? [$item->order_item_id]
+                        : OrderItem::where('order_id', $this->order_id)
+                            ->where('product_id', $item->product_id)
+                            ->pluck('id')->all();
 
                     SerialNumber::where('product_id', $item->product_id)
                         ->whereIn('order_item_id', $orderItemIds)
@@ -183,6 +196,21 @@ class Retur extends Model
             }
 
             JournalService::postSalesReturn($this);
+
+            // Bila refund penuh: order + pembayaran ikut selesai agar
+            // laporan & kas tidak double-count.
+            if ($this->order_id) {
+                $refunded = (float) static::where('order_id', $this->order_id)
+                    ->where('status', 'completed')->sum('total_amount');
+                $order = Order::whereKey($this->order_id)->lockForUpdate()->first();
+                if ($order && $refunded >= (float) $order->total_amount && (float) $order->total_amount > 0) {
+                    foreach ($order->payments()->whereIn('status', ['success', 'confirmed', 'completed'])->lockForUpdate()->get() as $payment) {
+                        JournalService::reversePaymentReceived($payment);
+                        $payment->update(['status' => 'refunded']);
+                    }
+                    $order->update(['payment_status' => 'refunded', 'remaining_amount' => 0, 'order_status' => 'refunded']);
+                }
+            }
 
             $this->updateQuietly(['completed_at' => now()]);
         });

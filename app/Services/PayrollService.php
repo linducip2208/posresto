@@ -9,6 +9,7 @@ use App\Models\Payroll;
 use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Payroll restoran per outlet per bulan:
@@ -101,33 +102,37 @@ class PayrollService
      */
     public static function finalize(Payroll $payroll, int $byUserId): Payroll
     {
-        if ($payroll->status !== 'draft') {
-            return $payroll->fresh();
-        }
-
         return DB::transaction(function () use ($payroll, $byUserId) {
-            $payroll->update([
-                'net_pay' => round((float) $payroll->base_salary + (float) $payroll->allowances + (float) $payroll->commission - (float) $payroll->late_deduction - (float) $payroll->deductions, 2),
+            $locked = Payroll::whereKey($payroll->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status !== 'draft') {
+                return $locked->fresh();
+            }
+            $net = round((float) $locked->base_salary + (float) $locked->allowances + (float) $locked->commission - (float) $locked->late_deduction - (float) $locked->deductions, 2);
+            if ($net < 0) {
+                throw ValidationException::withMessages(['net_pay' => 'Gaji bersih negatif — periksa tunjangan/potongan.']);
+            }
+            $locked->update([
+                'net_pay' => $net,
                 'status' => 'finalized',
                 'finalized_by' => $byUserId,
                 'finalized_at' => now(),
             ]);
 
-            $ref = sprintf('GAJI-%04d%02d-%d-%d', $payroll->year, $payroll->month, $payroll->outlet_id, $payroll->user_id);
+            $ref = sprintf('GAJI-%04d%02d-%d-%d', $locked->year, $locked->month, $locked->outlet_id, $locked->user_id);
             $expense = Expense::firstOrCreate(
                 ['reference_number' => $ref],
                 [
-                    'outlet_id' => $payroll->outlet_id,
+                    'outlet_id' => $locked->outlet_id,
                     'user_id' => $byUserId,
                     'category' => 'gaji',
-                    'amount' => $payroll->fresh()->net_pay,
-                    'description' => sprintf('Gaji %04d-%02d: %s', $payroll->year, $payroll->month, $payroll->user->name),
-                    'expense_date' => sprintf('%04d-%02d-01', $payroll->year, $payroll->month),
+                    'amount' => $net,
+                    'description' => sprintf('Gaji %04d-%02d: %s', $locked->year, $locked->month, $locked->user->name),
+                    'expense_date' => sprintf('%04d-%02d-01', $locked->year, $locked->month),
                 ]
             );
-            $payroll->update(['expense_id' => $expense->id]);
+            $locked->update(['expense_id' => $expense->id]);
 
-            return $payroll->fresh();
+            return $locked->fresh();
         });
     }
 }

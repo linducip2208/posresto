@@ -69,27 +69,60 @@ class FinanceExtraController extends Controller
             return response()->json(['message' => 'Akses ditolak untuk outlet ini.'], 403);
         }
 
-        \App\Models\Payment::create([
-            'order_id' => $order->id,
-            'payment_method_id' => $data['payment_method_id'],
-            'amount' => $data['amount'],
-            'status' => 'completed',
-            'paid_at' => now(),
-        ]);
+        $method = \App\Models\PaymentMethod::whereKey((int) $data['payment_method_id'])->where('active', true)->first();
+        if (! $method) {
+            return response()->json(['message' => 'Metode pembayaran tidak valid atau nonaktif.'], 422);
+        }
 
-        $paid = (float) \App\Models\Payment::where('order_id', $order->id)
-            ->whereIn('status', ['success', 'confirmed', 'completed'])->sum('amount');
-        $remaining = max(0, (float) $order->total_amount - $paid);
-        $order->update([
-            'payment_status' => $remaining <= 0 ? 'paid' : 'partial',
-            'remaining_amount' => $remaining,
-        ]);
+        $result = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $installment, $order, $data, $method) {
+            $locked = Installment::whereKey($installment->id)->lockForUpdate()->firstOrFail();
+            if (in_array($locked->status, ['paid', 'cancelled'], true)) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['amount' => 'Cicilan sudah selesai/dibatalkan.']);
+            }
+            $paidSoFar = (float) \App\Models\Payment::where('order_id', $order->id)
+                ->whereIn('status', ['success', 'confirmed', 'completed'])->sum('amount');
+            $remaining = max(0, (float) $order->total_amount - $paidSoFar - (float) ($order->deposit_amount ?? 0));
+            $amount = min((float) $data['amount'], $remaining);
+            if ($amount <= 0) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['amount' => 'Order sudah lunas.']);
+            }
 
-        return response()->json(['data' => [
-            'installment_id' => $installment->id,
-            'paid_total' => $paid,
-            'remaining' => $remaining,
-            'payment_status' => $order->fresh()->payment_status,
-        ]]);
+            \App\Models\Payment::create([
+                'order_id' => $order->id,
+                'payment_method_id' => $method->id,
+                'amount' => $amount,
+                'status' => 'completed',
+                'paid_at' => now(),
+            ]);
+
+            // Alokasikan ke jadwal tertua yang belum lunas.
+            $left = $amount;
+            $schedules = \App\Models\InstallmentSchedule::where('installment_id', $locked->id)
+                ->whereIn('status', ['pending', 'overdue'])->orderBy('due_date')->lockForUpdate()->get();
+            foreach ($schedules as $sch) {
+                if ($left <= 0) {
+                    break;
+                }
+                if ($left >= (float) $sch->amount) {
+                    $left = round($left - (float) $sch->amount, 2);
+                    $sch->update(['status' => 'paid', 'paid_at' => now()->format('Y-m-d'), 'paid_receipt_by' => $request->user()->id]);
+                }
+            }
+            $openSchedules = \App\Models\InstallmentSchedule::where('installment_id', $locked->id)
+                ->whereIn('status', ['pending', 'overdue'])->count();
+            $locked->update(['status' => $openSchedules > 0 ? 'partial' : 'paid']);
+
+            $order = \App\Services\CheckoutService::settleOrder($order->fresh());
+
+            return [
+                'installment_id' => $locked->id,
+                'installment_status' => $locked->fresh()->status,
+                'paid_total' => (float) $order->total_amount - (float) $order->remaining_amount,
+                'remaining' => (float) $order->remaining_amount,
+                'payment_status' => $order->payment_status,
+            ];
+        });
+
+        return response()->json(['data' => $result]);
     }
 }

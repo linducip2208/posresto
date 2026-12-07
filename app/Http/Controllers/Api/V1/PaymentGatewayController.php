@@ -79,6 +79,18 @@ class PaymentGatewayController extends Controller
             ], 422);
         }
 
+        // Catat payment pending dulu agar webhook bisa menemukan &
+        // melunaskannya (idempoten per order+metode+nominal).
+        $payment = \App\Models\Payment::firstOrCreate(
+            [
+                'order_id' => $order->id,
+                'payment_method_id' => (int) $request->payment_method_id,
+                'amount' => $remaining,
+                'status' => 'pending',
+            ],
+            ['paid_at' => null]
+        );
+
         $result = $service->createTransaction([
             'order_number' => $request->order_number,
             'amount' => $remaining,
@@ -91,6 +103,8 @@ class PaymentGatewayController extends Controller
             'finish_url' => $request->finish_url,
             'unfinish_url' => $request->unfinish_url,
         ]);
+
+        $result['payment_id'] = $payment->id;
 
         return response()->json($result);
     }

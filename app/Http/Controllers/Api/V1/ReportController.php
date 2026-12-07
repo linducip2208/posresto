@@ -68,6 +68,7 @@ class ReportController extends Controller
         $top = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->join('products', 'order_items.product_id', '=', 'products.id')
+            ->whereNull('order_items.deleted_at')
             ->where('orders.order_status', 'completed')
             ->whereBetween('orders.created_at', [$start, $end . ' 23:59:59'])
             ->whereIn('orders.outlet_id', $this->outletIds($request))
