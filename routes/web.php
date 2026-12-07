@@ -314,6 +314,15 @@ Route::post('/logout', function (\Illuminate\Http\Request $request) {
 Route::get('/app', [App\Http\Controllers\RetailDashboardController::class, 'index'])->name('tillora.dashboard')->middleware('auth');
 Route::get('/tillora/{any}', fn ($any) => redirect('/app/'.$any))->where('any', '.*');
 
+// Biaya rutin bulanan (daftar) — harus sebelum catch-all /app/{page}.
+Route::get('/app/recurring-expenses', [App\Http\Controllers\FinanceController::class, 'recurringIndex'])->name('tillora.recurring')->middleware('auth');
+
+// Titik impas (BEP) — harus sebelum catch-all /app/{page}.
+Route::get('/app/break-even', [App\Http\Controllers\FinanceController::class, 'breakEven'])->name('tillora.breakeven')->middleware('auth');
+
+// Payroll restoran — harus sebelum catch-all /app/{page}.
+Route::get('/app/payrolls', [App\Http\Controllers\FinanceController::class, 'payrollIndex'])->name('tillora.payroll')->middleware('auth');
+
 // CRUD Finance di UI Tillora (akun, jurnal, biaya, anggaran, aset, ...).
 Route::prefix('/app/finance')->middleware('auth')->name('finance.')->group(function () {
     Route::get('/accounts/baru', [App\Http\Controllers\FinanceController::class, 'accountCreate'])->name('accounts.create');
@@ -341,6 +350,18 @@ Route::prefix('/app/finance')->middleware('auth')->name('finance.')->group(funct
     Route::get('/budgets/{budget}/ubah', [App\Http\Controllers\FinanceController::class, 'budgetEdit'])->name('budgets.edit');
     Route::put('/budgets/{budget}', [App\Http\Controllers\FinanceController::class, 'budgetUpdate'])->name('budgets.update');
     Route::delete('/budgets/{budget}', [App\Http\Controllers\FinanceController::class, 'budgetDestroy'])->name('budgets.destroy');
+
+    Route::get('/recurring/baru', [App\Http\Controllers\FinanceController::class, 'recurringCreate'])->name('recurring.create');
+    Route::post('/recurring', [App\Http\Controllers\FinanceController::class, 'recurringStore'])->name('recurring.store');
+    Route::get('/recurring/{recurringExpense}/ubah', [App\Http\Controllers\FinanceController::class, 'recurringEdit'])->name('recurring.edit');
+    Route::put('/recurring/{recurringExpense}', [App\Http\Controllers\FinanceController::class, 'recurringUpdate'])->name('recurring.update');
+    Route::delete('/recurring/{recurringExpense}', [App\Http\Controllers\FinanceController::class, 'recurringDestroy'])->name('recurring.destroy');
+
+    Route::post('/payroll/generate', [App\Http\Controllers\FinanceController::class, 'payrollGenerate'])->name('payroll.generate');
+    Route::get('/payroll/{payroll}/ubah', [App\Http\Controllers\FinanceController::class, 'payrollEdit'])->name('payroll.edit');
+    Route::put('/payroll/{payroll}', [App\Http\Controllers\FinanceController::class, 'payrollUpdate'])->name('payroll.update');
+    Route::post('/payroll/{payroll}/finalize', [App\Http\Controllers\FinanceController::class, 'payrollFinalize'])->name('payroll.finalize');
+    Route::post('/payroll/{payroll}/paid', [App\Http\Controllers\FinanceController::class, 'payrollPaid'])->name('payroll.paid');
 
     Route::get('/rates/baru', [App\Http\Controllers\FinanceController::class, 'rateCreate'])->name('rates.create');
     Route::post('/rates', [App\Http\Controllers\FinanceController::class, 'rateStore'])->name('rates.store');

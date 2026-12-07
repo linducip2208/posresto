@@ -239,6 +239,7 @@
             </a>
             <div class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-700">
                 <a href="/" class="text-[#2563eb] border-b-2 border-[#2563eb] pb-0.5">Beranda</a>
+                <x-cms-menu location="header" class="contents" link-class="hover:text-[#2563eb]">
                 <div class="relative group">
                     <button type="button" class="inline-flex items-center gap-1 hover:text-[#2563eb]">Fitur <x-ti name="chevron-down" class="w-3.5 h-3.5" /></button>
                     <div class="absolute left-0 top-full pt-2 hidden group-hover:block">
@@ -275,6 +276,7 @@
                 </div>
                 @if($showFaq)<a href="#faq" class="hover:text-[#2563eb]">FAQ</a>@endif
                 <a href="/contact" class="hover:text-[#2563eb]">Kontak</a>
+                </x-cms-menu>
             </div>
             <div class="hidden md:flex items-center gap-3">
                 <a href="/login" class="px-5 py-2 rounded-full border border-slate-300 text-sm font-bold text-slate-700 hover:border-[#2563eb] hover:text-[#2563eb] transition">Login</a>
@@ -287,11 +289,13 @@
         </div>
         <div x-show="open" x-cloak class="md:hidden pb-4 flex flex-col gap-1 text-sm font-semibold text-slate-700" style="display:none">
             <a href="/" @click="open = false" class="px-3 py-2 rounded-lg text-[#2563eb]">Beranda</a>
+            <x-cms-menu location="header" class="contents" link-class="px-3 py-2 rounded-lg hover:bg-slate-100">
             <a href="#fitur" @click="open = false" class="px-3 py-2 rounded-lg hover:bg-slate-100">Fitur</a>
             <a href="#solusi" @click="open = false" class="px-3 py-2 rounded-lg hover:bg-slate-100">Solusi</a>
             <a href="/docs" class="px-3 py-2 rounded-lg hover:bg-slate-100">Panduan</a>
             @if($showFaq)<a href="#faq" @click="open = false" class="px-3 py-2 rounded-lg hover:bg-slate-100">FAQ</a>@endif
             <a href="/contact" class="px-3 py-2 rounded-lg hover:bg-slate-100">Kontak</a>
+            </x-cms-menu>
             <div class="flex gap-2 mt-2">
                 <a href="/login" class="flex-1 text-center px-4 py-2.5 rounded-full border border-slate-300 font-bold">Login</a>
                 <a href="{{ $showPricing ? '#harga' : '/login' }}" class="flex-1 text-center px-4 py-2.5 rounded-full bg-[#2563eb] text-white font-bold">Mulai Sekarang</a>
@@ -946,11 +950,13 @@
         </a>
         <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-semibold text-slate-600">
             <a href="/" class="hover:text-[#2563eb]">Beranda</a>
+            <x-cms-menu location="footer" class="contents" link-class="hover:text-[#2563eb]">
             <a href="#fitur" class="hover:text-[#2563eb]">Fitur</a>
             <a href="#solusi" class="hover:text-[#2563eb]">Solusi</a>
             <a href="/docs" class="hover:text-[#2563eb]">Panduan</a>
             @if($showFaq)<a href="#faq" class="hover:text-[#2563eb]">FAQ</a>@endif
             <a href="/contact" class="hover:text-[#2563eb]">Kontak</a>
+            </x-cms-menu>
         </nav>
         <div class="flex items-center gap-2 lg:ml-auto">
             @foreach($socialLinks as $soc)

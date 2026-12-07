@@ -7,6 +7,7 @@ use App\Models\Expense;
 use App\Models\JournalEntry;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\Product;
 use App\Models\PurchaseOrder;
 use App\Models\Retur;
 use Illuminate\Support\Facades\DB;
@@ -28,9 +29,39 @@ class JournalService
      * - Piutang dicatat NETO setelah diskon (total − diskon) dengan debit
      *   penyeimbang ke akun Diskon Penjualan. Laba-rugi bersih tetap benar
      *   (Pendapatan − Diskon − HPP); hanya AR yang tersaji neto.
+     * - HPP per item diambil dari resep AKTIF (cost_per_serving) bila produk
+     *   punya resep; bila tidak, fallback ke products.cost_price. Ini yang
+     *   membuat laba kotor resto benar (food cost dari BOM, bukan angka statis).
      * - Semua jurnal turunan (cancel/split/return) memakai mirror terbalik
      *   yang sama persis agar neto konsisten.
      */
+    /**
+     * HPP satuan: resep aktif > harga pokok produk.
+     * Single source of truth = BOM; cost_price hanya fallback.
+     */
+    protected static function resolveUnitCost(?Product $product): float
+    {
+        if ($product) {
+            $headers = $product->relationLoaded('recipeHeaders')
+                ? $product->recipeHeaders
+                : $product->recipeHeaders()->get();
+            $header = $headers->firstWhere('status', 'active') ?? $headers->first();
+            if ($header) {
+                $versions = $header->relationLoaded('versions')
+                    ? $header->versions
+                    : $header->versions()->latest()->get();
+                $version = $versions->firstWhere('status', 'active') ?? $versions->first();
+                if ($version && (float) $version->cost_per_serving > 0) {
+                    return (float) $version->cost_per_serving;
+                }
+            }
+
+            return (float) ($product->cost_price ?? 0);
+        }
+
+        return 0.0;
+    }
+
     public static function postOrderRevenue(Order $order): ?JournalEntry
     {
         $arAccount = static::getAccount('1-1100', 'Piutang Usaha');
@@ -50,8 +81,9 @@ class JournalService
         $totalDiscount = $order->discount_amount ?? 0;
         $totalCOGS = 0;
 
+        $order->loadMissing('orderItems.product.recipeHeaders.versions');
         foreach ($order->orderItems as $item) {
-            $cost = ($item->product?->cost_price ?? 0) * $item->quantity;
+            $cost = static::resolveUnitCost($item->product) * $item->quantity;
             $totalCOGS += $cost;
         }
 
@@ -100,8 +132,9 @@ class JournalService
         $totalDiscount = $order->discount_amount ?? 0;
         $totalCOGS = 0;
 
+        $order->loadMissing('orderItems.product.recipeHeaders.versions');
         foreach ($order->orderItems as $item) {
-            $cost = ($item->product?->cost_price ?? 0) * $item->quantity;
+            $cost = static::resolveUnitCost($item->product) * $item->quantity;
             $totalCOGS += $cost;
         }
 
@@ -153,9 +186,9 @@ class JournalService
         $totalDiscount = (float) ($child->discount_amount ?? 0);
         $totalCOGS = 0;
 
-        $child->loadMissing('orderItems.product');
+        $child->loadMissing('orderItems.product.recipeHeaders.versions');
         foreach ($child->orderItems as $item) {
-            $totalCOGS += (($item->product?->cost_price ?? 0) * $item->quantity);
+            $totalCOGS += (static::resolveUnitCost($item->product) * $item->quantity);
         }
 
         // Reverse dari postOrderRevenue — balik semua debit/credit.
@@ -280,8 +313,9 @@ class JournalService
         $totalRefund = $retur->total_amount;
         $totalCOGS = 0;
 
+        $retur->loadMissing('returnItems.product.recipeHeaders.versions');
         foreach ($retur->returnItems as $item) {
-            $totalCOGS += ($item->product?->cost_price ?? 0) * $item->quantity;
+            $totalCOGS += static::resolveUnitCost($item->product) * $item->quantity;
         }
 
         $items = [

@@ -14,6 +14,7 @@ use App\Models\Installment;
 use App\Models\JournalEntry;
 use App\Models\Order;
 use App\Models\Outlet;
+use App\Models\RecurringExpense;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -310,6 +311,177 @@ class FinanceController extends Controller
         $expense->delete();
 
         return redirect('/app/expenses')->with('success', 'Biaya dihapus (jurnal yang sudah terposting tidak ikut terhapus).');
+    }
+
+    // ── Biaya rutin bulanan (gaji, sewa, listrik/air) ────────────
+    // Diposting otomatis tiap tanggal 1 via pos:post-recurring-expenses.
+
+    public function recurringIndex()
+    {
+        $this->need('view-finance');
+
+        $rows = RecurringExpense::with('outlet')->orderBy('outlet_id')->orderBy('category')->orderBy('name')->get();
+        $total = (float) $rows->where('active', true)->sum('amount');
+
+        return view('app.pages.recurring-expenses', compact('rows', 'total'));
+    }
+
+    public function recurringCreate()
+    {
+        $this->need('create-finance');
+
+        return view('app.pages.finance-recurring-form', [
+            'recurring' => new RecurringExpense(['active' => true]),
+            'outlets' => Outlet::where('active', true)->orderBy('name')->get(['id', 'name']),
+        ]);
+    }
+
+    private function recurringData(Request $request): array
+    {
+        $data = $request->validate([
+            'outlet_id' => 'required|exists:outlets,id',
+            'category' => 'required|in:' . implode(',', self::EXPENSE_CATEGORIES),
+            'name' => 'required|string|max:150',
+            'amount' => 'required|numeric|min:1|max:999999999999',
+            'active' => 'nullable|boolean',
+            'notes' => 'nullable|string|max:1000',
+        ]);
+        $this->authorizeOutlet($data['outlet_id'] ?? null);
+        $data['active'] = (bool) ($data['active'] ?? false);
+
+        return $data;
+    }
+
+    public function recurringStore(Request $request)
+    {
+        $this->need('create-finance');
+
+        RecurringExpense::create($this->recurringData($request));
+
+        return redirect('/app/recurring-expenses')->with('success', 'Biaya rutin ditambahkan. Akan diposting otomatis tiap tanggal 1.');
+    }
+
+    public function recurringEdit(RecurringExpense $recurringExpense)
+    {
+        $this->need('edit-finance');
+
+        return view('app.pages.finance-recurring-form', [
+            'recurring' => $recurringExpense,
+            'outlets' => Outlet::where('active', true)->orderBy('name')->get(['id', 'name']),
+        ]);
+    }
+
+    public function recurringUpdate(Request $request, RecurringExpense $recurringExpense)
+    {
+        $this->need('edit-finance');
+
+        $recurringExpense->update($this->recurringData($request));
+
+        return redirect('/app/recurring-expenses')->with('success', 'Biaya rutin disimpan.');
+    }
+
+    public function recurringDestroy(RecurringExpense $recurringExpense)
+    {
+        $this->need('delete-finance');
+        $recurringExpense->delete();
+
+        return redirect('/app/recurring-expenses')->with('success', 'Biaya rutin dihapus. Expense yang sudah terposting tidak ikut terhapus.');
+    }
+
+    // ── Titik impas (BEP) per outlet per bulan ───────────────────
+    public function breakEven(Request $request)
+    {
+        $this->need('view-finance');
+
+        $outlets = Outlet::where('active', true)->orderBy('name')->get(['id', 'name']);
+        $outletId = $request->integer('outlet_id') ?: ($outlets->first()?->id);
+        if ($outletId) {
+            $this->authorizeOutlet($outletId, false);
+        }
+        $year = (int) ($request->input('year', now()->format('Y')));
+        $month = min(12, max(1, (int) ($request->input('month', now()->format('n')))));
+
+        $data = \App\Services\BreakEvenService::compute($outletId ?: null, $year, $month);
+
+        return view('app.pages.break-even', compact('data', 'outlets', 'outletId', 'year', 'month'));
+    }
+
+    // ── Payroll restoran ────────────────────────────────────────────
+    public function payrollIndex(Request $request)
+    {
+        $this->need('view-finance');
+
+        $outlets = Outlet::where('active', true)->orderBy('name')->get(['id', 'name']);
+        $outletId = $request->integer('outlet_id') ?: ($outlets->first()?->id);
+        $year = (int) ($request->input('year', now()->format('Y')));
+        $month = min(12, max(1, (int) ($request->input('month', now()->format('n')))));
+
+        $rows = \App\Models\Payroll::with('user')
+            ->when($outletId, fn ($q) => $q->where('outlet_id', $outletId))
+            ->where('year', $year)->where('month', $month)
+            ->orderBy('user_id')->get();
+        $total = (float) $rows->sum('net_pay');
+
+        return view('app.pages.payrolls', compact('rows', 'outlets', 'outletId', 'year', 'month', 'total'));
+    }
+
+    public function payrollGenerate(Request $request)
+    {
+        $this->need('create-finance');
+
+        $data = $request->validate([
+            'outlet_id' => 'required|exists:outlets,id',
+            'year' => 'required|integer|min:2020|max:2099',
+            'month' => 'required|integer|min:1|max:12',
+        ]);
+        $this->authorizeOutlet($data['outlet_id']);
+
+        $r = \App\Services\PayrollService::generate((int) $data['outlet_id'], (int) $data['year'], (int) $data['month']);
+
+        return back()->with('success', "Payroll dibuat: {$r['created']} baru, {$r['updated']} diperbarui.");
+    }
+
+    public function payrollEdit(\App\Models\Payroll $payroll)
+    {
+        $this->need('edit-finance');
+        abort_if(! $payroll->isEditable(), 422, 'Hanya draft yang bisa diubah.');
+
+        return view('app.pages.finance-payroll-form', ['payroll' => $payroll]);
+    }
+
+    public function payrollUpdate(Request $request, \App\Models\Payroll $payroll)
+    {
+        $this->need('edit-finance');
+        abort_if(! $payroll->isEditable(), 422, 'Hanya draft yang bisa diubah.');
+
+        $data = $request->validate([
+            'base_salary' => 'required|numeric|min:0|max:999999999999',
+            'allowances' => 'required|numeric|min:0|max:999999999999',
+            'deductions' => 'required|numeric|min:0|max:999999999999',
+            'notes' => 'nullable|string|max:1000',
+        ]);
+        $net = round((float) $data['base_salary'] + (float) $data['allowances'] + (float) $payroll->commission - (float) $payroll->late_deduction - (float) $data['deductions'], 2);
+        $payroll->update($data + ['net_pay' => $net]);
+
+        return redirect('/app/payrolls?outlet_id=' . $payroll->outlet_id . '&year=' . $payroll->year . '&month=' . $payroll->month)->with('success', 'Payroll disimpan.');
+    }
+
+    public function payrollFinalize(\App\Models\Payroll $payroll)
+    {
+        $this->need('edit-finance');
+
+        \App\Services\PayrollService::finalize($payroll->fresh(), (int) auth()->id());
+
+        return back()->with('success', 'Payroll difinalize + Expense gaji diposting.');
+    }
+
+    public function payrollPaid(\App\Models\Payroll $payroll)
+    {
+        $this->need('edit-finance');
+        abort_if($payroll->status !== 'finalized', 422, 'Hanya yang sudah finalize bisa ditandai lunas.');
+        $payroll->update(['status' => 'paid', 'paid_at' => now()]);
+
+        return back()->with('success', 'Payroll ditandai lunas.');
     }
 
     // ── Anggaran (unik per outlet+tahun+bulan) ────────────────────

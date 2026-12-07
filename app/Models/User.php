@@ -32,6 +32,7 @@ class User extends Authenticatable implements CanResetPasswordContract
         'password',
         'role',
         'commission_percent',
+        'base_salary',
         'active',
     ];
 

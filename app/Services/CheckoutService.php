@@ -36,6 +36,7 @@ class CheckoutService
      *                'modifiers'=>[['modifier_option_id'=>int,'quantity'=>int]]]],
      *   'payments' => [['payment_method_id'=>int,'amount'=>float]],
      *   'customer_id'=>?int,'employee_id'=>?int,
+     *   'discount_approved_by'=>?int (wajib bila diskon item melebihi batas peran)
      *   'order_type'=>?string,'order_channel'=>?string (dine_in/takeaway/pickup/delivery/qr/counter/waiter/online/walk_in),
      *   'dining_table_id'=>?int,'table_session_id'=>?int,'guest_count'=>?int,
      *   'delivery_address'=>?string (wajib bila delivery),'recipient_name'=>?string,'recipient_phone'=>?string,
@@ -47,6 +48,40 @@ class CheckoutService
      *   'serial_numbers'=> [product_id => [sn,...]] (opsional, atau per-item 'serial_numbers'=>[]),
      * ]
      */
+    /**
+     * Batas diskon (%) per peran. Owner tidak dibatasi (null).
+     * Diubah via SystemSetting: discount_limit_{role} (default di bawah).
+     */
+    protected function maxDiscountFor(string $role): ?float
+    {
+        if ($role === 'owner') {
+            return null;
+        }
+        $defaults = ['manager' => 50, 'admin' => 20, 'gudang' => 0, 'kasir' => 10];
+
+        return (float) SystemSetting::getValue('discount_limit_' . $role, $defaults[$role] ?? 10);
+    }
+
+    /**
+     * Validasi pemberi persetujuan (owner/manager aktif, satu outlet,
+     * bukan diri sendiri). Dipakai untuk diskon over-limit & void.
+     */
+    protected function resolveApprover(mixed $approvedBy, int $outletId, int $actorId, string $field = 'discount_approved_by'): \App\Models\User
+    {
+        $approver = \App\Models\User::whereKey((int) $approvedBy)->where('active', true)->first();
+        if (! $approver || ! in_array(strtolower((string) $approver->role), ['owner', 'manager'], true)) {
+            throw ValidationException::withMessages([$field => 'Persetujuan harus dari owner/manager yang aktif.']);
+        }
+        if ((int) $approver->id === $actorId) {
+            throw ValidationException::withMessages([$field => 'Tidak bisa menyetujui diri sendiri.']);
+        }
+        if (strtolower((string) $approver->role) !== 'owner' && ! $approver->outlets()->whereKey($outletId)->exists()) {
+            throw ValidationException::withMessages([$field => 'Pemberi persetujuan tidak terdaftar di outlet ini.']);
+        }
+
+        return $approver;
+    }
+
     /**
      * Kurangi stok produk/varian secara atomik (guard >= qty).
      * Scope outlet dilepas seperti pemuatan produk (otorisasi sudah
@@ -149,6 +184,8 @@ class CheckoutService
             $lines = [];
             $subtotal = 0.0;
             $discountTotal = 0.0;
+            $approvalNotes = [];
+            $actor = \App\Models\User::find($userId);
 
             // Preload sekali (anti N+1): grup modifier per produk, opsi modifier, harga channel.
             $payloadProductIds = collect($payload['items'])->map(fn ($r) => (int) ($r['product_id'] ?? 0))->filter()->unique()->values()->all();
@@ -171,6 +208,14 @@ class CheckoutService
                 }
                 if ($discPct < 0 || $discPct > 100) {
                     throw ValidationException::withMessages(["items.$idx.discount_percent" => 'Diskon 0-100%.']);
+                }
+
+                // Batas diskon per peran: over-limit wajib persetujuan owner/manager.
+                $actorRole = strtolower((string) ($actor?->role ?? 'kasir'));
+                $discLimit = $this->maxDiscountFor($actorRole);
+                if ($discLimit !== null && $discPct > $discLimit) {
+                    $approver = $this->resolveApprover($payload['discount_approved_by'] ?? null, $outletId, $userId);
+                    $approvalNotes[] = "Diskon {$discPct}% disetujui {$approver->name}.";
                 }
 
                 /** @var Product $product */
@@ -383,7 +428,7 @@ class CheckoutService
                 'payment_status' => $isPending ? 'pending' : ((($totalPaid + $deposit) >= $totalAmount ? 'paid' : 'partial')),
                 'order_status' => $isPending ? ($payload['order_status'] ?? 'pending') : 'completed',
                 'order_notes' => $payload['order_notes'] ?? null,
-                'notes' => trim(($promoName ? "[promo:$promoName] " : '').($payload['notes'] ?? '')),
+                'notes' => trim(($promoName ? "[promo:$promoName] " : '').($approvalNotes ? '['.implode(' ', $approvalNotes).'] ' : '').($payload['notes'] ?? '')),
             ]);
 
             // 5. Tulis item + kurangi stok + movement
@@ -546,12 +591,19 @@ class CheckoutService
      * Batalkan satu item order (hanya order aktif non-completed).
      * Stok produk dikembalikan + ledger; item tiket dapur terbuka dibatalkan.
      */
-    public function cancelOrderItem(OrderItem $orderItem, int $userId, ?string $reason = null): Order
+    public function cancelOrderItem(OrderItem $orderItem, int $userId, ?string $reason = null, ?int $approvedBy = null): Order
     {
-        return DB::transaction(function () use ($orderItem, $userId, $reason) {
+        return DB::transaction(function () use ($orderItem, $userId, $reason, $approvedBy) {
             $order = Order::whereKey($orderItem->order_id)->lockForUpdate()->firstOrFail();
             if (in_array($order->order_status, ['completed', 'cancelled', 'refunded', 'void'], true)) {
                 throw ValidationException::withMessages(['order_item_id' => 'Item order yang sudah selesai hanya bisa via retur.']);
+            }
+
+            // Void butuh persetujuan owner/manager untuk peran kasir/gudang.
+            $actorRole = strtolower((string) (\App\Models\User::find($userId)?->role ?? 'kasir'));
+            if (in_array($actorRole, ['kasir', 'gudang'], true)) {
+                $approver = $this->resolveApprover($approvedBy, (int) $order->outlet_id, $userId, 'approved_by');
+                $reason = trim(($reason ? $reason.' ' : '')."[Disetujui {$approver->name}]");
             }
 
             $item = OrderItem::whereKey($orderItem->id)->lockForUpdate()->firstOrFail();

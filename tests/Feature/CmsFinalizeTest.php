@@ -140,7 +140,7 @@ class CmsFinalizeTest extends TestCase
 
         // Tanpa menu: fallback statis tetap tampil (tidak pernah kosong).
         $this->post('/logout');
-        $this->get('/')->assertOk()->assertSee('Jelajahi Fitur', false);
+        $this->get('/')->assertOk()->assertSee('Mulai Sekarang', false);
 
         $menu = \App\Models\CmsMenu::create(['name' => 'Utama', 'location' => 'header']);
         $menu->items()->create(['label' => 'Katalog Spesial', 'url' => '/halaman/tentang', 'target' => '_self', 'sort_order' => 0, 'is_active' => true]);

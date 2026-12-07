@@ -131,4 +131,31 @@ class ReportController extends Controller
             'net' => $income - $expense,
         ]]);
     }
+
+    /**
+     * Titik impas (BEP) per outlet per bulan: minimal harus terjual
+     * berapa agar seluruh modal (sewa, gaji, listrik/air, bahan baku,
+     * gas, dll.) tertutup.
+     */
+    public function breakEven(Request $request): JsonResponse
+    {
+        if ($deny = $this->denyGroup($request, 'laporan')) {
+            return $deny;
+        }
+        $request->validate([
+            'outlet_id' => 'nullable|integer|exists:outlets,id',
+            'year' => 'nullable|integer|min:2020|max:2099',
+            'month' => 'nullable|integer|min:1|max:12',
+        ]);
+        $outletId = $request->filled('outlet_id') ? (int) $request->outlet_id : null;
+        if ($outletId !== null && ! in_array($outletId, $this->outletIds($request), true)) {
+            return response()->json(['message' => 'Akses ditolak untuk outlet ini.'], 403);
+        }
+
+        return response()->json(['data' => \App\Services\BreakEvenService::compute(
+            $outletId,
+            (int) $request->input('year', now()->format('Y')),
+            (int) $request->input('month', now()->format('n'))
+        )]);
+    }
 }

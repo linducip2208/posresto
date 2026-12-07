@@ -84,6 +84,7 @@ class TeamController extends Controller
             'email' => 'required|email|max:255|unique:users,email,'.$user->id,
             'password' => 'nullable|string|min:8|max:100',
             'role' => 'required|exists:roles,slug',
+            'base_salary' => 'nullable|numeric|min:0|max:999999999999',
             'outlet_ids' => 'nullable|array',
             'outlet_ids.*' => 'exists:outlets,id',
         ]);
@@ -93,6 +94,7 @@ class TeamController extends Controller
             'name' => $data['name'],
             'email' => $data['email'],
             'role' => $role->slug,
+            'base_salary' => $data['base_salary'] ?? 0,
         ] + (! empty($data['password']) ? ['password' => $data['password']] : []));
         $user->roles()->sync([$role->id]);
         $user->outlets()->sync($data['outlet_ids'] ?? []);

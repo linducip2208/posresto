@@ -22,4 +22,6 @@ Schedule::command('seo:google-index')->dailyAt('03:00')->withoutOverlapping();
 Schedule::command('pos:birthday-rewards')->dailyAt('08:30')->withoutOverlapping();
 Schedule::command('pos:update-promos')->hourly()->withoutOverlapping();
 Schedule::command('pos:send-daily-report')->dailyAt('07:00')->withoutOverlapping();
+Schedule::command('pos:post-recurring-expenses')->monthlyOn(1, '00:30')->withoutOverlapping()->onOneServer();
+Schedule::command('pos:generate-payroll')->monthlyOn(1, '01:00')->withoutOverlapping()->onOneServer();
 Schedule::command('kds:flag-delayed')->everyFiveMinutes()->withoutOverlapping();

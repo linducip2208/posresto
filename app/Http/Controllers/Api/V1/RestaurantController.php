@@ -194,10 +194,10 @@ class RestaurantController extends Controller
 
     public function cancelOrderItem(Request $request, int $id, CheckoutService $checkout): JsonResponse
     {
-        $data = $request->validate(['reason' => 'nullable|string|max:255']);
+        $data = $request->validate(['reason' => 'nullable|string|max:255', 'approved_by' => 'nullable|integer']);
         $item = OrderItem::with('order')->findOrFail($id);
         $this->outletOrFail($request, $item->order->outlet_id);
-        $order = $checkout->cancelOrderItem($item, (int) $request->user()->id, $data['reason'] ?? null);
+        $order = $checkout->cancelOrderItem($item, (int) $request->user()->id, $data['reason'] ?? null, isset($data['approved_by']) ? (int) $data['approved_by'] : null);
 
         return response()->json(['data' => $order->fresh('orderItems')]);
     }

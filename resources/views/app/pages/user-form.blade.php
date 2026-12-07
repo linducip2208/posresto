@@ -34,6 +34,11 @@
                     <label class="form-label">Password baru (kosongkan = tetap)</label>
                     <input type="password" name="password" class="form-control" minlength="8">
                 </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Gaji pokok / bulan (Rp)</label>
+                    <input type="number" name="base_salary" min="0" step="0.01" class="form-control" value="{{ old('base_salary', $user->base_salary ?? 0) }}">
+                    <div class="form-text">Dipakai otomatis oleh payroll bulanan.</div>
+                </div>
             </div>
             <div class="row">
                 <div class="col-md-4 mb-3">

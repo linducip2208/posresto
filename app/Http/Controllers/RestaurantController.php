@@ -149,10 +149,10 @@ class RestaurantController extends Controller
     // ── Batal item ─────────────────────────────────────────
     public function cancelOrderItem(Request $request, int $id)
     {
-        $data = $request->validate(['reason' => 'nullable|string|max:255']);
+        $data = $request->validate(['reason' => 'nullable|string|max:255', 'approved_by' => 'nullable|integer']);
         $item = \App\Models\OrderItem::with('order')->findOrFail($id);
         $this->authorizeOutlet($item->order->outlet_id);
-        app(\App\Services\CheckoutService::class)->cancelOrderItem($item, (int) auth()->id(), $data['reason'] ?? null);
+        app(\App\Services\CheckoutService::class)->cancelOrderItem($item, (int) auth()->id(), $data['reason'] ?? null, isset($data['approved_by']) ? (int) $data['approved_by'] : null);
 
         return back()->with('success', 'Item dibatalkan, stok dikembalikan.');
     }

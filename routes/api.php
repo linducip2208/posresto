@@ -124,6 +124,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/reports/sales', [\App\Http\Controllers\Api\V1\ReportController::class, 'sales']);
         Route::get('/reports/stock', [\App\Http\Controllers\Api\V1\ReportController::class, 'stock']);
         Route::get('/reports/finance', [\App\Http\Controllers\Api\V1\ReportController::class, 'finance']);
+        Route::get('/reports/break-even', [\App\Http\Controllers\Api\V1\ReportController::class, 'breakEven']);
 
         // Mobile parity: katalog & operasional pelengkap
         Route::get('/brands', [\App\Http\Controllers\Api\V1\CatalogExtraController::class, 'brands']);

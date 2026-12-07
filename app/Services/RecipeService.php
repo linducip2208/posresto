@@ -64,6 +64,15 @@ class RecipeService
                 'cost_per_serving' => round($perServing, 2),
             ]);
 
+            // Single source of truth = BOM: versi AKTIF mendorong harga
+            // pokok produk agar HPP jurnal, laporan margin, dan nilai
+            // persediaan selalu memakai food cost terbaru. Versi draft
+            // tidak menyentuh cost produk (masih eksperimen).
+            if ($version->status === 'active' && $version->header?->product_id) {
+                \App\Models\Product::whereKey($version->header->product_id)
+                    ->update(['cost_price' => round($perServing, 2)]);
+            }
+
             return $version->fresh();
         });
     }
