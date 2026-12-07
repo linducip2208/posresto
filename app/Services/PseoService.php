@@ -128,9 +128,9 @@ class PseoService
             $cSlug = Str::slug($c);
             if (! $emit("/alternatif-{$cSlug}", 'alternatives', '0.8')) return $pages;
             if (! $emit("/alternatives-to-{$cSlug}", 'alternatives', '0.6')) return $pages;
-            if (! $emit("/bandingkan/pos-retail-vs-{$cSlug}", 'compare', '0.8')) return $pages;
-            if (! $emit("/compare/pos-retail-vs-{$cSlug}", 'compare', '0.6')) return $pages;
-            if (! $emit("/bandingkan/{$cSlug}-vs-pos-retail", 'compare', '0.7')) return $pages;
+            if (! $emit("/bandingkan/pos-resto-vs-{$cSlug}", 'compare', '0.8')) return $pages;
+            if (! $emit("/compare/pos-resto-vs-{$cSlug}", 'compare', '0.6')) return $pages;
+            if (! $emit("/bandingkan/{$cSlug}-vs-pos-resto", 'compare', '0.7')) return $pages;
         }
 
         $staticPages = [
@@ -268,7 +268,7 @@ class PseoService
             return "{$base}Cari aplikasi POS {$city} dengan {$feature}? Solusi kasir modern untuk toko, minimarket. {$cta}";
         }
         if ($city) {
-            return "{$base}Cari aplikasi POS di {$city}? Solusi kasir modern untuk toko, minimarket, retail. Multi-outlet, inventori, laporan keuangan. {$cta}";
+            return "{$base}Cari aplikasi POS di {$city}? Solusi kasir resto modern untuk restoran, kafe, dan rumah makan. Multi-outlet, resep & food cost, laporan keuangan. {$cta}";
         }
         if ($industry) {
             return "{$base}Aplikasi POS khusus {$industry}. Kelola transaksi, stok bahan, laporan penjualan. {$cta}";

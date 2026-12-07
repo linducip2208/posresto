@@ -179,7 +179,7 @@ class OpsController extends Controller
 
         Outlet::create($this->outletData($request));
 
-        return redirect('/app/stores-list')->with('success', 'Toko dibuat.');
+        return redirect('/app/stores-list')->with('success', 'Outlet dibuat.');
     }
 
     public function outletEdit(Outlet $outlet)
@@ -195,7 +195,7 @@ class OpsController extends Controller
 
         $outlet->update($this->outletData($request, $outlet->id));
 
-        return redirect('/app/stores-list')->with('success', 'Toko disimpan.');
+        return redirect('/app/stores-list')->with('success', 'Outlet disimpan.');
     }
 
     public function outletDestroy(Outlet $outlet)
@@ -206,11 +206,11 @@ class OpsController extends Controller
         if ($used) {
             $outlet->update(['active' => false]);
 
-            return redirect('/app/stores-list')->with('success', 'Toko masih dipakai transaksi — dinonaktifkan (bukan dihapus).');
+            return redirect('/app/stores-list')->with('success', 'Outlet masih dipakai transaksi — dinonaktifkan (bukan dihapus).');
         }
         $outlet->delete();
 
-        return redirect('/app/stores-list')->with('success', 'Toko dihapus.');
+        return redirect('/app/stores-list')->with('success', 'Outlet dihapus.');
     }
 
     // ── Grup pelanggan ────────────────────────────────────────────

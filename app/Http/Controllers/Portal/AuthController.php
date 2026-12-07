@@ -33,7 +33,7 @@ class AuthController extends Controller
 
         if (! $customer->active) {
             throw ValidationException::withMessages([
-                'email' => 'Akun Anda saat ini tidak aktif. Silakan hubungi toko.',
+                'email' => 'Akun Anda saat ini tidak aktif. Silakan hubungi admin restoran.',
             ]);
         }
 

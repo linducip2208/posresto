@@ -4,16 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $seoTitle ?? 'Blog — ' . \App\Services\BrandService::name() }}</title>
-    <meta name="description" content="{{ $seoDescription ?? 'Tips bisnis retail dan panduan manajemen toko Indonesia.' }}">
+    <meta name="description" content="{{ $seoDescription ?? 'Tips bisnis resto, food cost, dan panduan manajemen restoran Indonesia.' }}">
     <link rel="canonical" href="{{ isset($category) ? route('blog.category', $category->slug) : route('blog.index') }}">
     <meta property="og:title" content="{{ $seoTitle ?? 'Blog — ' . \App\Services\BrandService::name() }}">
-    <meta property="og:description" content="{{ $seoDescription ?? 'Tips bisnis retail dan panduan manajemen toko Indonesia.' }}">
+    <meta property="og:description" content="{{ $seoDescription ?? 'Tips bisnis resto, food cost, dan panduan manajemen restoran Indonesia.' }}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ isset($category) ? route('blog.category', $category->slug) : route('blog.index') }}">
     <meta property="og:image" content="{{ config('app.url') }}/brand/logo-posretail.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $seoTitle ?? 'Blog — ' . \App\Services\BrandService::name() }}">
-    <meta name="twitter:description" content="{{ $seoDescription ?? 'Tips bisnis retail dan panduan manajemen toko Indonesia.' }}">
+    <meta name="twitter:description" content="{{ $seoDescription ?? 'Tips bisnis resto, food cost, dan panduan manajemen restoran Indonesia.' }}">
     <meta name="twitter:image" content="{{ config('app.url') }}/brand/logo-posretail.png">
     @fonts
     @vite('resources/css/portal.css')
@@ -40,7 +40,7 @@
     <section class="bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900 text-white py-16">
         <div class="max-w-6xl mx-auto px-4 text-center">
             <h1 class="text-4xl font-extrabold mb-4">{{ $category->name ?? 'Blog' }}</h1>
-            <p class="text-blue-200 text-lg max-w-2xl mx-auto">Tips bisnis retail, strategi penjualan, panduan manajemen toko, dan berita terbaru seputar dunia retail Indonesia.</p>
+            <p class="text-blue-200 text-lg max-w-2xl mx-auto">Tips bisnis resto, food cost, strategi omzet, panduan manajemen restoran, dan berita terbaru seputar dunia kuliner Indonesia.</p>
             @if(isset($category))
                 <p class="text-blue-300 text-sm mt-2">Kategori: {{ $category->name }}</p>
             @endif

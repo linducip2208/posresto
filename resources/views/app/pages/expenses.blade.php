@@ -15,6 +15,7 @@
     <div class="page-actions">
         <a class="btn btn-light" href="/app/recurring-expenses"><i class="bi bi-arrow-repeat"></i> Biaya rutin</a>
         <a class="btn btn-light" href="/app/break-even"><i class="bi bi-bullseye"></i> Titik impas</a>
+        <a class="btn btn-light" href="/app/payrolls"><i class="bi bi-people"></i> Payroll</a>
         <a class="btn btn-light" href="/app/budgets"><i class="bi bi-piggy-bank"></i> Anggaran</a>
         <a class="btn btn-primary" href="/app/finance/expenses/baru"><i class="bi bi-plus-lg"></i> Tambah biaya</a>
     </div>

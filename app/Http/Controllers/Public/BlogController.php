@@ -21,7 +21,7 @@ class BlogController extends Controller
         $recentPosts = BlogPost::published()->orderBy('published_at', 'desc')->take(5)->get();
 
         $seoTitle = 'Blog — ' . config('app.name');
-        $seoDescription = 'Tips bisnis retail, panduan manajemen toko, strategi penjualan, dan berita terbaru seputar dunia retail Indonesia.';
+        $seoDescription = 'Tips bisnis resto, food cost, strategi omzet, panduan manajemen restoran, dan berita terbaru seputar dunia kuliner Indonesia.';
 
         return view('blog.index', compact('posts', 'categories', 'recentPosts', 'seoTitle', 'seoDescription'));
     }
@@ -77,7 +77,7 @@ class BlogController extends Controller
         $xml .= '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">';
         $xml .= '<channel><title>' . e(config('app.name') . ' Blog') . '</title>';
         $xml .= '<link>' . e(route('blog.index')) . '</link>';
-        $xml .= '<description>Tips bisnis retail dan panduan manajemen toko Indonesia</description>';
+        $xml .= '<description>Tips bisnis resto dan panduan manajemen restoran Indonesia</description>';
         $xml .= '<language>id</language>';
         $xml .= '<atom:link href="' . e(route('blog.feed')) . '" rel="self" type="application/rss+xml"/>';
 

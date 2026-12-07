@@ -72,7 +72,7 @@ class DocsController extends Controller
                 'icon' => 'M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
                 'steps' => [
                     'Buka halaman <strong>/app</strong> dan login dengan akun demo di atas.',
-                    'Tambah <strong>Outlet</strong> — toko/cabang tempat Anda beroperasi. Isi nama, alamat, telepon, dan status aktif.',
+                    'Tambah <strong>Outlet</strong> — outlet/cabang tempat Anda beroperasi. Isi nama, alamat, telepon, dan status aktif.',
                     'Atur <strong>Pengaturan Sistem</strong> — pajak default, mata uang, format nota, tipe order dinamis, dan threshold approval.',
                     'Tambah <strong>Pegawai (User)</strong> — buat akun kasir, admin, gudang, dan manager dengan role yang sesuai.',
                     'User bisa <strong>multi-outlet</strong> — owner otomatis memegang semua outlet, user lain di-assign ke outlet tertentu.',

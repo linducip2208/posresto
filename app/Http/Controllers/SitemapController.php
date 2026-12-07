@@ -283,7 +283,7 @@ class SitemapController extends Controller
             $lines = [];
             $lines[] = '# POS Resto';
             $lines[] = '';
-            $lines[] = '> Source code aplikasi Point of Sale / kasir modern siap pakai untuk toko retail, minimarket, cafe, restoran, dan UMKM Indonesia.';
+            $lines[] = '> Source code aplikasi Point of Sale / kasir resto modern siap pakai untuk restoran, kafe, rumah makan, hotel, catering, dan UMKM kuliner Indonesia.';
             $lines[] = '> Kelola transaksi, stok, pelanggan, dan laporan keuangan multi-outlet dalam satu dashboard.';
             $lines[] = '';
             $lines[] = '- Nama produk: POS Resto';

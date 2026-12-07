@@ -44,8 +44,8 @@
         </div>
     </nav>
     <main class="max-w-6xl mx-auto px-4 py-8">
-        <h1 class="text-3xl font-extrabold text-gray-900 mb-2">Toko Retail di {{ $cityName }}</h1>
-        <p class="text-gray-600 mb-8">Kunjungi toko kami di {{ $cityName }}. Produk lengkap, harga terbaik, bisa beli grosir dan eceran.</p>
+        <h1 class="text-3xl font-extrabold text-gray-900 mb-2">Restoran di {{ $cityName }}</h1>
+        <p class="text-gray-600 mb-8">Kunjungi outlet kami di {{ $cityName }}. Menu lengkap, harga terbaik, bisa dine-in, takeaway, dan delivery.</p>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @forelse($outlets as $outlet)
@@ -68,8 +68,8 @@
             </div>
             @empty
             <div class="col-span-full text-center py-12 text-gray-400">
-                <p>Belum ada toko di {{ $cityName }}.</p>
-                <a href="/" class="text-blue-600 hover:underline mt-2 inline-block">Lihat Semua Toko</a>
+                <p>Belum ada outlet di {{ $cityName }}.</p>
+                <a href="/" class="text-blue-600 hover:underline mt-2 inline-block">Lihat Semua Outlet</a>
             </div>
             @endforelse
         </div>
