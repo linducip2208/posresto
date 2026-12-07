@@ -3,6 +3,19 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.31.0] - 2026-12-07
+
+### Paket operasional resto: 30 meja, bahan + menu + laporan jam laris
+- Seeder `RestoOperationalSeeder` (idempoten, manual): layout 30 meja /
+  120 kursi (Indoor 14 + Outdoor 12 + VIP 4), 22 bahan pokok + stok awal,
+  16 menu + resep BOM + routing stasiun + grup pedas + varian Jumbo;
+  HPP tersinkron otomatis dari resep.
+- Laporan resto: menu terlaris per jam, paling cepat laris (qty/jam),
+  peta panas jam × menu — data transaksi aktual.
+- Panduan `docs/MENU_GUIDE.md`: struktur menu, patokan food cost,
+  siklus evaluasi mingguan.
+- 3 tes baru; suite 514/514 sqlite + MySQL hijau.
+
 ## [2.30.0] - 2026-12-07
 
 ### Financial Intelligence: BEP, target harian, simulasi, kesehatan, profit menu

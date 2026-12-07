@@ -74,6 +74,15 @@
                 <div>Aktual <strong>Rp {{ number_format($foodCost['actual'],0,',','.') }}</strong> (selisih Rp {{ number_format($foodCost['variance'],0,',','.') }})</div>
             </div></div></div>
         </div>
+        <div class="card table-card"><div class="table-toolbar"><strong>Menu terlaris per jam</strong> <span class="text-muted small">— jam berapa, menu apa paling laku</span></div><div class="card-body p-0"><table class="table mb-0"><thead><tr><th>Jam</th><th>Menu terlaris</th><th class="text-end">Qty</th></tr></thead><tbody>
+        @forelse($topMenuPerHour as $h => $t)<tr><td>{{ $h }}</td><td class="fw-semibold">{{ $t['name'] }}</td><td class="text-end">{{ number_format($t['qty']) }}</td></tr>@empty<tr><td colspan="3" class="text-center text-muted">Tidak ada data.</td></tr>@endforelse
+        </tbody></table></div></div>
+        <div class="card table-card mt-3"><div class="table-toolbar"><strong>Paling cepat laris</strong> <span class="text-muted small">— qty per jam jualan</span></div><div class="card-body p-0"><table class="table mb-0"><thead><tr><th>Menu</th><th class="text-end">Qty</th><th class="text-end">Jam jualan</th><th class="text-end">Laju/jam</th></tr></thead><tbody>
+        @forelse($fastest as $f)<tr><td class="fw-semibold">{{ $f['name'] }}</td><td class="text-end">{{ number_format($f['qty']) }}</td><td class="text-end">{{ $f['hours'] }}</td><td class="text-end"><span class="status-badge status-success">{{ $f['rate'] }}</span></td></tr>@empty<tr><td colspan="4" class="text-center text-muted">Tidak ada data.</td></tr>@endforelse
+        </tbody></table></div></div>
+        <div class="card table-card mt-3"><div class="table-toolbar"><strong>Peta panas jam × menu</strong> <span class="text-muted small">— 8 menu teratas</span></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Jam</th>@foreach($topNames as $nm)<th class="text-end">{{ \Illuminate\Support\Str::limit($nm, 12) }}</th>@endforeach</tr></thead><tbody>
+        @forelse($menuHour as $h => $row)<tr><td class="fw-semibold">{{ $h }}</td>@foreach($topNames as $pid => $nm)@php $q = $row[$pid] ?? 0; $mx = max(1, max($row)); $a = $q > 0 ? 0.15 + 0.85 * ($q / $mx) : 0; @endphp<td class="text-end" @if($q > 0) style="background:rgba(37,99,235,{{ number_format($a, 2) }});color:#fff;font-weight:bold" @endif>{{ $q > 0 ? number_format($q) : '·' }}</td>@endforeach</tr>@empty<tr><td colspan="9" class="text-center text-muted">Tidak ada data.</td></tr>@endforelse
+        </tbody></table></div></div></div>
     </div>
 </div>
 

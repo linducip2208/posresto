@@ -178,6 +178,47 @@ class RestaurantData
             ->groupBy('product_id')->orderByDesc('qty')->take(10)->get()
             ->loadMissing('product');
 
+        // Kecepatan laris per jam: matriks jam × menu + top menu tiap jam +
+        // laju tercepat (qty ÷ jam berbeda saat menu itu terjual).
+        $itemsByHour = \App\Models\OrderItem::whereIn('order_id', $orderIds)
+            ->with('product')->get()
+            ->groupBy(fn ($i) => $i->created_at->format('H:00'));
+        $topMenuPerHour = $itemsByHour->map(function ($g) {
+            $top = $g->groupBy('product_id')->map(fn ($gg) => (float) $gg->sum('quantity'))->sortDesc();
+            $pid = $top->keys()->first();
+            $prod = $g->firstWhere('product_id', $pid)?->product;
+            return ['product_id' => $pid, 'name' => $prod?->name ?? ('#' . $pid), 'qty' => $top->first() ?? 0];
+        })->sortKeys();
+        $topProductIds = $byMenu->pluck('product_id')->take(8)->all();
+        $menuHour = $itemsByHour->map(function ($g) use ($topProductIds) {
+            $per = $g->whereIn('product_id', $topProductIds)->groupBy('product_id')
+                ->map(fn ($gg) => (float) $gg->sum('quantity'));
+            $row = [];
+            foreach ($topProductIds as $pid) {
+                $row[$pid] = $per->get($pid, 0);
+            }
+
+            return $row;
+        })->sortKeys();
+        $topNames = \App\Models\Product::whereIn('id', $topProductIds)->pluck('name', 'id')->toArray();
+        // Laju tercepat dihitung di PHP (portabel sqlite/MySQL): qty ÷ jam
+        // berbeda saat menu itu terjual.
+        $fastest = \App\Models\OrderItem::whereIn('order_id', $orderIds)->with('product')->get()
+            ->groupBy('product_id')->map(function ($g, $pid) {
+                $hours = $g->map(fn ($i) => $i->created_at->format('Y-m-d H'))->unique()->count();
+                $hours = max(1, $hours);
+                $qty = (float) $g->sum('quantity');
+                $prod = $g->first()?->product;
+
+                return [
+                    'product_id' => $pid,
+                    'name' => $prod?->name ?? ('#' . $pid),
+                    'qty' => $qty,
+                    'hours' => $hours,
+                    'rate' => round($qty / $hours, 1),
+                ];
+            })->sortByDesc('rate')->take(10)->values();
+
         $byWaiter = $completed->groupBy(fn ($o) => $o->user?->name ?? '—')->map(fn ($g) => [
             'count' => $g->count(), 'total' => (float) $g->sum('total_amount'),
         ])->sortDesc()->take(10);
@@ -236,7 +277,7 @@ class RestaurantData
 
         $stats = compact('gross', 'discount', 'tax', 'service', 'tips', 'net');
 
-        return compact('from', 'to', 'stats', 'byChannel', 'byHour', 'byMenu', 'byWaiter', 'consumeQty', 'wasteCost', 'refunds', 'tipRows', 'waiters', 'outletId', 'kitchenPerf', 'turnover', 'foodCost');
+        return compact('from', 'to', 'stats', 'byChannel', 'byHour', 'byMenu', 'byWaiter', 'consumeQty', 'wasteCost', 'refunds', 'tipRows', 'waiters', 'outletId', 'kitchenPerf', 'turnover', 'foodCost', 'topMenuPerHour', 'menuHour', 'topNames', 'fastest');
     }
 
     public static function ingredientBatches(Request $r): array
