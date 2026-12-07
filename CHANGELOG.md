@@ -3,6 +3,17 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.32.0] - 2026-12-07
+
+### Re-audit MySQL penuh: provider WA/Email + notifikasi + shift
+- Bug kritis: `WhatsAppService` & `EmailService` query kolom `active`
+  yang tidak ada (seharusnya `is_active`) → broadcast 500 + kirim WA/
+  email mati di MySQL; lolos di sqlite. Diperbaiki.
+- `BroadcastTest` (6 tes, fake-HTTP) + `ShiftReconciliationTest` (5 tes:
+  cocok/selisih, QRIS tak masuk laci, anti dobel, isolasi outlet).
+- 2 test ID-hardcode dibuat portabel MySQL (`requested_by`, referensi RUTIN).
+- Suite 525/525 hijau identik di sqlite & MySQL 8.4.9 (2557 assertions).
+
 ## [2.31.0] - 2026-12-07
 
 ### Paket operasional resto: 30 meja, bahan + menu + laporan jam laris

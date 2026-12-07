@@ -28,7 +28,7 @@ class RecurringExpenseTest extends TestCase
     public function test_posting_bulanan_idempotent_dan_masuk_laba_rugi(): void
     {
         $o = Outlet::create(['name' => 'Pusat', 'code' => 'PST', 'active' => true]);
-        RecurringExpense::create(['outlet_id' => $o->id, 'category' => 'gaji', 'name' => 'Gaji karyawan', 'amount' => 5000000]);
+        $gaji = RecurringExpense::create(['outlet_id' => $o->id, 'category' => 'gaji', 'name' => 'Gaji karyawan', 'amount' => 5000000]);
         RecurringExpense::create(['outlet_id' => $o->id, 'category' => 'sewa', 'name' => 'Sewa ruko', 'amount' => 3000000]);
         RecurringExpense::create(['outlet_id' => $o->id, 'category' => 'utilities', 'name' => 'Listrik + air', 'amount' => 750000, 'active' => false]);
 
@@ -36,7 +36,9 @@ class RecurringExpenseTest extends TestCase
             ->assertSuccessful();
         $this->assertSame(2, Expense::count());
         $this->assertSame(8000000.0, (float) Expense::sum('amount'));
-        $this->assertTrue(Expense::where('reference_number', 'RUTIN-202612-' . $o->id . '-1')->exists());
+        // ID berurutan tidak bisa diasumsikan di MySQL (auto-increment tidak
+        // di-reset antar test) — pakai ID aktual.
+        $this->assertTrue(Expense::where('reference_number', 'RUTIN-202612-' . $o->id . '-' . $gaji->id)->exists());
 
         // Dijalankan ulang bulan yang sama: tidak dobel.
         $this->artisan('pos:post-recurring-expenses', ['--month' => '2026-12'])

@@ -27,7 +27,7 @@ Legenda status: COMPLETE · PARTIAL · BUG (diperbaiki+test) · UI ONLY · DOC O
 | A15 | Recipe/BOM + food cost (yield, susut, sinkron cost, varian teori vs aktual) | COMPLETE | 100 | `RecipeHppJournalTest`, HPP jurnal dari resep |
 | A16 | Waste/spoilage (write-off approval, HPP server, guard stok, jurnal) | COMPLETE | 100 | `SupplyWriteoffTest` (pending→approve→jurnal) |
 | A17 | Reports (sales/finance/BEP/inventori/shift, basis jurnal, pending tak dihitung) | COMPLETE | 95 | `BreakEvenTest`, BEP `journalNet`; **kurang 5:** validasi angka vs transaksi sumber dilakukan level jurnal-test, bukan rekonsiliasi laporan formal per-sel |
-| A18 | Cashier shift (buka/tutup, kas cocok, cash in/out) | COMPLETE | 95 | shift di `MobileParityApiTest` + `JournalTimingTest`; **kurang 5:** rekonsiliasi selisih kas e2e manual belum jadi test otomatis |
+| A18 | Cashier shift (buka/tutup, kas cocok, cash in/out) | COMPLETE | 100 | `ShiftReconciliationTest` (cocok nol, selisih tercatat, QRIS dikecualikan, anti dobel, isolasi outlet) |
 | A19 | Refund & void (mirror jurnal, approval, jejak) | COMPLETE | 100 | `FinancialCoreTest` cancel/retur, void approval peran |
 
 ## B. SUPPORTING
@@ -38,7 +38,7 @@ Legenda status: COMPLETE · PARTIAL · BUG (diperbaiki+test) · UI ONLY · DOC O
 | B2 | Reservation + waiting list | COMPLETE | 100 | clash ±2 jam, mesin status, overbooking (fix `whereDate`) |
 | B3 | Customer + loyalty/poin/referral | COMPLETE | 95 | portal + referral code; **kurang 5:** cakupan test loyalitas tipis |
 | B4 | Audit trail (audit_logs, status events, movements, tip) | COMPLETE | 100 | `Auditable` di Order/Payment/Journal/Retur/Movement/dll |
-| B5 | Notification (broadcast WA, panggilan waiter) | PARTIAL | 80 | rute + controller ada; **test otomatis belum ada** — verifikasi manual saat staging |
+| B5 | Notification (broadcast WA, panggilan waiter) | COMPLETE | 95 | `BroadcastTest` (6 tes: validasi, filter, kirim fake-HTTP, graceful gagal, tanpa provider); **kurang 5:** isi pesan aktual tergantung provider milik pelanggan |
 | B6 | Printing (struk 80mm ESC/POS via browser, BT SPP, KDS print, reprint) | PARTIAL | 70 | `pos-printer.js` (browser print + Web Bluetooth) ada; **UNVERIFIED perangkat fisik** — lihat `docs/HARDWARE_COMPATIBILITY.md` |
 
 ## C. COMMERCIAL
@@ -57,8 +57,13 @@ Legenda status: COMPLETE · PARTIAL · BUG (diperbaiki+test) · UI ONLY · DOC O
 
 ## Ringkasan
 
-- CORE: 19/19 COMPLETE (2 di 95 karena batas dokumentasi wajar, bukan bug).
-- SUPPORTING: 4 COMPLETE, 2 PARTIAL (notifikasi tanpa test otomatis; printer tanpa perangkat).
-- COMMERCIAL: 6 COMPLETE, 1 BLOCKED (Flutter repo tak ada lokal), 1 UNVERIFIED (hardware).
+- CORE: 19/19 COMPLETE (17 di 100, 2 di 95 dengan batas dokumentasi wajar, bukan bug).
+- SUPPORTING: 5 COMPLETE, 1 PARTIAL (printer tanpa perangkat).
+- COMMERCIAL: 6 COMPLETE, 1 BLOCKED (Flutter repo tak ada lokal — DITUNDA atas permintaan pemilik), 1 UNVERIFIED (hardware).
 - **Tidak ada BUG terbuka, tidak ada UI ONLY, tidak ada DOCUMENTATION ONLY.**
 - Blocker rilis komersial: C8 (kompatibilitas Flutter belum terbukti di mesin ini) + C9 (verifikasi perangkat fisik) + foto produk final — semuanya di luar kode dan dicatat di `RELEASE_CHECKLIST.md`.
+
+## Addendum re-audit (run lanjutan)
+
+- **Bug provider WhatsApp/Email (KRITIS, diperbaiki):** `WhatsAppService` dan `EmailService` query kolom `active` yang tidak ada di tabel `providers` (kolom benar `is_active`) → di MySQL error 1054: broadcast WA 500 + semua kirim WA/email mati total. Lolos di sqlite (longgar). Bukti MySQL + perbaikan + `BroadcastTest` (6 tes, fake-HTTP).
+- **Shift reconciliation e2e:** `ShiftReconciliationTest` (5 tes) — buka/tutup, selisih tercatat, QRIS dikecualikan dari laci, anti dobel, isolasi outlet.

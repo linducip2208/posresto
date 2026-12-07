@@ -34,7 +34,8 @@ class SupplyPrContractRatingTest extends TestCase
 
     public function test_pr_dibuat_diajukan_dan_dihapus(): void
     {
-        $this->actingAs($this->owner());
+        $owner = $this->owner();
+        $this->actingAs($owner);
         $o = Outlet::create(['name' => 'Pusat', 'code' => 'PST', 'active' => true]);
         $p = Product::create(['name' => 'Indomie', 'selling_price' => 3000, 'active' => true]);
 
@@ -54,7 +55,7 @@ class SupplyPrContractRatingTest extends TestCase
         $this->delete("/app/supply/pr/{$pr->id}")->assertStatus(422);
 
         $pr2 = PurchaseRequisition::create([
-            'pr_number' => 'PR-X', 'outlet_id' => $o->id, 'requested_by' => 1,
+            'pr_number' => 'PR-X', 'outlet_id' => $o->id, 'requested_by' => $owner->id,
             'date_needed' => now()->addDay(), 'status' => 'draft',
         ]);
         $this->delete("/app/supply/pr/{$pr2->id}")->assertRedirect('/app/purchase-requisitions');

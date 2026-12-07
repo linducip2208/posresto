@@ -36,6 +36,11 @@ Wajib §18: SQLite saja tidak cukup. Subset kritis dijalankan dengan
 - `php artisan test` (sqlite): **511/511 hijau, 2451 assertions** (termasuk `FinancialIntelligenceTest` 21 tes baru).
 - MySQL 8.4.9: FinancialIntelligence(21) + BreakEven(2) + FinancialCore(9) = **32/32 hijau**. MySQL menemukan 1 bug nyata (`count(distinct alias)` tak portabel di target harian) yang sudah diperbaiki + teruji di kedua DB.
 
-## 7. Flutter
+## 7. Flutter (DITUNDA atas permintaan pemilik)
 
-- **BLOCKED**: repo `posrestoflutter` tidak tersedia lokal → `flutter analyze`/test/APK belum dapat dijalankan. Tidak ada perubahan API breaking di v2.30 (hanya tambah `GET /api/v1/reports/intelligence`, aditif).
+- Repo `posrestoflutter` sudah di-clone lokal (belum diaudit). Tidak ada perubahan API breaking di v2.30 (hanya tambah `GET /api/v1/reports/intelligence`, aditif).
+
+## 8. Run lanjutan (v2.32)
+
+- Bug kritis provider WA/Email (`where active` → `is_active`): 500 di MySQL, lolos di sqlite. Diperbaiki + `BroadcastTest` (6) + `ShiftReconciliationTest` (5).
+- **Full suite MySQL 8.4.9: 525/525 hijau, 2557 assertions** — identik dengan sqlite. 2 test ID-hardcode diperbaiki (`requested_by => 1`, referensi RUTIN `-1`) agar portabel.
