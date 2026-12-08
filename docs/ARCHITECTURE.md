@@ -2222,7 +2222,7 @@ APP_URL=https://domainanda.com
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=pos_retail
+DB_DATABASE=posresto
 DB_USERNAME=pos_user
 DB_PASSWORD=secure_password_here
 

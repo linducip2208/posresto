@@ -49,7 +49,7 @@ Edit `.env` dan sesuaikan:
 | `DB_CONNECTION` | Database driver | `mysql` |
 | `DB_HOST` | Host database | `127.0.0.1` |
 | `DB_PORT` | Port database | `3306` |
-| `DB_DATABASE` | Nama database | `pos_retail` |
+| `DB_DATABASE` | Nama database | `posresto` |
 | `DB_USERNAME` | User database | `root` |
 | `DB_PASSWORD` | Password database | `***` |
 | `SANCTUM_STATEFUL_DOMAINS` | Domain untuk SPA auth | `posresto.test` |
@@ -70,7 +70,7 @@ Edit `.env` dan sesuaikan:
 ## 3. Database Setup
 
 ```bash
-mysql -u root -p -e "CREATE DATABASE pos_retail CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mysql -u root -p -e "CREATE DATABASE posresto CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
 php artisan migrate --force
 php artisan db:seed --class=DatabaseSeeder
@@ -410,7 +410,7 @@ Sisa grace          —
 ### Database backup (daily, via scheduler di `routes/console.php` + cron sistem):
 
 ```bash
-0 2 * * * mysqldump -u root -p'password' pos_retail | gzip > /var/backups/posresto-$(date +\%Y\%m\%d).sql.gz
+0 2 * * * mysqldump -u root -p'password' posresto | gzip > /var/backups/posresto-$(date +\%Y\%m\%d).sql.gz
 ```
 
 ### File backup:
@@ -505,7 +505,7 @@ php artisan queue:restart
 ```
 
 Jika rilis berisi migration, rollback kode **tidak** membatalkan skema DB. Ambil backup dulu:
-`mysqldump -u root -p pos_retail | gzip > /var/backups/posresto-$(date +%F-%H%M).sql.gz`
+`mysqldump -u root -p posresto | gzip > /var/backups/posresto-$(date +%F-%H%M).sql.gz`
 
 ### 13.5 CMS & permission baru (instalasi lama)
 
@@ -551,7 +551,7 @@ Lalu isi brand pertama via admin: **Website & Brand → Identitas Brand**.
 | `DB_CONNECTION` | `mysql` | Database driver |
 | `DB_HOST` | `127.0.0.1` | Host database |
 | `DB_PORT` | `3306` | Port database |
-| `DB_DATABASE` | `pos_retail` | Nama database |
+| `DB_DATABASE` | `posresto` | Nama database |
 | `DB_USERNAME` | — | User database |
 | `DB_PASSWORD` | — | Password database |
 | `QUEUE_CONNECTION` | `database` | Queue driver |
