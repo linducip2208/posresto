@@ -326,12 +326,38 @@ class ApiTest extends TestCase
             ->getJson('/api/v1/tables?outlet_id=' . $outlet->id);
         $list->assertStatus(200);
         $list->assertJsonFragment(['id' => $table->id, 'number' => '5']);
+        $row = collect($list->json('data'))->firstWhere('id', $table->id);
+        $this->assertArrayHasKey('session_id', $row);
+        $this->assertArrayHasKey('current_order_id', $row);
 
         $update = $this->actingAs($user, 'api')
             ->postJson("/api/v1/tables/{$table->id}/status", ['status' => 'dirty']);
         $update->assertStatus(200);
         $update->assertJsonPath('data.status', 'dirty');
         $this->assertSame('cleaning', $table->fresh()->status);
+    }
+
+    public function test_table_session_transfer_moves_orders(): void
+    {
+        [$user, $outlet, $product] = $this->makeRestoOrderFixtures();
+        $from = \App\Models\DiningTable::create([
+            'outlet_id' => $outlet->id, 'name' => 'C1', 'code' => 'C1',
+        ]);
+        $to = \App\Models\DiningTable::create([
+            'outlet_id' => $outlet->id, 'name' => 'C2', 'code' => 'C2',
+        ]);
+        $session = \App\Services\TableService::openSession(
+            $from, ['guest_count' => 2], (int) $user->id,
+        );
+
+        $response = $this->actingAs($user, 'api')
+            ->postJson("/api/v1/resto/sessions/{$session->id}/transfer", [
+                'dining_table_id' => $to->id,
+            ]);
+
+        $response->assertStatus(200);
+        $this->assertSame('available', $from->fresh()->status);
+        $this->assertSame('occupied', $to->fresh()->status);
     }
 
     public function test_recipe_alias_lookup_and_save(): void

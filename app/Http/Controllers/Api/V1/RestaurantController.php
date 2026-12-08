@@ -136,6 +136,7 @@ class RestaurantController extends Controller
                 // Kontrak mobile memakai 'dirty'; backend menyimpan 'cleaning'.
                 'status' => $t->status === 'cleaning' ? 'dirty' : $t->status,
                 'current_order_id' => $currentOrderId ? (int) $currentOrderId : null,
+                'session_id' => $session ? (int) $session->id : null,
             ];
         });
 
