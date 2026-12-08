@@ -21,8 +21,8 @@ PROGRESS = os.path.join(ROOT, "public", "products", "_progress_wan.json")
 # slug -> (nama Indonesia, deskripsi visual Inggris utk prompt)
 DISHES = {
     "nasi-goreng-spesial": ("Nasi Goreng Spesial",
-        "Indonesian nasi goreng fried rice mound with sunny-side-up fried egg on top, "
-        "prawn crackers, sliced cucumber and tomato, fried shallots"),
+        "Indonesian nasi goreng fried rice portion spread flat on plate with sunny-side-up "
+        "fried egg on top, prawn crackers, sliced cucumber and tomato, fried shallots"),
     "mie-goreng-jawa": ("Mie Goreng Jawa",
         "Javanese stir-fried yellow noodles with shredded chicken, cabbage, egg ribbons, "
         "fried shallots, served on ceramic plate"),
@@ -127,7 +127,9 @@ def download_image(info: dict) -> bytes:
     return urllib.request.urlopen(f"{COMFY}/view?{q}", timeout=30).read()
 
 def seed_for(slug: str) -> int:
-    h = hashlib.md5(slug.encode()).hexdigest()[:8]
+    # Ganti salt bila hasil kurang cocok lalu regenerate file itu (hapus dulu).
+    salt = {"nasi-goreng-spesial": 777001}.get(slug, 0)
+    h = hashlib.md5((slug + str(salt)).encode()).hexdigest()[:8]
     return int(h, 16) % (2**31 - 1)
 
 def main():
