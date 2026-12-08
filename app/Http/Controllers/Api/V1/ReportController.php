@@ -134,6 +134,53 @@ class ReportController extends Controller
     }
 
     /**
+     * Ringkasan pembelian (kontrak mobile): GET /api/v1/reports/purchases
+     * Agregat purchase orders per status dalam rentang (maks 93 hari).
+     */
+    public function purchases(Request $request): JsonResponse
+    {
+        if ($deny = $this->denyGroup($request, 'laporan')) {
+            return $deny;
+        }
+        if ($err = $this->period($request)) {
+            return $err;
+        }
+        $start = $request->input('start_date', now()->subDays(30)->format('Y-m-d'));
+        $end = $request->input('end_date', now()->format('Y-m-d'));
+
+        $q = \App\Models\PurchaseOrder::with('supplier')
+            ->whereBetween('created_at', [$start, $end . ' 23:59:59'])
+            ->whereIn('outlet_id', $this->outletIds($request));
+        if ($request->filled('outlet_id')) {
+            $oid = (int) $request->outlet_id;
+            if (! in_array($oid, $this->outletIds($request), true)) {
+                return response()->json(['message' => 'Akses ditolak untuk outlet ini.'], 403);
+            }
+            $q->where('outlet_id', $oid);
+        }
+
+        $total = (float) (clone $q)->sum('total_amount');
+        $count = (int) (clone $q)->count();
+        $byStatus = (clone $q)
+            ->selectRaw('status, COUNT(*) as count, COALESCE(SUM(total_amount), 0) as total')
+            ->groupBy('status')->get();
+        $topSuppliers = (clone $q)
+            ->selectRaw('supplier_id, COUNT(*) as po_count, COALESCE(SUM(total_amount), 0) as total')
+            ->groupBy('supplier_id')->orderByDesc('total')->limit(5)->get()
+            ->map(function ($row) {
+                $row->supplier_name = \App\Models\Supplier::whereKey($row->supplier_id)->value('name');
+
+                return $row;
+            });
+
+        return response()->json(['data' => [
+            'start_date' => $start, 'end_date' => $end,
+            'total_amount' => $total, 'po_count' => $count,
+            'by_status' => $byStatus, 'top_suppliers' => $topSuppliers,
+        ]]);
+    }
+
+    /**
      * Financial Intelligence: ringkasan P&L + BEP + target harian +
      * simulasi + kesehatan untuk satu outlet & rentang (maks 93 hari).
      * Semua angka dari database transaksi; Flutter boleh cache per jam.

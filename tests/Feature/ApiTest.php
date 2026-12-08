@@ -62,14 +62,17 @@ class ApiTest extends TestCase
         $response->assertJsonStructure(['data']);
     }
 
-    public function test_restaurant_tables_endpoint_is_gone(): void
+    public function test_mobile_tables_endpoint_returns_flat_list(): void
     {
         $user = User::factory()->create(['role' => 'kasir']);
+        $outlet = Outlet::factory()->create(['active' => true]);
+        $user->outlets()->attach($outlet->id);
 
         $response = $this->actingAs($user, 'api')
-            ->getJson('/api/v1/tables');
+            ->getJson('/api/v1/tables?outlet_id=' . $outlet->id);
 
-        $response->assertStatus(404);
+        $response->assertStatus(200);
+        $response->assertJsonStructure(['data']);
     }
 
     public function test_user_endpoint_returns_logged_in_user_info(): void
@@ -182,5 +185,225 @@ class ApiTest extends TestCase
         $this->actingAs($user, 'api')
             ->getJson('/api/v1/orders/'.$order->id)
             ->assertNotFound();
+    }
+
+    // ── PATCH MOBILE-COMPAT (resto): open-bill, alias, dapur, meja, resep ──
+
+    private function makeRestoOrderFixtures(): array
+    {
+        $user = User::factory()->create(['role' => 'kasir']);
+        $outlet = Outlet::factory()->create(['active' => true]);
+        $user->outlets()->attach($outlet);
+        $product = Product::factory()->create([
+            'active' => true,
+            'selling_price' => 20000,
+            'current_stock' => 100,
+            'outlet_id' => $outlet->id,
+        ]);
+
+        return [$user, $outlet, $product];
+    }
+
+    public function test_open_bill_order_without_payments_is_pending(): void
+    {
+        [$user, $outlet, $product] = $this->makeRestoOrderFixtures();
+
+        $response = $this->actingAs($user, 'api')
+            ->postJson('/api/v1/orders', [
+                'items' => [['product_id' => $product->id, 'quantity' => 1]],
+                'payments' => [],
+                'kitchen_fire' => true,
+                'outlet_id' => $outlet->id,
+                'order_type' => 'dine_in',
+                'order_channel' => 'dine_in',
+            ]);
+
+        $response->assertStatus(201);
+        $response->assertJsonPath('data.payment_status', 'pending');
+        $response->assertJsonPath('data.order_status', 'pending');
+    }
+
+    public function test_order_accepts_resto_aliases_table_note_waiter(): void
+    {
+        [$user, $outlet, $product] = $this->makeRestoOrderFixtures();
+        $table = \App\Models\DiningTable::create([
+            'outlet_id' => $outlet->id,
+            'name' => 'A1',
+            'code' => 'A1',
+        ]);
+        $method = PaymentMethod::factory()->create(['active' => true]);
+
+        $response = $this->actingAs($user, 'api')
+            ->postJson('/api/v1/orders', [
+                'items' => [[
+                    'product_id' => $product->id,
+                    'quantity' => 1,
+                    'note' => 'tanpa bawang',
+                ]],
+                'payments' => [['payment_method_id' => $method->id, 'amount' => 20000]],
+                'outlet_id' => $outlet->id,
+                'order_type' => 'dine_in',
+                'order_channel' => 'dine_in',
+                'table_number' => 'A1',
+                'note' => 'Level 3',
+                'waiter_name' => 'Budi',
+            ]);
+
+        $response->assertStatus(201);
+        $order = Order::findOrFail($response->json('data.id'));
+        $this->assertSame($table->id, (int) $order->dining_table_id);
+        $this->assertStringContainsString('Budi', (string) $order->order_notes);
+        $this->assertStringContainsString('Level 3', (string) $order->order_notes);
+        $this->assertSame('tanpa bawang', $order->orderItems->first()->item_notes);
+    }
+
+    public function test_sync_batch_accepts_open_bill_with_aliases(): void
+    {
+        [$user, $outlet, $product] = $this->makeRestoOrderFixtures();
+
+        $response = $this->actingAs($user, 'api')
+            ->postJson('/api/v1/orders/sync-batch', [
+                'orders' => [[
+                    'client_uuid' => 'uuid-batch-resto-1',
+                    'outlet_id' => $outlet->id,
+                    'items' => [[
+                        'product_id' => $product->id,
+                        'quantity' => 2,
+                        'kitchen_note' => 'es sedikit',
+                    ]],
+                    'payments' => [],
+                    'kitchen_fire' => true,
+                    'order_type' => 'takeaway',
+                ]],
+            ]);
+
+        $response->assertStatus(200);
+        $this->assertSame('created', $response->json('data.0.status'));
+        $order = Order::where('client_uuid', 'uuid-batch-resto-1')->firstOrFail();
+        $this->assertSame('pending', $order->payment_status);
+        $this->assertSame('es sedikit', $order->orderItems->first()->item_notes);
+    }
+
+    public function test_kitchen_status_advances_tickets(): void
+    {
+        [$user, $outlet, $product] = $this->makeRestoOrderFixtures();
+        $method = PaymentMethod::factory()->create(['active' => true]);
+
+        $created = $this->actingAs($user, 'api')
+            ->postJson('/api/v1/orders', [
+                'items' => [['product_id' => $product->id, 'quantity' => 1]],
+                'payments' => [['payment_method_id' => $method->id, 'amount' => 20000]],
+                'outlet_id' => $outlet->id,
+            ]);
+        $created->assertStatus(201);
+        $orderId = $created->json('data.id');
+
+        $response = $this->actingAs($user, 'api')
+            ->postJson("/api/v1/orders/{$orderId}/kitchen-status", [
+                'kitchen_status' => 'cooking',
+            ]);
+
+        $response->assertStatus(200);
+        $response->assertJsonPath('data.kitchen_status', 'cooking');
+    }
+
+    public function test_mobile_tables_flat_and_status_update(): void
+    {
+        [$user, $outlet] = (function () {
+            $u = User::factory()->create(['role' => 'kasir']);
+            $o = Outlet::factory()->create(['active' => true]);
+            $u->outlets()->attach($o);
+
+            return [$u, $o];
+        })();
+        $table = \App\Models\DiningTable::create([
+            'outlet_id' => $outlet->id,
+            'name' => 'Meja 5',
+            'code' => '5',
+        ]);
+
+        $list = $this->actingAs($user, 'api')
+            ->getJson('/api/v1/tables?outlet_id=' . $outlet->id);
+        $list->assertStatus(200);
+        $list->assertJsonFragment(['id' => $table->id, 'number' => '5']);
+
+        $update = $this->actingAs($user, 'api')
+            ->postJson("/api/v1/tables/{$table->id}/status", ['status' => 'dirty']);
+        $update->assertStatus(200);
+        $update->assertJsonPath('data.status', 'dirty');
+        $this->assertSame('cleaning', $table->fresh()->status);
+    }
+
+    public function test_recipe_alias_lookup_and_save(): void
+    {
+        [$user, $outlet, $product] = $this->makeRestoOrderFixtures();
+        $material = \App\Models\RawMaterial::create([
+            'name' => 'Beras',
+            'outlet_id' => $outlet->id,
+            'current_stock' => 50,
+        ]);
+
+        $this->actingAs($user, 'api')
+            ->getJson('/api/v1/recipes?product_id=' . $product->id)
+            ->assertStatus(404);
+
+        $saved = $this->actingAs($user, 'api')
+            ->postJson('/api/v1/recipes', [
+                'product_id' => $product->id,
+                'items' => [['raw_material_id' => $material->id, 'quantity' => 0.2]],
+            ]);
+        $saved->assertStatus(201);
+        $saved->assertJsonPath('data.product_id', $product->id);
+
+        $lookup = $this->actingAs($user, 'api')
+            ->getJson('/api/v1/recipes?product_id=' . $product->id);
+        $lookup->assertStatus(200);
+        $lookup->assertJsonCount(1, 'data.items');
+    }
+
+    public function test_raw_material_store_without_code_generates_code(): void
+    {
+        $user = User::factory()->create(['role' => 'owner']);
+        $outlet = Outlet::factory()->create(['active' => true]);
+        $unit = \App\Models\Unit::create(['name' => 'Kilogram', 'code' => 'KG']);
+
+        $response = $this->actingAs($user, 'api')
+            ->postJson('/api/v1/raw-materials', [
+                'name' => 'Gula',
+                'outlet_id' => $outlet->id,
+                'unit_id' => $unit->id,
+            ]);
+
+        $response->assertStatus(201);
+        $this->assertNotEmpty($response->json('data.code'));
+    }
+
+    public function test_held_cart_store_accepts_qty_alias(): void
+    {
+        [$user, $outlet, $product] = $this->makeRestoOrderFixtures();
+
+        $response = $this->actingAs($user, 'api')
+            ->postJson('/api/v1/held-carts', [
+                'outlet_id' => $outlet->id,
+                'items' => [['product_id' => $product->id, 'qty' => 3]],
+            ]);
+
+        $response->assertStatus(201);
+        $this->assertSame(3, (int) $response->json('data.items.0.quantity'));
+    }
+
+    public function test_reports_purchases_and_attendance_history_exist(): void
+    {
+        $user = User::factory()->create(['role' => 'owner']);
+        $outlet = Outlet::factory()->create(['active' => true]);
+        $user->outlets()->attach($outlet);
+
+        $this->actingAs($user, 'api')
+            ->getJson('/api/v1/reports/purchases?outlet_id=' . $outlet->id)
+            ->assertStatus(200);
+
+        $this->actingAs($user, 'api')
+            ->getJson('/api/v1/attendances/history')
+            ->assertStatus(200);
     }
 }

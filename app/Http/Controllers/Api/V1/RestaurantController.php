@@ -106,6 +106,63 @@ class RestaurantController extends Controller
         return response()->json(['data' => $areas]);
     }
 
+    /**
+     * Daftar meja datar untuk aplikasi kasir (kontrak mobile):
+     * GET /api/v1/tables?outlet_id= → [{id, number, name, capacity,
+     * status, current_order_id}].
+     */
+    public function tablesFlat(Request $request): JsonResponse
+    {
+        $outletId = $this->outletOrFail($request, null);
+        $tables = DiningTable::with(['sessions' => fn ($q) => $q->where('status', 'open')->latest()->take(1)])
+            ->where('outlet_id', $outletId)
+            ->where('active', true)
+            ->orderBy('sort_order')->orderBy('name')->get();
+
+        $data = $tables->map(function (DiningTable $t) {
+            $session = $t->sessions->first();
+            $currentOrderId = null;
+            if ($session) {
+                $currentOrderId = \App\Models\Order::where('table_session_id', $session->id)
+                    ->whereNotIn('order_status', ['completed', 'cancelled'])
+                    ->latest()->value('id');
+            }
+
+            return [
+                'id' => $t->id,
+                'number' => $t->code ?: $t->name,
+                'name' => $t->name,
+                'capacity' => (int) $t->capacity,
+                // Kontrak mobile memakai 'dirty'; backend menyimpan 'cleaning'.
+                'status' => $t->status === 'cleaning' ? 'dirty' : $t->status,
+                'current_order_id' => $currentOrderId ? (int) $currentOrderId : null,
+            ];
+        });
+
+        return response()->json(['data' => $data->values()]);
+    }
+
+    /**
+     * Ubah status meja manual (kontrak mobile):
+     * POST /api/v1/tables/{id}/status {status: available|occupied|reserved|dirty}
+     */
+    public function setTableStatus(Request $request, int $id): JsonResponse
+    {
+        $data = $request->validate([
+            'status' => 'required|string|in:available,occupied,reserved,dirty,cleaning',
+        ]);
+        $table = DiningTable::findOrFail($id);
+        $this->outletOrFail($request, $table->outlet_id);
+
+        $to = $data['status'] === 'dirty' ? 'cleaning' : $data['status'];
+        TableService::setTableStatus($table->fresh(), $to, (int) $request->user()->id, null, ' via API kasir');
+
+        return response()->json(['data' => [
+            'id' => $table->id,
+            'status' => $data['status'],
+        ]]);
+    }
+
     public function openSession(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -276,6 +333,106 @@ class RestaurantController extends Controller
         RecipeService::calculateVersionCost($version->fresh());
 
         return response()->json(['data' => $item], 201);
+    }
+
+    /**
+     * Alias ringan kontrak mobile (Flutter):
+     * GET /api/v1/recipes?product_id= → {product_id, product_name, items[]}
+     * 404 bila belum ada resep (aplikasi menampilkan resep kosong).
+     */
+    public function recipeLookup(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'product_id' => 'required|integer|exists:products,id',
+        ]);
+        $product = Product::findOrFail($data['product_id']);
+        $this->outletOrFail($request, $product->outlet_id);
+
+        $header = RecipeHeader::where('product_id', $product->id)->latest()->first();
+        if (! $header) {
+            return response()->json(['message' => 'Resep belum ada untuk produk ini.'], 404);
+        }
+        $version = \App\Models\RecipeVersion::where('recipe_header_id', $header->id)
+            ->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
+            ->latest()->first();
+        if (! $version) {
+            return response()->json(['message' => 'Resep belum ada untuk produk ini.'], 404);
+        }
+        $items = \App\Models\RecipeItem::with('rawMaterial')
+            ->where('recipe_version_id', $version->id)->get()
+            ->map(fn ($ri) => [
+                'raw_material_id' => $ri->raw_material_id,
+                'raw_material_name' => $ri->rawMaterial?->name,
+                'quantity' => (float) $ri->quantity,
+            ])->values();
+
+        return response()->json(['data' => [
+            'product_id' => $product->id,
+            'product_name' => $product->name,
+            'items' => $items,
+        ]]);
+    }
+
+    /**
+     * Alias ringan kontrak mobile: buat/ganti resep sekaligus.
+     * POST /api/v1/recipes {product_id, items: [{raw_material_id, quantity}]}
+     */
+    public function recipeSave(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'product_id' => 'required|integer|exists:products,id',
+            'items' => 'required|array|min:1|max:200',
+            'items.*.raw_material_id' => 'required|integer|exists:raw_materials,id',
+            'items.*.quantity' => 'required|numeric|min:0.0001|max:1000000000',
+            'items.*.waste_percent' => 'nullable|numeric|min:0|max:100',
+        ]);
+        $product = Product::findOrFail($data['product_id']);
+        $this->outletOrFail($request, $product->outlet_id);
+
+        $header = null;
+        $version = null;
+        \Illuminate\Support\Facades\DB::transaction(function () use ($data, $product, $request, &$header, &$version) {
+            $header = RecipeHeader::create([
+                'product_id' => $product->id,
+                'name' => 'Resep ' . $product->name,
+                'yield_quantity' => 1,
+                'status' => 'active',
+            ]);
+            $version = \App\Models\RecipeVersion::create([
+                'recipe_header_id' => $header->id,
+                'version_number' => 1,
+                'yield_quantity' => 1,
+                'status' => 'active',
+                'created_by' => $request->user()->id,
+            ]);
+            foreach ($data['items'] as $row) {
+                $material = RawMaterial::findOrFail($row['raw_material_id']);
+                if (! is_null($product->outlet_id) && (int) $material->outlet_id !== (int) $product->outlet_id) {
+                    abort(422, 'Bahan "' . $material->name . '" beda outlet.');
+                }
+                \App\Models\RecipeItem::create([
+                    'product_id' => $product->id,
+                    'raw_material_id' => $material->id,
+                    'recipe_version_id' => $version->id,
+                    'unit_id' => $material->unit_id,
+                    'quantity' => $row['quantity'],
+                    'waste_percent' => $row['waste_percent'] ?? 0,
+                ]);
+            }
+        });
+        RecipeService::calculateVersionCost($version->fresh());
+
+        return response()->json(['data' => [
+            'product_id' => $product->id,
+            'product_name' => $product->name,
+            'items' => \App\Models\RecipeItem::with('rawMaterial')
+                ->where('recipe_version_id', $version->id)->get()
+                ->map(fn ($ri) => [
+                    'raw_material_id' => $ri->raw_material_id,
+                    'raw_material_name' => $ri->rawMaterial?->name,
+                    'quantity' => (float) $ri->quantity,
+                ])->values(),
+        ]], 201);
     }
 
     public function calculateRecipe(Request $request, int $id): JsonResponse

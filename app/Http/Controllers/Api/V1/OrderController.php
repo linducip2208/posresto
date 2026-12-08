@@ -36,6 +36,11 @@ class OrderController extends Controller
         if ($denied = $this->ensurePosAbility($request)) {
             return $denied;
         }
+        // Normalisasi alias kontrak mobile (Flutter) SEBELUM validasi:
+        // - table_id -> dining_table_id, table_number -> dining_table_id (lookup)
+        // - modifiers.*.modifier_id -> modifiers.*.modifier_option_id
+        // - items.*.note / kitchen_note -> items.*.item_notes
+        $this->normalizeRestoAliases($request);
         $request->validate([
             'items' => 'required|array|min:1|max:200',
             'items.*.product_id' => 'required|exists:products,id',
@@ -65,17 +70,22 @@ class OrderController extends Controller
             'service_charge_percent' => 'nullable|numeric|min:0|max:100',
             'tip_amount' => 'nullable|numeric|min:0|max:1000000000',
             'employee_id' => 'nullable|exists:users,id',
+            'waiter_name' => 'nullable|string|max:100',
             'deposit_amount' => 'nullable|numeric|min:0|max:1000000000',
             'voucher_code' => 'nullable|string|max:100',
             'is_installment' => 'nullable|boolean',
             'installment_period' => 'nullable|in:weekly,biweekly,monthly',
             'installment_count' => 'nullable|integer|min:1|max:60',
             'order_notes' => 'nullable|string|max:2000',
-            'payments' => 'required|array|min:1|max:10',
+            // payments boleh kosong → order pending/open-bill (kirim ke dapur
+            // tanpa bayar). CheckoutService sudah mendukung order pending.
+            'payments' => 'nullable|array|max:10',
             'payments.*.payment_method_id' => 'required|exists:payment_methods,id',
             'payments.*.amount' => 'required|numeric|min:0|max:1000000000',
             'notes' => 'nullable|string|max:2000',
             'client_uuid' => 'nullable|string|max:100',
+            // Flag informasional mobile (open-bill); kitchen di-route otomatis.
+            'kitchen_fire' => 'nullable|boolean',
         ]);
 
         $outletIds = $request->user()->getAccessibleOutletIds();
@@ -118,7 +128,7 @@ class OrderController extends Controller
                 'client_uuid' => $clientUuid,
                 'outlet_id' => (int) $request->outlet_id,
                 'items' => $items,
-                'payments' => $request->payments,
+                'payments' => $request->payments ?? [],
                 'customer_id' => $request->customer_id,
                 'employee_id' => $request->employee_id,
                 'order_type' => $request->order_type,
@@ -132,7 +142,7 @@ class OrderController extends Controller
                 'guest_count' => $request->guest_count ?? 1,
                 'service_charge_percent' => $request->service_charge_percent,
                 'tip_amount' => (float) ($request->tip_amount ?? 0),
-                'order_notes' => $request->order_notes,
+                'order_notes' => $this->composeOrderNotes($request),
                 'notes' => $request->notes,
                 'voucher_code' => $request->voucher_code ?? null,
                 'use_tax' => false, // API mobile: pajak dihitung di server via setting jika diperlukan
@@ -158,6 +168,93 @@ class OrderController extends Controller
         $order->load(['orderItems.product', 'payments.paymentMethod']);
 
         return response()->json(['data' => $this->formatOrder($order)], 201);
+    }
+
+    /**
+     * Normalisasi alias kontrak mobile (Flutter) ke kontrak backend.
+     * Aditif: tidak mengubah field yang sudah sesuai kontrak.
+     * - table_id -> dining_table_id; table_number -> dining_table_id (lookup outlet)
+     * - modifiers.*.modifier_id -> modifiers.*.modifier_option_id
+     * - items.*.note / kitchen_note -> items.*.item_notes
+     * - note -> order_notes (fallback bila order_notes/notes kosong)
+     */
+    protected function normalizeRestoAliases(Request $request): void
+    {
+        $input = $request->all();
+
+        if (empty($input['dining_table_id']) && ! empty($input['table_id'])) {
+            $input['dining_table_id'] = $input['table_id'];
+        }
+        if (empty($input['dining_table_id']) && ! empty($input['table_number']) && ! empty($input['outlet_id'])) {
+            $tableId = \App\Models\DiningTable::where('outlet_id', (int) $input['outlet_id'])
+                ->where(function ($q) use ($input) {
+                    $q->where('name', (string) $input['table_number'])
+                        ->orWhere('code', (string) $input['table_number']);
+                })
+                ->value('id');
+            if ($tableId) {
+                $input['dining_table_id'] = $tableId;
+            }
+        }
+
+        if (! empty($input['items']) && is_array($input['items'])) {
+            foreach ($input['items'] as $idx => $item) {
+                if (! is_array($item)) {
+                    continue;
+                }
+                if (empty($item['item_notes'])) {
+                    $item['item_notes'] = $item['kitchen_note'] ?? $item['note'] ?? null;
+                }
+                if (! empty($item['modifiers']) && is_array($item['modifiers'])) {
+                    foreach ($item['modifiers'] as $mIdx => $mod) {
+                        if (is_array($mod) && empty($mod['modifier_option_id']) && ! empty($mod['modifier_id'])) {
+                            $item['modifiers'][$mIdx]['modifier_option_id'] = $mod['modifier_id'];
+                        }
+                    }
+                }
+                $input['items'][$idx] = $item;
+            }
+        }
+
+        $request->replace($input);
+    }
+
+    /**
+     * Normalisasi alias resto untuk tiap entry sync-batch (delegasi ke
+     * normalizeRestoAliases per entry).
+     */
+    protected function normalizeBatchAliases(Request $request): void
+    {
+        $all = $request->all();
+        if (empty($all['orders']) || ! is_array($all['orders'])) {
+            return;
+        }
+        foreach ($all['orders'] as $idx => $entry) {
+            if (! is_array($entry)) {
+                continue;
+            }
+            $sub = new Request($entry);
+            $this->normalizeRestoAliases($sub);
+            $all['orders'][$idx] = $sub->all();
+        }
+        $request->replace($all);
+    }
+
+    /**
+     * Susun order_notes dari field resto: order_notes > notes/note,
+     * plus nama pelayan bila dikirim (waiter_name tidak punya kolom sendiri).
+     */
+    protected function composeOrderNotes(Request $request): ?string
+    {
+        $base = $request->input('order_notes') ?? $request->input('notes') ?? $request->input('note');
+        $base = is_string($base) ? trim($base) : null;
+        $waiter = is_string($request->input('waiter_name')) ? trim((string) $request->input('waiter_name')) : '';
+        if ($waiter !== '') {
+            $tag = 'Pelayan: ' . $waiter;
+            $base = $base ? $base . ' | ' . $tag : $tag;
+        }
+
+        return $base ?: null;
     }
 
     public function today(Request $request): JsonResponse
@@ -240,6 +337,8 @@ class OrderController extends Controller
         if ($denied = $this->ensurePosAbility($request)) {
             return $denied;
         }
+        // Normalisasi alias resto per entry SEBELUM validasi (sama dengan store).
+        $this->normalizeBatchAliases($request);
         $request->validate([
             'orders' => 'required|array|min:1|max:50',
             'orders.*.client_uuid' => 'required|string|max:100',
@@ -257,12 +356,16 @@ class OrderController extends Controller
             'orders.*.delivery_address' => 'nullable|string|max:500',
             'orders.*.delivery_zone_id' => 'nullable|integer|exists:delivery_zones,id',
             'orders.*.table_session_id' => 'nullable|integer|exists:table_sessions,id',
+            'orders.*.dining_table_id' => 'nullable|integer|exists:dining_tables,id',
             'orders.*.service_charge_percent' => 'nullable|numeric|min:0|max:100',
             'orders.*.tip_amount' => 'nullable|numeric|min:0|max:1000000000',
-            'orders.*.payments' => 'required|array|min:1|max:10',
+            // payments boleh kosong → order pending/open-bill (sinkron dengan store).
+            'orders.*.payments' => 'nullable|array|max:10',
             'orders.*.payments.*.payment_method_id' => 'required|exists:payment_methods,id',
             'orders.*.payments.*.amount' => 'required|numeric|min:0|max:1000000000',
             'orders.*.customer_id' => 'nullable|exists:customers,id',
+            'orders.*.order_notes' => 'nullable|string|max:2000',
+            'orders.*.waiter_name' => 'nullable|string|max:100',
         ]);
 
         $user = $request->user();
@@ -295,22 +398,25 @@ class OrderController extends Controller
                     'product_variant_id' => $i['product_variant_id'] ?? null,
                     'quantity' => (int) $i['quantity'],
                     'discount_percent' => (float) ($i['discount_percent'] ?? 0),
-                    'item_notes' => $i['item_notes'] ?? null,
+                    'item_notes' => $i['item_notes'] ?? $i['kitchen_note'] ?? $i['note'] ?? null,
                     'modifiers' => $i['modifiers'] ?? [],
                 ])->toArray();
+                $entryReq = new Request($entry);
                 $order = $checkout->checkout([
                     'client_uuid' => $uuid,
                     'outlet_id' => (int) $entry['outlet_id'],
                     'items' => $items,
-                    'payments' => $entry['payments'],
+                    'payments' => $entry['payments'] ?? [],
                     'customer_id' => $entry['customer_id'] ?? null,
                     'order_type' => $entry['order_type'] ?? SystemSetting::getDefaultOrderType(),
                     'order_channel' => $entry['order_channel'] ?? 'walk_in',
                     'delivery_address' => $entry['delivery_address'] ?? null,
                     'delivery_zone_id' => $entry['delivery_zone_id'] ?? null,
+                    'dining_table_id' => $entry['dining_table_id'] ?? null,
                     'table_session_id' => $entry['table_session_id'] ?? null,
                     'service_charge_percent' => $entry['service_charge_percent'] ?? null,
                     'tip_amount' => (float) ($entry['tip_amount'] ?? 0),
+                    'order_notes' => $this->composeOrderNotes($entryReq),
                     'notes' => $entry['notes'] ?? null,
                     'use_tax' => false,
                 ], (int) $user->id);
@@ -336,6 +442,63 @@ class OrderController extends Controller
         }
 
         return response()->json(['data' => $results]);
+    }
+
+    /**
+     * Status dapur per order (kontrak mobile): new|cooking|ready|served.
+     * Diterjemahkan ke alur tiket backend (new>accepted>preparing>ready>served)
+     * dengan melangkahkan tiap tiket terbuka setahap demi setahap.
+     * POST /api/v1/orders/{order}/kitchen-status
+     */
+    public function kitchenStatus(Request $request, Order $order): JsonResponse
+    {
+        if ($denied = $this->ensurePosAbility($request)) {
+            return $denied;
+        }
+        $data = $request->validate([
+            'kitchen_status' => 'required|string|in:new,cooking,ready,served',
+        ]);
+
+        $user = $request->user();
+        if (! $user->hasPermission('*') && ! in_array((int) $order->outlet_id, $user->getAccessibleOutletIds(), true)) {
+            return response()->json(['message' => 'Tidak ada akses.'], 403);
+        }
+
+        $map = ['new' => 'new', 'cooking' => 'preparing', 'ready' => 'ready', 'served' => 'served'];
+        $target = $map[$data['kitchen_status']];
+        $flow = \App\Services\KitchenService::FLOW; // new,accepted,preparing,ready,served
+
+        $order->loadMissing(['kitchenTickets.items', 'orderItems']);
+        foreach ($order->kitchenTickets as $ticket) {
+            if (in_array($ticket->status, ['served', 'cancelled'], true)) {
+                continue;
+            }
+            $rank = fn (string $s) => array_search($s, $flow, true);
+            $cur = $rank($ticket->status);
+            $dst = $rank($target);
+            if ($cur === false || $dst === false || $dst <= $cur) {
+                continue;
+            }
+            for ($i = $cur + 1; $i <= $dst; $i++) {
+                $ticket = \App\Services\KitchenService::advanceTicket($ticket->fresh(), $flow[$i], (int) $user->id, ' via API kasir');
+            }
+        }
+        // Sinkron status produksi per item untuk tahap preparing (service
+        // hanya menyinkronkan pada ready/served).
+        if (in_array($target, ['preparing', 'ready'], true)) {
+            $order->orderItems()
+                ->where('production_status', 'new')
+                ->update(['production_status' => $target]);
+        }
+
+        $order->load(['kitchenTickets', 'orderItems.product']);
+
+        return response()->json(['data' => [
+            'order_id' => $order->id,
+            'order_number' => $order->order_number,
+            'kitchen_status' => $data['kitchen_status'],
+            'tickets' => $order->kitchenTickets->map(fn ($t) => ['id' => $t->id, 'status' => $t->status])->values(),
+        ]]);
     }
 
     /** Split bill: pecah sebagian item ke order baru. */

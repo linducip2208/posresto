@@ -120,11 +120,13 @@ Route::prefix('v1')->group(function () {
         Route::post('/attendances/clock-in', [\App\Http\Controllers\Api\V1\AttendanceController::class, 'clockIn']);
         Route::post('/attendances/clock-out', [\App\Http\Controllers\Api\V1\AttendanceController::class, 'clockOut']);
         Route::get('/attendances/today', [\App\Http\Controllers\Api\V1\AttendanceController::class, 'today']);
+        Route::get('/attendances/history', [\App\Http\Controllers\Api\V1\AttendanceController::class, 'history']);
 
         // Mobile parity: reports (maks 93 hari)
         Route::get('/reports/sales', [\App\Http\Controllers\Api\V1\ReportController::class, 'sales']);
         Route::get('/reports/stock', [\App\Http\Controllers\Api\V1\ReportController::class, 'stock']);
         Route::get('/reports/finance', [\App\Http\Controllers\Api\V1\ReportController::class, 'finance']);
+        Route::get('/reports/purchases', [\App\Http\Controllers\Api\V1\ReportController::class, 'purchases']);
         Route::get('/reports/break-even', [\App\Http\Controllers\Api\V1\ReportController::class, 'breakEven']);
         Route::get('/reports/intelligence', [\App\Http\Controllers\Api\V1\ReportController::class, 'intelligence']);
 
@@ -157,6 +159,12 @@ Route::prefix('v1')->group(function () {
         Route::post('/payment/status', [PaymentGatewayController::class, 'checkStatus']);
         Route::get('/payment/presets', [PaymentGatewayController::class, 'presets']);
 
+        // Kompatibilitas aplikasi kasir (kontrak mobile, aditif):
+        // daftar meja datar + ubah status + status dapur per order.
+        Route::get('/tables', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'tablesFlat']);
+        Route::post('/tables/{id}/status', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'setTableStatus']);
+        Route::post('/orders/{order}/kitchen-status', [OrderController::class, 'kitchenStatus'])->middleware('throttle:60,1');
+
         // Resto: menu, meja, dapur, resep (aditif)
         Route::get('/resto/menu', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'menu']);
         Route::get('/resto/modifiers', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'modifiers']);
@@ -173,6 +181,9 @@ Route::prefix('v1')->group(function () {
         Route::patch('/resto/order-items/{id}', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'updateOrderItemQty']);
         Route::get('/resto/recipes', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'recipes']);
         Route::post('/resto/recipes', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'storeRecipe']);
+        // Alias ringan kontrak mobile (aplikasi kasir): lookup + simpan resep per produk.
+        Route::get('/recipes', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'recipeLookup']);
+        Route::post('/recipes', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'recipeSave']);
         Route::post('/resto/recipes/items', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'storeRecipeItem']);
         Route::post('/resto/recipes/versions/{id}/calculate', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'calculateRecipe']);
         Route::get('/resto/ingredients', [\App\Http\Controllers\Api\V1\RestaurantController::class, 'ingredients']);

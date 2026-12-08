@@ -37,12 +37,17 @@ class HeldCartController extends Controller
             return response()->json(['message' => 'Anda tidak memiliki akses ke outlet ini.'], 403);
         }
 
+        // Normalisasi alias mobile: items.*.qty -> items.*.quantity.
+        $items = collect($data['items'])->map(fn ($i) => is_array($i)
+            ? ['product_id' => $i['product_id'] ?? null, 'quantity' => $i['quantity'] ?? $i['qty'] ?? null]
+            : $i)->all();
+
         $cart = HeldCart::create([
             'outlet_id' => $data['outlet_id'],
             'user_id' => $request->user()->id,
             'customer_id' => $data['customer_id'] ?? null,
             'label' => $data['label'] ?? null,
-            'items' => $data['items'],
+            'items' => $items,
         ]);
 
         return response()->json(['data' => $cart], 201);

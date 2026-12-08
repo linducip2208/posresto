@@ -69,9 +69,9 @@ class InventoryReadController extends Controller
         }
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'code' => 'required|string|max:50|unique:raw_materials,code',
+            'code' => 'nullable|string|max:50|unique:raw_materials,code',
             'outlet_id' => 'required|integer|exists:outlets,id',
-            'unit_id' => 'required|integer|exists:units,id',
+            'unit_id' => 'nullable|integer|exists:units,id',
             'cost_per_unit' => 'nullable|numeric|min:0',
             'current_stock' => 'nullable|numeric|min:0',
             'min_stock' => 'nullable|numeric|min:0',
@@ -79,6 +79,13 @@ class InventoryReadController extends Controller
 
         if (! in_array((int) $data['outlet_id'], $this->outletIds($request), true)) {
             return response()->json(['message' => 'Anda tidak memiliki akses ke outlet ini.'], 403);
+        }
+
+        // Kode otomatis bila tidak diisi (kontrak mobile: code opsional).
+        if (empty($data['code'])) {
+            do {
+                $data['code'] = 'BB-' . now()->format('ymd') . '-' . strtoupper(\Illuminate\Support\Str::random(4));
+            } while (RawMaterial::where('code', $data['code'])->exists());
         }
 
         return response()->json(['data' => RawMaterial::create($data + ['active' => true])], 201);
