@@ -2,7 +2,7 @@
  * Browser QA nyata untuk single UI Tillora (headless Chrome via puppeteer-core).
  * Jalankan: 1) php artisan serve --host=127.0.0.1 --port=8765
  *           2) node tests/Browser/tillora-qa.js
- * Memakai akun demo owner@pos-retail.test / password pada database lokal.
+ * Memakai akun demo owner@posresto.test / password pada database lokal.
  * Membuat 1 halaman CMS draft unik per run lalu MENGHAPUSNYA kembali.
  */
 import puppeteer from 'puppeteer-core';
@@ -74,7 +74,7 @@ page.on('response', (r) => { if (r.status() >= 400) errors.push('http-' + r.stat
 await step(page, 'login owner -> /app', async () => {
   await page.goto(BASE + '/login', { waitUntil: 'networkidle0' });
   await page.waitForSelector('input[name=email]');
-  await page.type('input[name=email]', 'owner@pos-retail.test');
+  await page.type('input[name=email]', 'owner@posresto.test');
   await page.type('input[name=password]', 'password');
   await clickAndNav(page, 'button[type=submit]');
   assert(page.url().endsWith('/app'), 'tidak mendarat di /app: ' + page.url());

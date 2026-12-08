@@ -118,11 +118,11 @@ class DemoDataSeeder extends Seeder
     private function seedUsers(Carbon $now): void
     {
         DB::table('users')->insert([
-            ['name' => 'Budi Hartono', 'email' => 'owner@pos-retail.test', 'email_verified_at' => $now, 'password' => bcrypt('password'), 'role' => 'owner', 'remember_token' => Str::random(10), 'created_at' => $now->copy()->subMonths(6), 'updated_at' => $now],
-            ['name' => 'Sari Dewi', 'email' => 'manager@pos-retail.test', 'email_verified_at' => $now, 'password' => bcrypt('password'), 'role' => 'manager', 'remember_token' => Str::random(10), 'created_at' => $now->copy()->subMonths(5), 'updated_at' => $now],
-            ['name' => 'Agus Prasetyo', 'email' => 'admin@pos-retail.test', 'email_verified_at' => $now, 'password' => bcrypt('password'), 'role' => 'admin', 'remember_token' => Str::random(10), 'created_at' => $now->copy()->subMonths(4), 'updated_at' => $now],
-            ['name' => 'Rina Safitri', 'email' => 'kasir@pos-retail.test', 'email_verified_at' => $now, 'password' => bcrypt('password'), 'role' => 'kasir', 'remember_token' => Str::random(10), 'created_at' => $now->copy()->subMonths(3), 'updated_at' => $now],
-            ['name' => 'Doni Kusuma', 'email' => 'gudang@pos-retail.test', 'email_verified_at' => $now, 'password' => bcrypt('password'), 'role' => 'gudang', 'remember_token' => Str::random(10), 'created_at' => $now->copy()->subMonths(2), 'updated_at' => $now],
+            ['name' => 'Budi Hartono', 'email' => 'owner@posresto.test', 'email_verified_at' => $now, 'password' => bcrypt('password'), 'role' => 'owner', 'remember_token' => Str::random(10), 'created_at' => $now->copy()->subMonths(6), 'updated_at' => $now],
+            ['name' => 'Sari Dewi', 'email' => 'manager@posresto.test', 'email_verified_at' => $now, 'password' => bcrypt('password'), 'role' => 'manager', 'remember_token' => Str::random(10), 'created_at' => $now->copy()->subMonths(5), 'updated_at' => $now],
+            ['name' => 'Agus Prasetyo', 'email' => 'admin@posresto.test', 'email_verified_at' => $now, 'password' => bcrypt('password'), 'role' => 'admin', 'remember_token' => Str::random(10), 'created_at' => $now->copy()->subMonths(4), 'updated_at' => $now],
+            ['name' => 'Rina Safitri', 'email' => 'kasir@posresto.test', 'email_verified_at' => $now, 'password' => bcrypt('password'), 'role' => 'kasir', 'remember_token' => Str::random(10), 'created_at' => $now->copy()->subMonths(3), 'updated_at' => $now],
+            ['name' => 'Doni Kusuma', 'email' => 'gudang@posresto.test', 'email_verified_at' => $now, 'password' => bcrypt('password'), 'role' => 'gudang', 'remember_token' => Str::random(10), 'created_at' => $now->copy()->subMonths(2), 'updated_at' => $now],
         ]);
         $this->assignRolesToUsers();
     }

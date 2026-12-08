@@ -30,7 +30,7 @@
     'use strict';
 
     var root = document.documentElement;
-    var DISMISS_KEY = 'posretail.pwa.installDismissedAt';
+    var DISMISS_KEY = 'posresto.pwa.installDismissedAt';
     var DISMISS_DAYS = 14;
 
     function isStandalone() {

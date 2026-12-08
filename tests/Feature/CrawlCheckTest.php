@@ -46,7 +46,7 @@ class CrawlCheckTest extends TestCase
 
     public function test_aset_statis_ada_di_disk(): void
     {
-        foreach (['manifest.json', 'sw.js', 'favicon.ico', 'brand/logo-posretail.png', 'assets/posretail/01-logo-posretail.png', 'pwa/icon-192.png', 'pwa/icon-512.png', 'pwa/maskable-512.png'] as $file) {
+        foreach (['manifest.json', 'sw.js', 'favicon.ico', 'brand/logo-posresto.png', 'assets/posresto/01-logo-posresto.png', 'pwa/icon-192.png', 'pwa/icon-512.png', 'pwa/maskable-512.png'] as $file) {
             $this->assertFileExists(public_path($file), "public/$file harus ada.");
         }
     }

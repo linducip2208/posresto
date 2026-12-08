@@ -1,4 +1,4 @@
-# Arsitektur Sistem POS Retail
+# Arsitektur Sistem POS Resto
 
 > **DOKUMEN HISTORIS** — menggambarkan arsitektur era panel Filament (pra-v2.13.0).
 > Panel, provider, dan paket composer Filament sudah dihapus penuh; UI tunggal
@@ -1951,7 +1951,7 @@ class OrderResource extends Resource
 │  │ server {                                                   │  │
 │  │     listen 443 ssl http2;                                  │  │
 │  │     server_name domainanda.com;                            │  │
-│  │     root /var/www/pos-retail/public;                       │  │
+│  │     root /var/www/posresto/public;                       │  │
 │  │                                                            │  │
 │  │     # SSL                                                   │  │
 │  │     ssl_certificate     /etc/ssl/certs/domainanda.pem;     │  │
@@ -2014,39 +2014,39 @@ class OrderResource extends Resource
 │  │ ; Horizon (queue worker manager)                           │  │
 │  │ [program:pos-horizon]                                     │  │
 │  │ process_name=%(program_name)s                             │  │
-│  │ command=php /var/www/pos-retail/artisan horizon           │  │
+│  │ command=php /var/www/posresto/artisan horizon           │  │
 │  │ autostart=true                                            │  │
 │  │ autorestart=true                                          │  │
 │  │ user=www-data                                             │  │
 │  │ numprocs=1                                                │  │
 │  │ redirect_stderr=true                                      │  │
-│  │ stdout_logfile=/var/www/pos-retail/storage/logs/          │  │
+│  │ stdout_logfile=/var/www/posresto/storage/logs/          │  │
 │  │     horizon.log                                           │  │
 │  │                                                            │  │
 │  │ ; Laravel Scheduler (cron replacement)                     │  │
 │  │ [program:pos-scheduler]                                   │  │
 │  │ process_name=%(program_name)s                             │  │
-│  │ command=php /var/www/pos-retail/artisan                   │  │
+│  │ command=php /var/www/posresto/artisan                   │  │
 │  │     schedule:work                                          │  │
 │  │ autostart=true                                            │  │
 │  │ autorestart=true                                          │  │
 │  │ user=www-data                                             │  │
 │  │ numprocs=1                                                │  │
 │  │ redirect_stderr=true                                      │  │
-│  │ stdout_logfile=/var/www/pos-retail/storage/logs/          │  │
+│  │ stdout_logfile=/var/www/posresto/storage/logs/          │  │
 │  │     scheduler.log                                         │  │
 │  │                                                            │  │
 │  │ ; Queue worker backup (jika tidak pakai Horizon)           │  │
 │  │ [program:pos-queue]                                       │  │
 │  │ process_name=%(program_name)s_%(process_num)02d           │  │
-│  │ command=php /var/www/pos-retail/artisan                   │  │
+│  │ command=php /var/www/posresto/artisan                   │  │
 │  │     queue:work redis --tries=3 --backoff=5                 │  │
 │  │ autostart=true                                            │  │
 │  │ autorestart=true                                          │  │
 │  │ user=www-data                                             │  │
 │  │ numpros=8                                                 │  │
 │  │ redirect_stderr=true                                      │  │
-│  │ stdout_logfile=/var/www/pos-retail/storage/logs/          │  │
+│  │ stdout_logfile=/var/www/posresto/storage/logs/          │  │
 │  │     queue.log                                             │  │
 │  │                                                            │  │
 │  └────────────────────────────────────────────────────────────┘  │
@@ -2061,20 +2061,20 @@ class OrderResource extends Resource
 │                     BACKUP CRON                                   │
 ├──────────────────────────────────────────────────────────────────┤
 │                                                                  │
-│  /etc/cron.d/pos-retail:                                         │
+│  /etc/cron.d/posresto:                                         │
 │  ┌────────────────────────────────────────────────────────────┐  │
 │  │                                                            │  │
 │  │ # Laravel scheduler (every minute)                          │  │
-│  │ * * * * * www-data php /var/www/pos-retail/artisan          │  │
+│  │ * * * * * www-data php /var/www/posresto/artisan          │  │
 │  │     schedule:run >> /dev/null 2>&1                          │  │
 │  │                                                            │  │
 │  │ # MySQL backup langsung via mysqldump (opsi alternatif)    │  │
 │  │ 0 2 * * * www-data mysqldump -u pos -p"password" pos |     │  │
-│  │     gzip > /var/www/pos-retail/storage/app/backups/        │  │
+│  │     gzip > /var/www/posresto/storage/app/backups/        │  │
 │  │     pos-$(date +\%Y\%m\%d).sql.gz                          │  │
 │  │                                                            │  │
 │  │ # Delete backups older than 30 days                        │  │
-│  │ 0 3 * * * www-data find /var/www/pos-retail/storage/      │  │
+│  │ 0 3 * * * www-data find /var/www/posresto/storage/      │  │
 │  │     app/backups/ -name "*.sql.gz" -mtime +30 -delete       │  │
 │  │                                                            │  │
 │  └────────────────────────────────────────────────────────────┘  │
@@ -2107,7 +2107,7 @@ class OrderResource extends Resource
 │  │ 1. apt update && apt install nginx mysql-server            │  │
 │  │    php8.3-fpm redis-server supervisor git composer        │  │
 │  │                                                            │  │
-│  │ 2. Clone repo: git clone <url> /var/www/pos-retail        │  │
+│  │ 2. Clone repo: git clone <url> /var/www/posresto        │  │
 │  │                                                            │  │
 │  │ 3. composer install --no-dev --optimize-autoloader        │  │
 │  │                                                            │  │
@@ -2125,7 +2125,7 @@ class OrderResource extends Resource
 │  │    nginx -t && systemctl reload nginx                      │  │
 │  │                                                            │  │
 │  │ 9. Copy deploy/supervisor.conf →                           │  │
-│  │    /etc/supervisor/conf.d/pos-retail.conf                  │  │
+│  │    /etc/supervisor/conf.d/posresto.conf                  │  │
 │  │    supervisorctl reread && supervisorctl update            │  │
 │  │                                                            │  │
 │  │ 10. chown -R www-data:www-data storage bootstrap/cache    │  │
@@ -2214,7 +2214,7 @@ class OrderResource extends Resource
 
 ```env
 # .env.example (key variables)
-APP_NAME="POS Retail"
+APP_NAME="POS Resto"
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://domainanda.com

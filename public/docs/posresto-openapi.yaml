@@ -4,7 +4,7 @@ info:
   description: REST API v1 + endpoint POS internal untuk aplikasi kasir (Flutter/Android) dan integrasi.
   version: 1.0.0
 servers:
-  - url: https://posretail.whitelabel.co.id/api/v1
+  - url: https://posresto.whitelabel.co.id/api/v1
     description: Production
   - url: http://localhost:8000/api/v1
     description: Local
@@ -61,7 +61,7 @@ paths:
               type: object
               required: [email, password]
               properties:
-                email: { type: string, format: email, example: kasir@pos-retail.test }
+                email: { type: string, format: email, example: kasir@posresto.test }
                 password: { type: string, example: password }
                 device_name: { type: string, example: android-kasir-01 }
       responses:

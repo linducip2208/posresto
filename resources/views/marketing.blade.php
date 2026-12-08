@@ -790,31 +790,31 @@
                 <tbody class="text-sm">
                     <tr class="border-b border-gray-100 hover:bg-indigo-50/50 transition-colors">
                         <td class="py-4 px-5 font-semibold"><span class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-lg text-xs font-bold">Owner</span></td>
-                        <td class="py-4 px-5 font-mono text-gray-700">owner@pos-retail.test</td>
+                        <td class="py-4 px-5 font-mono text-gray-700">owner@posresto.test</td>
                         <td class="py-4 px-5 font-mono text-gray-700">password</td>
                         <td class="py-4 px-5 text-gray-500">Akses penuh &mdash; semua outlet, laporan, pengaturan sistem</td>
                     </tr>
                     <tr class="hover:bg-indigo-50/50 transition-colors">
                         <td class="py-4 px-5 font-semibold"><span class="bg-green-100 text-green-700 px-3 py-1 rounded-lg text-xs font-bold">Admin</span></td>
-                        <td class="py-4 px-5 font-mono text-gray-700">admin@pos-retail.test</td>
+                        <td class="py-4 px-5 font-mono text-gray-700">admin@posresto.test</td>
                         <td class="py-4 px-5 font-mono text-gray-700">password</td>
                         <td class="py-4 px-5 text-gray-500">Kelola data master, transaksi, inventori, laporan</td>
                     </tr>
                     <tr class="border-b border-gray-100 hover:bg-indigo-50/50 transition-colors">
                         <td class="py-4 px-5 font-semibold"><span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-lg text-xs font-bold">Manager</span></td>
-                        <td class="py-4 px-5 font-mono text-gray-700">manager@pos-retail.test</td>
+                        <td class="py-4 px-5 font-mono text-gray-700">manager@posresto.test</td>
                         <td class="py-4 px-5 font-mono text-gray-700">password</td>
                         <td class="py-4 px-5 text-gray-500">Kelola data master, laporan, approval transaksi, tim</td>
                     </tr>
                     <tr class="border-b border-gray-100 hover:bg-indigo-50/50 transition-colors">
                         <td class="py-4 px-5 font-semibold"><span class="bg-orange-100 text-orange-700 px-3 py-1 rounded-lg text-xs font-bold">Kasir</span></td>
-                        <td class="py-4 px-5 font-mono text-gray-700">kasir@pos-retail.test</td>
+                        <td class="py-4 px-5 font-mono text-gray-700">kasir@posresto.test</td>
                         <td class="py-4 px-5 font-mono text-gray-700">password</td>
                         <td class="py-4 px-5 text-gray-500">Transaksi penjualan dine-in/takeaway/delivery, cetak struk</td>
                     </tr>
                     <tr class="hover:bg-indigo-50/50 transition-colors">
                         <td class="py-4 px-5 font-semibold"><span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-lg text-xs font-bold">Gudang</span></td>
-                        <td class="py-4 px-5 font-mono text-gray-700">gudang@pos-retail.test</td>
+                        <td class="py-4 px-5 font-mono text-gray-700">gudang@posresto.test</td>
                         <td class="py-4 px-5 font-mono text-gray-700">password</td>
                         <td class="py-4 px-5 text-gray-500">Kelola stok bahan, stock opname, PO, transfer stok</td>
                     </tr>

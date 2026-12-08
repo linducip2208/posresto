@@ -17,7 +17,7 @@
   terinstal; tanpa hard-coded path).
 - Viewport: default desktop 1366×900; `QA_VIEWPORT=mobile` (390×844) atau
   `QA_VIEWPORT=tablet` (768×1024, prefix screenshot `t-`).
-- Memakai akun demo `owner@pos-retail.test / password` pada database lokal.
+- Memakai akun demo `owner@posresto.test / password` pada database lokal.
 - Membuat 1 halaman CMS `QA Browser <timestamp>` + 1 file media `pixel.png`
   lalu **menghapus keduanya** — tidak meninggalkan data.
 - Screenshot tiap tahap di `tests/Browser/shots/` (git-ignored).

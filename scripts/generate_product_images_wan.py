@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate foto produk POS Retail via Wan 2.1 T2V 1.3B (single-frame still, packshot putih).
+"""Generate foto produk POS Resto via Wan 2.1 T2V 1.3B (single-frame still, packshot putih).
 Usage:
   python scripts/generate_product_images_wan.py            # generate semua yg belum ada
   python scripts/generate_product_images_wan.py --limit 1 # test 1 dulu
@@ -78,7 +78,7 @@ def wan_workflow(prompt: str, seed: int) -> dict:
             "enable_vae_tiling": False, "tile_x": 272, "tile_y": 272,
             "tile_stride_x": 144, "tile_stride_y": 128}},
         "8": {"class_type": "SaveImage", "inputs": {
-            "images": ["7", 0], "filename_prefix": "pos-retail/wan-product"}},
+            "images": ["7", 0], "filename_prefix": "posresto/wan-product"}},
     }
 
 def comfy_generate(prompt: str, seed: int) -> dict:

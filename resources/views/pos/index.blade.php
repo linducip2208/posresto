@@ -1133,7 +1133,7 @@
         /* Handoff keranjang dari Katalog Tillora (/app/pos): tawarkan muat sekali klik. */
         (function () {
             try {
-                var KEY = 'posretail_app_cart';
+                var KEY = 'posresto_app_cart';
                 var raw = null;
                 try { raw = localStorage.getItem(KEY); } catch (e) { return; }
                 if (!raw) return;

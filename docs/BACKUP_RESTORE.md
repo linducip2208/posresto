@@ -3,7 +3,7 @@
 ## Backup (jadwalkan harian via cron OS, di luar scheduler Laravel)
 ```bash
 mysqldump -u root -p posresto | gzip > /var/backups/posresto-$(date +%F).sql.gz
-tar -czf /var/backups/posresto-storage-$(date +%F).tgz -C /var/www/pos-retail storage/app/public
+tar -czf /var/backups/posresto-storage-$(date +%F).tgz -C /var/www/posresto storage/app/public
 ```
 Simpan 7 harian + 4 mingguan di lokasi berbeda dari server.
 

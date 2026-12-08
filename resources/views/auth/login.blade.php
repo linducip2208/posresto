@@ -3,11 +3,11 @@
     $brandName = \App\Services\BrandService::name();
     $logoUrl = \App\Models\SystemSetting::getLogoUrl();
     $demoAccounts = \App\Support\DemoMode::enabled() ? [
-        ['role' => 'Owner', 'email' => 'owner@pos-retail.test', 'password' => 'password'],
-        ['role' => 'Manager', 'email' => 'manager@pos-retail.test', 'password' => 'password'],
-        ['role' => 'Admin', 'email' => 'admin@pos-retail.test', 'password' => 'password'],
-        ['role' => 'Kasir', 'email' => 'kasir@pos-retail.test', 'password' => 'password'],
-        ['role' => 'Gudang', 'email' => 'gudang@pos-retail.test', 'password' => 'password'],
+        ['role' => 'Owner', 'email' => 'owner@posresto.test', 'password' => 'password'],
+        ['role' => 'Manager', 'email' => 'manager@posresto.test', 'password' => 'password'],
+        ['role' => 'Admin', 'email' => 'admin@posresto.test', 'password' => 'password'],
+        ['role' => 'Kasir', 'email' => 'kasir@posresto.test', 'password' => 'password'],
+        ['role' => 'Gudang', 'email' => 'gudang@posresto.test', 'password' => 'password'],
     ] : [];
 @endphp
 <!DOCTYPE html>

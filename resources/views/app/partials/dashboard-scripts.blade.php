@@ -33,7 +33,7 @@
   document.querySelectorAll('[data-theme-toggle]').forEach(b=>b.addEventListener('click',()=>{
     const r=document.documentElement; const next=r.getAttribute('data-bs-theme')==='dark'?'light':'dark';
     r.setAttribute('data-bs-theme',next);
-    try{localStorage.setItem('posretail.theme',JSON.stringify({mode:next}));}catch(e){}
+    try{localStorage.setItem('posresto.theme',JSON.stringify({mode:next}));}catch(e){}
   }));
 })();
 </script>

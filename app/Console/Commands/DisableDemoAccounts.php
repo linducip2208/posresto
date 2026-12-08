@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Console\Command;
 
 /**
- * Remediasi: menonaktifkan akun demo bawaan (pos-retail.test) di database.
+ * Remediasi: menonaktifkan akun demo bawaan (posresto.test) di database.
  *
  * Jalankan di production bila database sempat di-seed dengan DemoDataSeeder
  * sehingga akun berkata sandi lemah tidak bisa dipakai login.
@@ -15,16 +15,16 @@ class DisableDemoAccounts extends Command
 {
     protected $signature = 'pos:disable-demo-accounts {--force : Jalankan tanpa konfirmasi}';
 
-    protected $description = 'Nonaktifkan akun demo bawaan (owner/manager/admin/kasir/gudang@pos-retail.test)';
+    protected $description = 'Nonaktifkan akun demo bawaan (owner/manager/admin/kasir/gudang@posresto.test)';
 
     public function handle(): int
     {
         $emails = [
-            'owner@pos-retail.test',
-            'manager@pos-retail.test',
-            'admin@pos-retail.test',
-            'kasir@pos-retail.test',
-            'gudang@pos-retail.test',
+            'owner@posresto.test',
+            'manager@posresto.test',
+            'admin@posresto.test',
+            'kasir@posresto.test',
+            'gudang@posresto.test',
         ];
 
         $users = User::whereIn('email', $emails)->get();

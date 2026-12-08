@@ -96,9 +96,9 @@ return [
 
     'support_email' => env('APP_SUPPORT_EMAIL', 'lindu@act.co.id'),
 
-    'android_package' => env('APP_ANDROID_PACKAGE', 'com.posretail.pos_retail'),
+    'android_package' => env('APP_ANDROID_PACKAGE', 'com.posresto.posresto'),
 
-    'play_url' => env('APP_PLAY_URL', 'https://play.google.com/store/apps/details?id=com.posretail.pos_retail'),
+    'play_url' => env('APP_PLAY_URL', 'https://play.google.com/store/apps/details?id=com.posresto.posresto'),
 
     'privacy_effective_date' => env('PRIVACY_EFFECTIVE_DATE', '27 November 2026'),
 

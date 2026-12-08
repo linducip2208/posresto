@@ -3,13 +3,13 @@
 > Runbook server lengkap (Nginx, Supervisor, env, verifikasi):
 > [`DEPLOYMENT.md`](../DEPLOYMENT.md). Panduan ini hanya untuk alur rilis versi.
 
-Server referensi: `/var/www/pos-retail` — Nginx + PHP 8.3 FPM + Supervisor
+Server referensi: `/var/www/posresto` — Nginx + PHP 8.3 FPM + Supervisor
 (lihat `AGENTS.md`). Panduan ini melengkapi, bukan menggantikan, runbook server.
 
 ## Rilis versi baru (dari `main` yang sudah hijau)
 
 ```bash
-cd /var/www/pos-retail
+cd /var/www/posresto
 git fetch origin
 git status -sb            # harus bersih
 git pull --rebase --autostash

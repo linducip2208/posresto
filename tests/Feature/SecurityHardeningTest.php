@@ -30,8 +30,8 @@ class SecurityHardeningTest extends TestCase
         $this->app['env'] = 'production';
         config(['pos.demo_mode' => false]);
 
-        $this->get('/')->assertOk()->assertDontSee('owner@pos-retail.test');
-        $this->get('/docs')->assertOk()->assertDontSee('owner@pos-retail.test');
+        $this->get('/')->assertOk()->assertDontSee('owner@posresto.test');
+        $this->get('/docs')->assertOk()->assertDontSee('owner@posresto.test');
     }
 
     public function test_login_view_hides_demo_block_when_demo_mode_off(): void
@@ -43,14 +43,14 @@ class SecurityHardeningTest extends TestCase
             ->make('auth.login', ['errors' => new \Illuminate\Support\ViewErrorBag()])
             ->render();
 
-        $this->assertStringNotContainsString('owner@pos-retail.test', $html);
+        $this->assertStringNotContainsString('owner@posresto.test', $html);
     }
 
     public function test_docs_show_demo_credentials_when_demo_mode_enabled(): void
     {
         config(['pos.demo_mode' => true]);
 
-        $this->get('/docs')->assertOk()->assertSee('owner@pos-retail.test');
+        $this->get('/docs')->assertOk()->assertSee('owner@posresto.test');
     }
 
     // ------------------------------------------------------------------
@@ -64,12 +64,12 @@ class SecurityHardeningTest extends TestCase
 
         (new DemoDataSeeder())->run();
 
-        $this->assertDatabaseMissing('users', ['email' => 'owner@pos-retail.test']);
+        $this->assertDatabaseMissing('users', ['email' => 'owner@posresto.test']);
     }
 
     public function test_disable_demo_accounts_command(): void
     {
-        $user = User::factory()->create(['email' => 'owner@pos-retail.test', 'active' => true]);
+        $user = User::factory()->create(['email' => 'owner@posresto.test', 'active' => true]);
 
         $this->artisan('pos:disable-demo-accounts', ['--force' => true])->assertSuccessful();
 

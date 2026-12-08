@@ -25,7 +25,7 @@ Respons:
     "phone": "021-...",
     "whatsapp": "62812...",
     "address": "...",
-    "android_package": "com.posretail.pos_retail",
+    "android_package": "com.posresto.posresto",
     "play_url": "https://play.google.com/store/apps/details?id=..."
   }
 }

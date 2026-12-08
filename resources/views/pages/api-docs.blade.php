@@ -25,8 +25,8 @@
         </div>
 
         <div class="flex flex-wrap gap-3 mb-8">
-            <a href="/docs/pos-retail-postman.json" download class="px-5 py-2.5 bg-[#FF6C37] text-white rounded-xl font-bold text-sm hover:brightness-95">Download Postman Collection</a>
-            <a href="/docs/pos-retail-openapi.yaml" download class="px-5 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-xl font-bold text-sm hover:border-slate-400">Download OpenAPI YAML</a>
+            <a href="/docs/posresto-postman.json" download class="px-5 py-2.5 bg-[#FF6C37] text-white rounded-xl font-bold text-sm hover:brightness-95">Download Postman Collection</a>
+            <a href="/docs/posresto-openapi.yaml" download class="px-5 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-xl font-bold text-sm hover:border-slate-400">Download OpenAPI YAML</a>
         </div>
 
         @foreach($grouped as $group => $routes)

@@ -327,11 +327,11 @@ class SitemapController extends Controller
             $lines[] = '';
             $lines[] = '> Kredensial masuk demo tidak dipublikasikan di sini. Lihat halaman /docs pada instance demo publik (POS_DEMO_MODE=true) atau hubungi penjual.';
             $lines[] = '';
-            $lines[] = '- owner@pos-retail.test — Owner (akses penuh semua outlet, laporan, pengaturan, approval)';
-            $lines[] = '- manager@pos-retail.test — Manager (data master, laporan, approval, manajemen tim)';
-            $lines[] = '- admin@pos-retail.test — Admin (data master, transaksi, inventori, laporan harian)';
-            $lines[] = '- kasir@pos-retail.test — Kasir (transaksi penjualan, scan barcode, cetak struk)';
-            $lines[] = '- gudang@pos-retail.test — Gudang (stok, opname, purchase order, transfer & mutasi stok)';
+            $lines[] = '- owner@posresto.test — Owner (akses penuh semua outlet, laporan, pengaturan, approval)';
+            $lines[] = '- manager@posresto.test — Manager (data master, laporan, approval, manajemen tim)';
+            $lines[] = '- admin@posresto.test — Admin (data master, transaksi, inventori, laporan harian)';
+            $lines[] = '- kasir@posresto.test — Kasir (transaksi penjualan, scan barcode, cetak struk)';
+            $lines[] = '- gudang@posresto.test — Gudang (stok, opname, purchase order, transfer & mutasi stok)';
             $lines[] = '';
             $lines[] = '## Instalasi singkat (untuk pembeli source code)';
             $lines[] = '';

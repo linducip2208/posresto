@@ -16,7 +16,7 @@
     <script>
         (function () {
             try {
-                var prefs = JSON.parse(localStorage.getItem("posretail.theme") || "{}");
+                var prefs = JSON.parse(localStorage.getItem("posresto.theme") || "{}");
                 var root = document.documentElement;
                 var mode = prefs.mode === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : (prefs.mode || "light");
                 root.setAttribute("data-bs-theme", mode);
@@ -155,7 +155,7 @@ document.addEventListener('error', function (e) {
 <script>
 (function () {
     /* Customizer: terapkan preferensi + wire kontrol [data-cz-*]. */
-    var KEY = 'posretail.theme';
+    var KEY = 'posresto.theme';
     function read() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
     function save(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {} }
     function hexToRgb(h) {

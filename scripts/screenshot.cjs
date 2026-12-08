@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 
 const BASE_URL = 'http://localhost:8765';
-const ADMIN_EMAIL = 'admin@pos-retail.test';
+const ADMIN_EMAIL = 'admin@posresto.test';
 const ADMIN_PASSWORD = 'password';
 const SCREENSHOT_DIR = path.join(__dirname, '..', 'public', 'marketing', 'screens');
 
@@ -100,9 +100,9 @@ const BROWSER_CHROME_CSS = `
 `;
 
 function getUrlLabel(label, name) {
-  if (name === 'dashboard') return 'posretail.test/admin';
-  if (name === 'pos-web') return 'posretail.test/pos';
-  return `posretail.test/admin/${name}`;
+  if (name === 'dashboard') return 'posresto.test/admin';
+  if (name === 'pos-web') return 'posresto.test/pos';
+  return `posresto.test/admin/${name}`;
 }
 
 async function screenshot() {

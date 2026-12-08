@@ -7,7 +7,7 @@ return [
     |--------------------------------------------------------------------------
     | Isi CORS_ALLOWED_ORIGINS di .env, pisahkan koma. Default '*' untuk
     | kemudahan dev; di produksi isi domain toko, misal:
-    | CORS_ALLOWED_ORIGINS=https://posretail.test,https://kasir.toko.id
+    | CORS_ALLOWED_ORIGINS=https://posresto.test,https://kasir.resto.id
     */
     'paths' => ['api/*', 'menu/*', 'pos/*'],
 

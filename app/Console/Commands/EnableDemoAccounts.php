@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
 
 /**
  * Mengaktifkan demo untuk jualan: membuat / mengaktifkan akun demo bawaan
- * (*@pos-retail.test / password) beserta role & akses outletnya.
+ * (*@posresto.test / password) beserta role & akses outletnya.
  *
  * Aman untuk production: idempoten, TIDAK truncate, TIDAK menghapus data.
  * Kebalikan dari pos:disable-demo-accounts.
@@ -24,16 +24,16 @@ class EnableDemoAccounts extends Command
     protected $description = 'Aktifkan akun demo untuk jualan (aman, tanpa hapus data)';
 
     private array $demos = [
-        'owner@pos-retail.test' => ['name' => 'Budi Hartono', 'role' => 'owner'],
-        'manager@pos-retail.test' => ['name' => 'Sari Dewi', 'role' => 'manager'],
-        'admin@pos-retail.test' => ['name' => 'Agus Prasetyo', 'role' => 'admin'],
-        'kasir@pos-retail.test' => ['name' => 'Rina Safitri', 'role' => 'kasir'],
-        'gudang@pos-retail.test' => ['name' => 'Doni Kusuma', 'role' => 'gudang'],
+        'owner@posresto.test' => ['name' => 'Budi Hartono', 'role' => 'owner'],
+        'manager@posresto.test' => ['name' => 'Sari Dewi', 'role' => 'manager'],
+        'admin@posresto.test' => ['name' => 'Agus Prasetyo', 'role' => 'admin'],
+        'kasir@posresto.test' => ['name' => 'Rina Safitri', 'role' => 'kasir'],
+        'gudang@posresto.test' => ['name' => 'Doni Kusuma', 'role' => 'gudang'],
     ];
 
     public function handle(): int
     {
-        if (! $this->option('force') && ! $this->confirm('Aktifkan 5 akun demo (*@pos-retail.test)? Data bisnis tidak akan dihapus.', true)) {
+        if (! $this->option('force') && ! $this->confirm('Aktifkan 5 akun demo (*@posresto.test)? Data bisnis tidak akan dihapus.', true)) {
             $this->warn('Dibatalkan.');
 
             return self::SUCCESS;

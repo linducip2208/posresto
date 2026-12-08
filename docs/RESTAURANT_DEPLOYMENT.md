@@ -1,6 +1,6 @@
 # Restaurant Deployment — POS RESTO
 
-Mengikuti `DEPLOYMENT.md` §13 (server `/var/www/pos-retail`, Nginx +
+Mengikuti `DEPLOYMENT.md` §13 (server `/var/www/posresto`, Nginx +
 PHP 8.3 FPM + Supervisor). Tambahan resto:
 
 1. `git pull --rebase --autostash` (jangan force-push main).

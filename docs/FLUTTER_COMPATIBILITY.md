@@ -31,4 +31,4 @@
 ## 3. Batasan diketahui
 
 - Tanpa WebSocket: polling 15 detik (web) adalah mekanisme resmi; Flutter disarankan pola sama + indikator "terakhir diperbarui".
-- `pos-retail-postman.json` / `pos-retail-openapi.yaml` di `public/docs/` adalah snapshot kontrak (nama file historis, isi mengikuti API v1).
+- `posresto-postman.json` / `posresto-openapi.yaml` di `public/docs/` adalah snapshot kontrak (isi mengikuti API v1).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate foto produk POS Retail via ComfyUI (SDXL Turbo, packshot putih).
+"""Generate foto produk POS Resto via ComfyUI (SDXL Turbo, packshot putih).
 Usage:
   python scripts/generate_product_images.py            # generate semua yg belum ada
   python scripts/generate_product_images.py --limit 5  # test 5 dulu
@@ -67,7 +67,7 @@ def comfy_generate(prompt: str, seed: int) -> dict:
             "latent_image": ["4", 0], "seed": seed, "steps": STEPS, "cfg": CFG,
             "sampler_name": "euler_ancestral", "scheduler": "sgm_uniform", "denoise": 1.0}},
         "6": {"class_type": "VAEDecode", "inputs": {"samples": ["5", 0], "vae": ["1", 2]}},
-        "7": {"class_type": "SaveImage", "inputs": {"images": ["6", 0], "filename_prefix": "pos-retail/product"}},
+        "7": {"class_type": "SaveImage", "inputs": {"images": ["6", 0], "filename_prefix": "posresto/product"}},
     }
     cid = str(uuid.uuid4())
     data = json.dumps({"prompt": wf, "client_id": cid}).encode()

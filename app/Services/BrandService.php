@@ -123,7 +123,7 @@ class BrandService
 
     public static function logoUrl(): ?string
     {
-        return self::storedUrl((string) (self::get('primary_logo') ?? ''), SystemSetting::getLogoUrl(), '/assets/posretail/01-logo-posretail.png');
+        return self::storedUrl((string) (self::get('primary_logo') ?? ''), SystemSetting::getLogoUrl(), '/assets/posresto/01-logo-posresto.png');
     }
 
     public static function secondaryLogoUrl(): ?string
@@ -133,7 +133,7 @@ class BrandService
 
     public static function faviconUrl(): ?string
     {
-        return self::storedUrl((string) (self::get('favicon') ?? ''), null, '/assets/posretail/02-icon-android.png');
+        return self::storedUrl((string) (self::get('favicon') ?? ''), null, '/assets/posresto/02-icon-android.png');
     }
 
     private static function storedUrl(string $stored, ?string $legacy, ?string $fallback): ?string

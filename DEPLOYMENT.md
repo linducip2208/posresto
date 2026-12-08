@@ -21,8 +21,8 @@ Panduan deployment production untuk POS Resto (Laravel backend + Flutter kasir a
 
 ```bash
 cd /var/www
-git clone <repo-url> pos-retail
-cd pos-retail
+git clone <repo-url> posresto
+cd posresto
 
 composer install --no-dev --optimize-autoloader
 npm install
@@ -54,7 +54,7 @@ Edit `.env` dan sesuaikan:
 | `DB_PASSWORD` | Password database | `***` |
 | `SANCTUM_STATEFUL_DOMAINS` | Domain untuk SPA auth | `posresto.test` |
 | `SANCTUM_TOKEN_EXPIRATION` | Umur token API (menit) | `43200` |
-| `CORS_ALLOWED_ORIGINS` | Origins yang diizinkan (WAJIB eksplisit, jangan `*`) | `https://kasir.toko.id` |
+| `CORS_ALLOWED_ORIGINS` | Origins yang diizinkan (WAJIB eksplisit, jangan `*`) | `https://kasir.resto.id` |
 | `SESSION_SECURE_COOKIE` | Cookie hanya via HTTPS (WAJIB `true` di produksi) | `true` |
 | `SESSION_LIFETIME` | Umur sesi (menit) | `720` |
 | `MARKETPLACE_WEBHOOK_TOKEN` | Token webhook marketplace (WAJIB diisi di produksi) | acak 32+ karakter |
@@ -78,7 +78,7 @@ php artisan db:seed --class=DatabaseSeeder
 
 Seeder akan menyiapkan:
 - Role & permission seluruh user (RolePermissionSeeder)
-- Data contoh lengkap (outlet, produk, metode bayar, akun demo `*@pos-retail.test`) — **hanya di local/testing atau bila `POS_ALLOW_DEMO_SEED=true`** (DemoDataSeeder)
+- Data contoh lengkap (outlet, produk, metode bayar, akun demo `*@posresto.test`) — **hanya di local/testing atau bila `POS_ALLOW_DEMO_SEED=true`** (DemoDataSeeder)
 
 > **Keamanan — wajib dibaca sebelum produksi:**
 > 1. Di `APP_ENV=production`, `DemoDataSeeder` otomatis dilewati — akun demo berkata sandi lemah tidak dibuat.
@@ -103,7 +103,7 @@ Seeder akan menyiapkan:
 >    ```
 >    lalu `php artisan config:cache`. **Wajib dimatikan lagi seusai presentasi:**
 >    `php artisan pos:disable-demo-accounts --force` + `POS_DEMO_MODE=false`.
-> 5. Dalam operasional normal, login akun demo (`*@pos-retail.test`) harus **gagal** di produksi.
+> 5. Dalam operasional normal, login akun demo (`*@posresto.test`) harus **gagal** di produksi.
 
 ---
 
@@ -199,7 +199,7 @@ server {
 Aktifkan site:
 
 ```bash
-ln -s /etc/nginx/sites-available/posretail /etc/nginx/sites-enabled/
+ln -s /etc/nginx/sites-available/posresto /etc/nginx/sites-enabled/
 nginx -t
 systemctl reload nginx
 ```
@@ -223,12 +223,12 @@ Install Supervisor:
 apt install supervisor
 ```
 
-Buat file `/etc/supervisor/conf.d/posretail-worker.conf`:
+Buat file `/etc/supervisor/conf.d/posresto-worker.conf`:
 
 ```ini
-[program:posretail-worker]
+[program:posresto-worker]
 process_name=%(program_name)s_%(process_num)02d
-command=php /var/www/pos-retail/artisan queue:work database --sleep=3 --tries=3 --max-time=3600
+command=php /var/www/posresto/artisan queue:work database --sleep=3 --tries=3 --max-time=3600
 autostart=true
 autorestart=true
 stopasgroup=true
@@ -236,21 +236,21 @@ killasgroup=true
 user=www-data
 numprocs=2
 redirect_stderr=true
-stdout_logfile=/var/www/pos-retail/storage/logs/worker.log
+stdout_logfile=/var/www/posresto/storage/logs/worker.log
 stopwaitsecs=3600
 ```
 
-Buat file `/etc/supervisor/conf.d/posretail-scheduler.conf`:
+Buat file `/etc/supervisor/conf.d/posresto-scheduler.conf`:
 
 ```ini
-[program:posretail-scheduler]
+[program:posresto-scheduler]
 process_name=%(program_name)s
-command=php /var/www/pos-retail/artisan schedule:work
+command=php /var/www/posresto/artisan schedule:work
 autostart=true
 autorestart=true
 user=www-data
 redirect_stderr=true
-stdout_logfile=/var/www/pos-retail/storage/logs/scheduler.log
+stdout_logfile=/var/www/posresto/storage/logs/scheduler.log
 ```
 
 Reload Supervisor:
@@ -258,8 +258,8 @@ Reload Supervisor:
 ```bash
 supervisorctl reread
 supervisorctl update
-supervisorctl start posretail-worker:*
-supervisorctl start posretail-scheduler
+supervisorctl start posresto-worker:*
+supervisorctl start posresto-scheduler
 ```
 
 ---
@@ -295,7 +295,7 @@ Verifikasi endpoint:
 - `GET /pwa/icon-512.png` → Ikon PWA (200)
 - `POST /api/v1/login` → API login endpoint
 - `GET /pos` → POS Kasir (302 ke login bila belum auth)
-- Login akun demo (`*@pos-retail.test`) → **gagal** (kredensial tidak valid)
+- Login akun demo (`*@posresto.test`) → **gagal** (kredensial tidak valid)
 
 ---
 
@@ -435,7 +435,7 @@ Alur update rutin setelah `git push` dari lokal. **Urutannya penting**: clear ca
 ### 13.1 Update standar (VPS + SSH)
 
 ```bash
-cd /var/www/pos-retail
+cd /var/www/posresto
 
 # 0. (Opsional) mode maintenance saat jam sepi
 php artisan down --retry=60
@@ -482,8 +482,8 @@ Catatan:
    - `bootstrap/cache/*.php` (kecuali `packages.php`/`services.php` bila diminta)
 4. Jalankan artisan lewat cron sekali-jalan (lalu hapus cron-nya):
    ```bash
-   /usr/local/bin/php /home/USER/pos-retail/artisan optimize:clear
-   /usr/local/bin/php /home/USER/pos-retail/artisan view:cache
+   /usr/local/bin/php /home/USER/posresto/artisan optimize:clear
+   /usr/local/bin/php /home/USER/posresto/artisan view:cache
    ```
 
 ### 13.3 Khusus PWA
@@ -497,7 +497,7 @@ Catatan:
 ### 13.4 Rollback cepat
 
 ```bash
-cd /var/www/pos-retail
+cd /var/www/posresto
 git log --oneline -5              # cari commit terakhir yang stabil
 git checkout <commit-sha> -- .    # atau: git reset --hard <commit-sha>
 php artisan optimize:clear && php artisan view:cache

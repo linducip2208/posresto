@@ -45,7 +45,7 @@ Aturan:
 
 ## Deploy
 
-- Server: `/var/www/pos-retail`, Nginx + PHP 8.3 FPM + Supervisor.
+- Server: `/var/www/posresto`, Nginx + PHP 8.3 FPM + Supervisor.
 - Panduan update: `DEPLOYMENT.md` bagian 13.
 - Setiap mengubah `public/sw.js`, naikkan `CACHE_NAME`.
 

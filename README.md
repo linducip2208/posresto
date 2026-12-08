@@ -162,11 +162,11 @@ notifikasi memakai `App\Notifications\OperationalAlert`).
 
 | Role | Email | Password | Scope |
 |------|-------|----------|-------|
-| Owner | owner@pos-retail.test | password | Full access, semua outlet |
-| Manager | manager@pos-retail.test | password | Stok, harga, supplier, laporan |
-| Admin | admin@pos-retail.test | password | Master data, customer |
-| Kasir | kasir@pos-retail.test | password | POS transaksi (outlet 1) |
-| Gudang | gudang@pos-retail.test | password | Inventori, stok, transfer |
+| Owner | owner@posresto.test | password | Full access, semua outlet |
+| Manager | manager@posresto.test | password | Stok, harga, supplier, laporan |
+| Admin | admin@posresto.test | password | Master data, customer |
+| Kasir | kasir@posresto.test | password | POS transaksi (outlet 1) |
+| Gudang | gudang@posresto.test | password | Inventori, stok, transfer |
 
 > **Login:** [http://127.0.0.1:8765/login](http://127.0.0.1:8765/login)
 

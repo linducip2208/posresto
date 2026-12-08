@@ -12,14 +12,14 @@
 <div x-data="{
     showPopup: false,
     init() {
-        const dismissed = sessionStorage.getItem('posretail_popup_dismissed');
+        const dismissed = sessionStorage.getItem('posresto_popup_dismissed');
         if (! dismissed) {
             setTimeout(() => this.showPopup = true, 25000);
         }
     },
     dismiss() {
         this.showPopup = false;
-        sessionStorage.setItem('posretail_popup_dismissed', '1');
+        sessionStorage.setItem('posresto_popup_dismissed', '1');
     }
 }">
 

@@ -153,7 +153,7 @@
 <script>
 (function(){
   const TAX = parseFloat(@json($taxPercent)) || 0;
-  const KEY = 'posretail_app_cart';
+  const KEY = 'posresto_app_cart';
   const CATALOG = @json($catalogJson);
   const byId = {};
   CATALOG.forEach(p => { byId[p.id] = p; });

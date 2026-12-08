@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 
 const BASE_URL = 'http://127.0.0.1:8765';
-const ADMIN_EMAIL = 'admin@pos-retail.test';
+const ADMIN_EMAIL = 'admin@posresto.test';
 const ADMIN_PASSWORD = 'password';
 const SCREENSHOT_DIR = path.join(__dirname, '..', 'public', 'marketing', 'screens-mobile');
 

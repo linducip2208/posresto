@@ -32,31 +32,31 @@ class DocsController extends Controller
         return [
             [
                 'role' => 'Owner',
-                'email' => 'owner@pos-retail.test',
+                'email' => 'owner@posresto.test',
                 'password' => 'password',
                 'scope' => 'Akses penuh — semua outlet, semua laporan, pengaturan sistem, approval transaksi',
             ],
             [
                 'role' => 'Manager',
-                'email' => 'manager@pos-retail.test',
+                'email' => 'manager@posresto.test',
                 'password' => 'password',
                 'scope' => 'Kelola data master, laporan, approval transaksi, manajemen tim',
             ],
             [
                 'role' => 'Admin',
-                'email' => 'admin@pos-retail.test',
+                'email' => 'admin@posresto.test',
                 'password' => 'password',
                 'scope' => 'Kelola data master, transaksi, inventori, laporan harian',
             ],
             [
                 'role' => 'Kasir',
-                'email' => 'kasir@pos-retail.test',
+                'email' => 'kasir@posresto.test',
                 'password' => 'password',
                 'scope' => 'Transaksi penjualan, scan barcode, cetak struk, lihat produk & stok',
             ],
             [
                 'role' => 'Gudang',
-                'email' => 'gudang@pos-retail.test',
+                'email' => 'gudang@posresto.test',
                 'password' => 'password',
                 'scope' => 'Kelola stok, stock opname, purchase order, transfer stok, mutasi',
             ],

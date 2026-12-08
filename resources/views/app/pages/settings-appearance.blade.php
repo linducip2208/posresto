@@ -25,7 +25,7 @@
 
                 <div class="alert-strip is-info mb-4">
                     <span class="icon-box icon-sm tone-primary"><i class="bi bi-palette"></i></span>
-                    <div class="flex-grow-1 small"><strong class="text-heading">Preferensi tersimpan di browser ini</strong> (localStorage <code>posretail.theme</code>) — bukan di database, jadi tiap perangkat bisa punya tema sendiri. <a href="/docs">Lihat dokumentasi</a>.</div>
+                    <div class="flex-grow-1 small"><strong class="text-heading">Preferensi tersimpan di browser ini</strong> (localStorage <code>posresto.theme</code>) — bukan di database, jadi tiap perangkat bisa punya tema sendiri. <a href="/docs">Lihat dokumentasi</a>.</div>
                 </div>
 
 
@@ -165,7 +165,7 @@
                                     <span class="icon-box tone-primary"><i class="bi bi-code-slash"></i></span>
                                     <div>
                                         <h3 class="h6 mb-1">For developers</h3>
-                                        <p class="small text-muted mb-2">Preferences are stored under <code>posretail.theme</code> in LocalStorage and applied as <code>data-*</code> attributes on <code>&lt;html&gt;</code>. Design tokens section di bawah (file CSS skin).</p>
+                                        <p class="small text-muted mb-2">Preferences are stored under <code>posresto.theme</code> in LocalStorage and applied as <code>data-*</code> attributes on <code>&lt;html&gt;</code>. Design tokens section di bawah (file CSS skin).</p>
                                         <a class="btn btn-light btn-sm" href="/docs"><i class="bi bi-book"></i>Dokumentasi tampilan</a>
                                     </div>
                                 </div>

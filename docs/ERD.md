@@ -1,4 +1,4 @@
-# Entity Relationship Diagram — POS Retail
+# Entity Relationship Diagram — POS Resto
 
 > **Sistem Point of Sale Retail Multi-Cabang**
 >  

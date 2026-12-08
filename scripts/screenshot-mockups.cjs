@@ -35,7 +35,7 @@ const MOCKUP_HTML = (title, icon, rows, group = 'Master Data') => `<!DOCTYPE htm
 </head>
 <body class="flex h-screen">
   <div class="sidebar w-64 text-white p-4 flex flex-col gap-1">
-    <div class="text-sm font-bold px-3 py-2">POS Retail</div>
+    <div class="text-sm font-bold px-3 py-2">POS Resto</div>
     <div class="text-[10px] uppercase tracking-widest text-gray-500 px-3 pt-4 pb-1">${group}</div>
     <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/10 text-sm font-medium">
       <span>${icon}</span> ${title}

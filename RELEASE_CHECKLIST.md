@@ -21,7 +21,7 @@ Gate §22. Tandai tiap baris PASS/FAIL. **Satu FAIL kritis = NOT READY.**
 - [ ] PIN waiter salah 5x → terkunci + hitung mundur
 - [ ] Shift buka/tutup; kas cocok; cetak struk terbaca
 - [ ] `license:status` valid; `/__pair` hanya untuk instalasi baru
-- [ ] Akun demo nonaktif (`*@pos-retail.test` gagal login); `POS_DEMO_MODE=false`
+- [ ] Akun demo nonaktif (`*@posresto.test` gagal login); `POS_DEMO_MODE=false`
 - [ ] PWA ter-install di HP; QR meja dipindai → menu outlet benar
 - [ ] Backup pertama + restore uji ke DB terpisah (prosedur `BACKUP_RESTORE_GUIDE.md`)
 
