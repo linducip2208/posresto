@@ -20,6 +20,15 @@ if (! function_exists('tillora_pimg')) {
             return $img;
         }
 
-        return str_starts_with($img, 'storage/') ? asset($img) : asset('storage/'.$img);
+        $rel = ltrim($img, '/');
+        if (str_starts_with($rel, 'storage/')) {
+            return asset($rel);
+        }
+        // Foto bawaan tema/seed yang ikut di-commit di public/ (mis. products/<slug>.jpg).
+        if (file_exists(public_path($rel))) {
+            return asset($rel);
+        }
+
+        return asset('storage/'.$rel);
     }
 }

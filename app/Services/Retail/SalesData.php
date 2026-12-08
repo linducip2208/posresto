@@ -232,12 +232,30 @@ class SalesData
         return compact('shifts', 'openShifts');
     }
 
+    protected static function activeOutletId(Request $r): int
+    {
+        // Kasir bekerja pada 1 outlet aktif (hindari menu tampil 2-3x).
+        $user = $r->user();
+        $ids = $user ? $user->getAccessibleOutletIds() : [];
+        $id = (int) $r->input('outlet_id', 0);
+        if ($id && ! in_array($id, $ids, true) && ! ($user && $user->hasPermission('*'))) {
+            abort(403, 'Tidak ada akses ke outlet ini.');
+        }
+
+        return $id ?: (int) ($ids[0] ?? 0);
+    }
+
     public static function posTerminal(Request $r): array
     {
+        $outletId = self::activeOutletId($r);
+        $scope = fn ($q) => $outletId
+            ? $q->where(fn ($w) => $w->whereNull('outlet_id')->orWhere('outlet_id', $outletId))
+            : $q;
         $products = Product::with('category')->where('active', 1)->where('current_stock', '>', 0)
+            ->tap($scope)
             ->orderBy('name')->take(60)->get();
         if ($products->isEmpty()) {
-            $products = Product::with('category')->where('active', 1)->orderBy('name')->take(60)->get();
+            $products = Product::with('category')->where('active', 1)->tap($scope)->orderBy('name')->take(60)->get();
         }
         $categories = Category::orderBy('name')->take(30)->get(['id', 'name']);
         $heldCount = HeldCart::count();
@@ -260,7 +278,9 @@ class SalesData
     public static function posProductSearch(Request $r): array
     {
         $q = trim((string) $r->input('q', ''));
+        $outletId = self::activeOutletId($r);
         $products = Product::with('category')
+            ->when($outletId, fn ($qq) => $qq->where(fn ($w) => $w->whereNull('outlet_id')->orWhere('outlet_id', $outletId)))
             ->when($q !== '', function ($qq) use ($q) {
                 $qq->where(function ($w) use ($q) {
                     $w->where('name', 'like', "%{$q}%")
