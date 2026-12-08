@@ -36,21 +36,38 @@ class MediaService
 
     public const MAX_DIMENSION = 1920;
 
+    /**
+     * Ekstensi kanonis dari MIME terverifikasi (bukan dari nama file client,
+     * yang bisa dipalsukan mis. shell.php dengan isi JPEG).
+     */
+    public const EXT_BY_MIME = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/gif' => 'gif',
+        'image/webp' => 'webp',
+        'application/pdf' => 'pdf',
+        'application/msword' => 'doc',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+        'application/vnd.ms-excel' => 'xls',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
+    ];
+
     public static function store(UploadedFile $file, string $folder = 'general', ?int $userId = null, ?string $alt = null): CmsMedia
     {
         $folder = preg_replace('/[^a-z0-9\-_]/i', '', $folder) ?: 'general';
-        abort_unless(in_array($file->getMimeType(), self::ALLOWED_MIMES, true), 422, 'Tipe file tidak diizinkan.');
+        $mime = (string) $file->getMimeType();
+        abort_unless(in_array($mime, self::ALLOWED_MIMES, true), 422, 'Tipe file tidak diizinkan.');
         abort_if($file->getSize() > self::MAX_SIZE_KB * 1024, 422, 'Ukuran file maksimal 5 MB.');
 
-        $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'bin');
+        $ext = self::EXT_BY_MIME[$mime] ?? 'bin';
         $name = date('Ymd-His').'-'.Str::random(8).'.'.$ext;
         $path = "cms/{$folder}/{$name}";
 
-        return DB::transaction(function () use ($file, $folder, $userId, $alt, $name) {
+        return DB::transaction(function () use ($file, $folder, $userId, $alt, $name, $mime) {
             $stored = Storage::disk('public')->putFileAs("cms/{$folder}", $file, $name);
             $width = $height = null;
 
-            if (str_starts_with((string) $file->getMimeType(), 'image/') && $file->getMimeType() !== 'image/svg+xml') {
+            if (str_starts_with($mime, 'image/') && $mime !== 'image/svg+xml') {
                 [$width, $height] = self::maybeDownscale($stored);
             }
 

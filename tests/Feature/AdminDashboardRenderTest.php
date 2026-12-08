@@ -18,6 +18,11 @@ class AdminDashboardRenderTest extends TestCase
     {
         // active diisi default DB (true); refresh agar atribut ada di model memori.
         $user = User::factory()->create(['role' => 'admin', 'active' => true]);
+        // /app butuh dashboard-access (kasir tidak punya; admin diberi di sini).
+        $role = \App\Models\Role::create(['name' => 'Admin', 'slug' => 'admin', 'description' => 'test']);
+        $perm = \App\Models\Permission::create(['name' => 'dash', 'slug' => 'dashboard-access', 'group' => 'test']);
+        $role->permissions()->attach($perm->id);
+        $user->roles()->attach($role->id);
 
         // /admin sengaja dialihkan ke dashboard retail /app.
         $this->actingAs($user)->get('/admin')->assertRedirect('/app');
@@ -39,8 +44,7 @@ class AdminDashboardRenderTest extends TestCase
             ->assertSee('/app/team/users', false);
 
         $kasir = User::factory()->create(['role' => 'kasir', 'active' => true]);
-        $this->actingAs($kasir)->get('/app')
-            ->assertOk()
-            ->assertDontSee('Panel Admin', false);
+        // Kasir tanpa dashboard-access tidak membuka /app (langsung 403).
+        $this->actingAs($kasir)->get('/app')->assertForbidden();
     }
 }

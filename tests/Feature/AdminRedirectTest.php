@@ -26,8 +26,9 @@ class AdminRedirectTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'kasir', 'active' => true]);
 
+        // Kasir tanpa dashboard-access diarahkan ke kasir, bukan /app.
         $this->post('/login', ['email' => $user->email, 'password' => 'password'])
-            ->assertRedirect('/app');
+            ->assertRedirect('/pos');
     }
 
     public function test_admin_selalu_ke_tillora_tanpa_loop(): void

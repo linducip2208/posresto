@@ -64,8 +64,9 @@ class WebRoutesTest extends TestCase
     public function test_login_mengarahkan_ke_dashboard_tillora(): void
     {
         $user = User::factory()->create(['role' => 'kasir', 'active' => true]);
+        // Kasir tanpa dashboard-access diarahkan ke kasir.
         $this->post('/login', ['email' => $user->email, 'password' => 'password'])
-            ->assertRedirect('/app');
+            ->assertRedirect('/pos');
     }
 
     public function test_logout_tillora(): void

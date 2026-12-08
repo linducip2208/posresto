@@ -135,4 +135,39 @@ class SecurityHardeningTest extends TestCase
         $res->assertOk();
         $this->assertNull($res->json('order_id'));
     }
+
+    // ------------------------------------------------------------------
+    // Dashboard /app hanya untuk role berizin (kasir diarahkan ke /pos)
+    // ------------------------------------------------------------------
+
+    public function test_dashboard_requires_dashboard_access(): void
+    {
+        $kasir = User::factory()->create(['role' => 'kasir', 'active' => true]);
+        $role = \App\Models\Role::create(['name' => 'Kasir', 'slug' => 'kasir', 'description' => 'test']);
+        $perm = \App\Models\Permission::create(['name' => 'pos', 'slug' => 'pos-access', 'group' => 'test']);
+        $role->permissions()->attach($perm->id);
+        $kasir->roles()->attach($role->id);
+
+        $this->actingAs($kasir)->get('/app')->assertForbidden();
+
+        $owner = User::factory()->create(['role' => 'owner', 'active' => true]);
+        $this->actingAs($owner)->get('/app')->assertOk();
+    }
+
+    public function test_login_redirects_by_dashboard_permission(): void
+    {
+        $kasir = User::factory()->create([
+            'role' => 'kasir', 'active' => true,
+            'email' => 'kasir-dash@posresto.test', 'password' => bcrypt('password'),
+        ]);
+        $this->post('/login', ['email' => 'kasir-dash@posresto.test', 'password' => 'password'])
+            ->assertRedirect('/pos');
+
+        $owner = User::factory()->create([
+            'role' => 'owner', 'active' => true,
+            'email' => 'owner-dash@posresto.test', 'password' => bcrypt('password'),
+        ]);
+        $this->post('/login', ['email' => 'owner-dash@posresto.test', 'password' => 'password'])
+            ->assertRedirect('/app');
+    }
 }

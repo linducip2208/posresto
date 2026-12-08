@@ -83,13 +83,8 @@ class RoleMenuTest extends TestCase
             $this->assertStringContainsString($needle, $ownerHtml, "Owner harus melihat: $needle");
         }
 
-        $kasirHtml = $this->actingAs($this->kasir())->get('/app')->content();
-        $this->assertStringContainsString('/app/pos', $kasirHtml);
-        $this->assertStringContainsString('/app/sales-list', $kasirHtml);
-        $this->assertStringNotContainsString('/app/website/brand', $kasirHtml);
-        $this->assertStringNotContainsString('/app/team/users', $kasirHtml);
-        $this->assertStringNotContainsString('/app/reports-overview', $kasirHtml);
-        $this->assertStringNotContainsString('Panel Admin', $kasirHtml);
+        // Kasir tanpa dashboard-access tidak membuka /app sama sekali.
+        $this->actingAs($this->kasir())->get('/app')->assertForbidden();
     }
 
     public function test_halaman_dijaga_per_role(): void

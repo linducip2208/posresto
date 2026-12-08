@@ -30,7 +30,7 @@ Route::get('/docs/api', [ApiDocsController::class, 'index'])->name('docs.api');
 Route::get('/pos', [PosController::class, 'index'])->name('pos')->middleware('auth');
 Route::get('/pos/csrf', [PosController::class, 'csrf'])->name('pos.csrf')->middleware('auth');
 
-Route::get('/barcode/{code}', [BarcodeController::class, 'show'])->name('barcode.image');
+Route::get('/barcode/{code}', [BarcodeController::class, 'show'])->name('barcode.image')->middleware('throttle:60,1');
 
 Route::get('/pos/display', function () {
     $appName = SystemSetting::getAppName();
@@ -286,7 +286,12 @@ Route::get('/tax-invoice/{taxInvoice}/pdf', function (TaxInvoice $taxInvoice) {
 })->name('tax-invoice.pdf')->middleware('auth');
 
 Route::get('/login', function () {
-    return auth()->check() ? redirect('/app') : view('auth.login');
+    if (! auth()->check()) {
+        return view('auth.login');
+    }
+
+    // Kasir tanpa dashboard-access langsung ke kasir, bukan ke /app (403).
+    return redirect(auth()->user()->hasPermission('dashboard-access') ? '/app' : '/pos');
 })->name('login');
 
 Route::post('/login', function (\Illuminate\Http\Request $request) {
@@ -301,6 +306,13 @@ Route::post('/login', function (\Illuminate\Http\Request $request) {
     }
 
     $request->session()->regenerate();
+
+    // Tanpa dashboard-access (mis. kasir) langsung ke kasir.
+    // intended() diabaikan di sini agar tidak memantul ke /app (403).
+    if (! auth()->user()->hasPermission('dashboard-access')) {
+        return redirect('/pos');
+    }
+
     return redirect()->intended('/app');
 })->middleware('throttle:10,1');
 

@@ -57,8 +57,7 @@ class WebsiteAppTest extends TestCase
     {
         $this->actingAs($this->owner())->get('/app')
             ->assertOk()->assertSee('/app/website/brand', false);
-        $this->actingAs($this->kasir())->get('/app')
-            ->assertOk()->assertDontSee('/app/website/brand', false);
+        $this->actingAs($this->kasir())->get('/app')->assertForbidden();
     }
 
     public function test_brand_update(): void
