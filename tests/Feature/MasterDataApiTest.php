@@ -180,10 +180,11 @@ class MasterDataApiTest extends TestCase
             'outlet_id' => $this->outlet->id, 'unit_id' => $unit->id,
         ])->assertStatus(422);
 
-        // Tanpa code/unit kini 422 (bukan 500)
-        $this->postJson('/api/v1/raw-materials', [
+        // Tanpa code/unit: kode dibuat otomatis, unit opsional (kontrak mobile)
+        $auto = $this->postJson('/api/v1/raw-materials', [
             'name' => 'Tanpa Kode', 'outlet_id' => $this->outlet->id,
-        ])->assertStatus(422);
+        ])->assertCreated()->json('data');
+        $this->assertNotEmpty($auto['code']);
 
         $this->actingAs($this->kasir, 'api');
         $this->putJson('/api/v1/raw-materials/'.$created['id'], ['current_stock' => 1])

@@ -89,7 +89,19 @@ class SystemSetting extends Model
     {
         $raw = static::getValue('order_types', '');
         if (empty($raw)) {
-            $types = [['value' => 'walk_in', 'label' => 'Walk-in']];
+            // Default resto-first (sinkron dengan RestaurantStarterSeeder::
+            // mergeOrderTypes): kasir mobile selalu mengirim tipe resto.
+            $types = [
+                ['value' => 'walk_in', 'label' => 'Walk-in'],
+                ['value' => 'dine_in', 'label' => 'Dine-in'],
+                ['value' => 'takeaway', 'label' => 'Takeaway'],
+                ['value' => 'pickup', 'label' => 'Pickup'],
+                ['value' => 'delivery', 'label' => 'Delivery'],
+                ['value' => 'qr', 'label' => 'QR Order'],
+                ['value' => 'counter', 'label' => 'Counter'],
+                ['value' => 'waiter', 'label' => 'Waiter'],
+                ['value' => 'online', 'label' => 'Online'],
+            ];
         } else {
             $decoded = json_decode($raw, true);
             $types = (is_array($decoded) && ! empty($decoded)) ? $decoded : [['value' => 'walk_in', 'label' => 'Walk-in']];
