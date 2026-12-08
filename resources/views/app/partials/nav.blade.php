@@ -15,11 +15,42 @@
                         </li>
                         @if(auth()->user() && auth()->user()->hasAnyPermission(['view-transaksi', 'pos-access', 'view-inventori']))
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-cup-hot"></i><span>Resto</span></a>
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-shop"></i><span>Operasional</span></a>
                             <div class="dropdown-menu mega-menu">
-                                <div class="mega-grid" style="--mega-cols: 2;">
+                                <div class="mega-grid" style="--mega-cols: 4;">
                                 <div class="mega-col">
-                                    <div class="mega-title">Operasional</div>
+                                    <div class="mega-title">Kasir</div>
+                                    <a class="mega-link" href="/app/pos">
+                                        <span class="mega-icon"><i class="bi bi-upc-scan"></i></span>
+                                        <span class="mega-text"><strong>Checkout terminal</strong><span>Sell, scan and take payment</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/pos-product-search">
+                                        <span class="mega-icon"><i class="bi bi-search"></i></span>
+                                        <span class="mega-text"><strong>Product lookup</strong><span>Find items by name or barcode</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/pos-cart">
+                                        <span class="mega-icon"><i class="bi bi-cart3"></i></span>
+                                        <span class="mega-text"><strong>Cart & order</strong><span>Review and edit the active order</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/pos-payment">
+                                        <span class="mega-icon"><i class="bi bi-credit-card-2-front"></i></span>
+                                        <span class="mega-text"><strong>Payment</strong><span>Tender and checkout summary</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/pos-receipt">
+                                        <span class="mega-icon"><i class="bi bi-receipt-cutoff"></i></span>
+                                        <span class="mega-text"><strong>Receipt</strong><span>Preview and print receipts</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/pos-refunds">
+                                        <span class="mega-icon"><i class="bi bi-arrow-return-left"></i></span>
+                                        <span class="mega-text"><strong>Refunds & returns</strong><span>Process returns at the till</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/pos-hold-orders">
+                                        <span class="mega-icon"><i class="bi bi-pause-circle"></i></span>
+                                        <span class="mega-text"><strong>Held orders</strong><span>Suspended and parked sales</span></span>
+                                    </a>
+                                </div>
+                                <div class="mega-col">
+                                    <div class="mega-title">Resto</div>
                                     <a class="mega-link" href="/app/floor-plan">
                                         <span class="mega-icon"><i class="bi bi-grid-1x2"></i></span>
                                         <span class="mega-text"><strong>Floor plan</strong><span>Denah meja & sesi</span></span>
@@ -42,7 +73,7 @@
                                     </a>
                                 </div>
                                 <div class="mega-col">
-                                    <div class="mega-title">Menu & resep</div>
+                                    <div class="mega-title">Dapur & menu</div>
                                     <a class="mega-link" href="/app/menu-modifiers">
                                         <span class="mega-icon"><i class="bi bi-sliders"></i></span>
                                         <span class="mega-text"><strong>Modifier & kombo</strong><span>Varian, topping, paket</span></span>
@@ -50,10 +81,6 @@
                                     <a class="mega-link" href="/app/recipes">
                                         <span class="mega-icon"><i class="bi bi-journal-text"></i></span>
                                         <span class="mega-text"><strong>Resep & food cost</strong><span>Costing & margin</span></span>
-                                    </a>
-                                    <a class="mega-link" href="/app/resto-reports">
-                                        <span class="mega-icon"><i class="bi bi-graph-up"></i></span>
-                                        <span class="mega-text"><strong>Laporan resto</strong><span>Channel, jam, menu</span></span>
                                     </a>
                                     <a class="mega-link" href="/app/ingredient-batches">
                                         <span class="mega-icon"><i class="bi bi-boxes"></i></span>
@@ -68,66 +95,8 @@
                                         <span class="mega-text"><strong>Bahan baku</strong><span>Ingredient & stok</span></span>
                                     </a>
                                 </div>
-                                </div>
-                            </div>
-                        </li>
-                        @endif
-                        @if(auth()->user() && auth()->user()->hasPermission('pos-access'))
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-upc-scan"></i><span>POS</span></a>
-                            <div class="dropdown-menu mega-menu has-feature">
-                                <div class="mega-grid" style="--mega-cols: 2;">
                                 <div class="mega-col">
-                                    <div class="mega-title">Checkout</div>
-                                    <a class="mega-link" href="/app/pos">
-                                        <span class="mega-icon"><i class="bi bi-upc-scan"></i></span>
-                                        <span class="mega-text"><strong>Checkout terminal</strong><span>Sell, scan and take payment</span></span>
-                                    </a>
-                                    <a class="mega-link" href="/app/pos-product-search">
-                                        <span class="mega-icon"><i class="bi bi-search"></i></span>
-                                        <span class="mega-text"><strong>Product lookup</strong><span>Find items by name or barcode</span></span>
-                                    </a>
-                                    <a class="mega-link" href="/app/pos-cart">
-                                        <span class="mega-icon"><i class="bi bi-cart3"></i></span>
-                                        <span class="mega-text"><strong>Cart & order</strong><span>Review and edit the active order</span></span>
-                                    </a>
-                                    <a class="mega-link" href="/app/pos-payment">
-                                        <span class="mega-icon"><i class="bi bi-credit-card-2-front"></i></span>
-                                        <span class="mega-text"><strong>Payment</strong><span>Tender and checkout summary</span></span>
-                                    </a>
-                                </div>
-                                <div class="mega-col">
-                                    <div class="mega-title">After sale</div>
-                                    <a class="mega-link" href="/app/pos-receipt">
-                                        <span class="mega-icon"><i class="bi bi-receipt-cutoff"></i></span>
-                                        <span class="mega-text"><strong>Receipt</strong><span>Preview and print receipts</span></span>
-                                    </a>
-                                    <a class="mega-link" href="/app/pos-refunds">
-                                        <span class="mega-icon"><i class="bi bi-arrow-return-left"></i></span>
-                                        <span class="mega-text"><strong>Refunds & returns</strong><span>Process returns at the till</span></span>
-                                    </a>
-                                    <a class="mega-link" href="/app/pos-hold-orders">
-                                        <span class="mega-icon"><i class="bi bi-pause-circle"></i></span>
-                                        <span class="mega-text"><strong>Held orders</strong><span>Suspended and parked sales</span></span>
-                                    </a>
-                                </div>
-                                <a class="mega-feature" href="/app/pos">
-                                    <span class="mega-feature-icon"><i class="bi bi-lightning-charge"></i></span>
-                                    <span class="mega-feature-title">Open the checkout</span>
-                                    <span class="mega-feature-text">Scan, sell and take payment in seconds. Shortcuts: F2 search, F4 scan, F9 pay.</span>
-                                    <span class="mega-feature-cta">Start selling <i class="bi bi-arrow-right"></i></span>
-                                </a>
-                                </div>
-                            </div>
-                        </li>
-                        @endif
-                        @if(auth()->user() && auth()->user()->hasPermission('view-transaksi'))
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-receipt"></i><span>Sales</span></a>
-                            <div class="dropdown-menu mega-menu">
-                                <div class="mega-grid" style="--mega-cols: 2;">
-                                <div class="mega-col">
-                                    <div class="mega-title">Transactions</div>
+                                    <div class="mega-title">Transaksi</div>
                                     <a class="mega-link" href="/app/sales-list">
                                         <span class="mega-icon"><i class="bi bi-list-ul"></i></span>
                                         <span class="mega-text"><strong>Transactions</strong><span>All sales across stores</span></span>
@@ -140,9 +109,6 @@
                                         <span class="mega-icon"><i class="bi bi-plus-square"></i></span>
                                         <span class="mega-text"><strong>New sales order</strong><span>Create a manual order</span></span>
                                     </a>
-                                </div>
-                                <div class="mega-col">
-                                    <div class="mega-title">Billing</div>
                                     <a class="mega-link" href="/app/sales-returns">
                                         <span class="mega-icon"><i class="bi bi-arrow-counterclockwise"></i></span>
                                         <span class="mega-text"><strong>Returns</strong><span>Return requests and RMAs</span></span>
@@ -155,16 +121,20 @@
                                         <span class="mega-icon"><i class="bi bi-wallet2"></i></span>
                                         <span class="mega-text"><strong>Payments</strong><span>Settlements and statuses</span></span>
                                     </a>
+                                    <a class="mega-link" href="/app/resto-reports">
+                                        <span class="mega-icon"><i class="bi bi-graph-up"></i></span>
+                                        <span class="mega-text"><strong>Laporan resto</strong><span>Channel, jam, menu</span></span>
+                                    </a>
                                 </div>
                                 </div>
                             </div>
                         </li>
                         @endif
-                        @if(auth()->user() && auth()->user()->hasAnyPermission(['view-inventori', 'view-master-data']))
+                        @if(auth()->user() && auth()->user()->hasAnyPermission(['view-inventori', 'view-master-data', 'view-pembelian']))
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-box-seam"></i><span>Catalog</span></a>
-                            <div class="dropdown-menu mega-menu has-feature">
-                                <div class="mega-grid" style="--mega-cols: 3;">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-box-seam"></i><span>Katalog</span></a>
+                            <div class="dropdown-menu mega-menu">
+                                <div class="mega-grid" style="--mega-cols: 4;">
                                 <div class="mega-col">
                                     <div class="mega-title">Products</div>
                                     <a class="mega-link" href="/app/products-list">
@@ -220,7 +190,30 @@
                                     </a>
                                 </div>
                                 <div class="mega-col">
-                                    <div class="mega-title">Master data</div>
+                                    <div class="mega-title">Pembelian</div>
+                                    <a class="mega-link" href="/app/purchase-orders">
+                                        <span class="mega-icon"><i class="bi bi-clipboard-check"></i></span>
+                                        <span class="mega-text"><strong>Purchase orders</strong><span>Open and received POs</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/purchase-order-details">
+                                        <span class="mega-icon"><i class="bi bi-clipboard-data"></i></span>
+                                        <span class="mega-text"><strong>PO details</strong><span>Lines, receiving and payment</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/purchase-create">
+                                        <span class="mega-icon"><i class="bi bi-clipboard-plus"></i></span>
+                                        <span class="mega-text"><strong>Create PO</strong><span>Order stock from suppliers</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/suppliers-list">
+                                        <span class="mega-icon"><i class="bi bi-buildings"></i></span>
+                                        <span class="mega-text"><strong>Supplier directory</strong><span>Vendors and terms</span></span>
+                                    </a>
+                                    <a class="mega-link" href="/app/supplier-details">
+                                        <span class="mega-icon"><i class="bi bi-building"></i></span>
+                                        <span class="mega-text"><strong>Supplier profile</strong><span>History and performance</span></span>
+                                    </a>
+                                </div>
+                                <div class="mega-col">
+                                    <div class="mega-title">Master Data</div>
                                     <a class="mega-link" href="/app/master/categories">
                                         <span class="mega-icon"><i class="bi bi-tags"></i></span>
                                         <span class="mega-text"><strong>Kategori</strong><span>Kelola kategori</span></span>
@@ -236,47 +229,6 @@
                                     <a class="mega-link" href="/app/master/payment-methods">
                                         <span class="mega-icon"><i class="bi bi-credit-card"></i></span>
                                         <span class="mega-text"><strong>Pembayaran</strong><span>Metode bayar</span></span>
-                                    </a>
-                                </div>
-                                <a class="mega-feature" href="/app/low-stock-alerts">
-                                    <span class="mega-feature-icon"><i class="bi bi-exclamation-triangle"></i></span>
-                                    <span class="mega-feature-title">{{ \App\Models\Product::whereColumn('current_stock', '<=', 'min_stock')->count() }} items need reordering</span>
-                                    <span class="mega-feature-text">Low-stock alerts are ready to turn into a purchase order.</span>
-                                    <span class="mega-feature-cta">Review alerts <i class="bi bi-arrow-right"></i></span>
-                                </a>
-                                </div>
-                            </div>
-                        </li>
-                        @endif
-                        @if(auth()->user() && auth()->user()->hasPermission('view-pembelian'))
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-truck"></i><span>Purchasing</span></a>
-                            <div class="dropdown-menu mega-menu">
-                                <div class="mega-grid" style="--mega-cols: 2;">
-                                <div class="mega-col">
-                                    <div class="mega-title">Purchase orders</div>
-                                    <a class="mega-link" href="/app/purchase-orders">
-                                        <span class="mega-icon"><i class="bi bi-clipboard-check"></i></span>
-                                        <span class="mega-text"><strong>Purchase orders</strong><span>Open and received POs</span></span>
-                                    </a>
-                                    <a class="mega-link" href="/app/purchase-order-details">
-                                        <span class="mega-icon"><i class="bi bi-clipboard-data"></i></span>
-                                        <span class="mega-text"><strong>PO details</strong><span>Lines, receiving and payment</span></span>
-                                    </a>
-                                    <a class="mega-link" href="/app/purchase-create">
-                                        <span class="mega-icon"><i class="bi bi-clipboard-plus"></i></span>
-                                        <span class="mega-text"><strong>Create PO</strong><span>Order stock from suppliers</span></span>
-                                    </a>
-                                </div>
-                                <div class="mega-col">
-                                    <div class="mega-title">Suppliers</div>
-                                    <a class="mega-link" href="/app/suppliers-list">
-                                        <span class="mega-icon"><i class="bi bi-buildings"></i></span>
-                                        <span class="mega-text"><strong>Supplier directory</strong><span>Vendors and terms</span></span>
-                                    </a>
-                                    <a class="mega-link" href="/app/supplier-details">
-                                        <span class="mega-icon"><i class="bi bi-building"></i></span>
-                                        <span class="mega-text"><strong>Supplier profile</strong><span>History and performance</span></span>
                                     </a>
                                 </div>
                                 </div>
@@ -346,7 +298,7 @@
                         @endif
                         @if(auth()->user() && auth()->user()->hasPermission('view-laporan'))
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-pie-chart"></i><span>Reports</span></a>
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-pie-chart"></i><span>Laporan</span></a>
                             <div class="dropdown-menu mega-menu mega-sm">
                                 <div class="mega-grid" style="--mega-cols: 2;">
                                 <div class="mega-col">
@@ -363,9 +315,6 @@
                                         <span class="mega-icon"><i class="bi bi-trophy"></i></span>
                                         <span class="mega-text"><strong>Product performance</strong><span>Best sellers and slow movers</span></span>
                                     </a>
-                                </div>
-                                <div class="mega-col">
-                                    <div class="mega-title" aria-hidden="true">&nbsp;</div>
                                     <a class="mega-link" href="/app/inventory-reports">
                                         <span class="mega-icon"><i class="bi bi-clipboard-pulse"></i></span>
                                         <span class="mega-text"><strong>Inventory reports</strong><span>Valuation and turnover</span></span>
@@ -375,26 +324,31 @@
                                         <span class="mega-text"><strong>Profit & margins</strong><span>Gross profit analysis</span></span>
                                     </a>
                                 </div>
+                                <div class="mega-col">
+                                    <div class="mega-title">Keuangan</div>
+                                    <a class="mega-link" href="/app/accounts"><span class="mega-icon"><i class="bi bi-journal-bookmark"></i></span><span class="mega-text"><strong>Akun perkiraan</strong><span>Chart of accounts</span></span></a>
+                                    <a class="mega-link" href="/app/journal-entries"><span class="mega-icon"><i class="bi bi-journal-text"></i></span><span class="mega-text"><strong>Jurnal umum</strong><span>Journal entries</span></span></a>
+                                    <a class="mega-link" href="/app/expenses"><span class="mega-icon"><i class="bi bi-wallet2"></i></span><span class="mega-text"><strong>Pengeluaran</strong><span>Expenses</span></span></a>
+                                    <a class="mega-link" href="/app/budgets"><span class="mega-icon"><i class="bi bi-pie-chart"></i></span><span class="mega-text"><strong>Anggaran</strong><span>Budgets</span></span></a>
+                                    <a class="mega-link" href="/app/company-assets"><span class="mega-icon"><i class="bi bi-building"></i></span><span class="mega-text"><strong>Aset perusahaan</strong><span>Fixed assets</span></span></a>
+                                    <a class="mega-link" href="/app/bank-statements"><span class="mega-icon"><i class="bi bi-bank"></i></span><span class="mega-text"><strong>Rekonsiliasi bank</strong><span>Bank statements</span></span></a>
+                                    <a class="mega-link" href="/app/exchange-rates"><span class="mega-icon"><i class="bi bi-currency-exchange"></i></span><span class="mega-text"><strong>Kurs mata uang</strong><span>Exchange rates</span></span></a>
+                                </div>
                                 </div>
                             </div>
                         </li>
                         @endif
-                        @if(auth()->user() && auth()->user()->hasAnyPermission(['view-marketing', 'view-loyalitas']))
+                        @if(auth()->user() && auth()->user()->hasAnyPermission(['view-marketing', 'view-loyalitas', 'brand-manage', 'view-website']))
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"><i class="bi bi-megaphone"></i><span>Marketing</span></a>
-                            <ul class="dropdown-menu nav-dropdown">
-                                <li class="dd-heading">Promotions</li>
-                                <li><a class="dropdown-item nav-dd-item" href="/app/discounts"><span class="dd-icon"><i class="bi bi-percent"></i></span><span><strong>Discounts</strong><small>Automatic discount rules</small></span></a></li>
-                                <li><a class="dropdown-item nav-dd-item" href="/app/coupons"><span class="dd-icon"><i class="bi bi-ticket-perforated"></i></span><span><strong>Coupons</strong><small>Codes and redemptions</small></span></a></li>
-                                <li><a class="dropdown-item nav-dd-item" href="/app/promotions"><span class="dd-icon"><i class="bi bi-megaphone"></i></span><span><strong>Campaigns</strong><small>Seasonal promotions</small></span></a></li>
-                            </ul>
-                        </li>
-                        @endif
-                        @if(auth()->user() && (auth()->user()->hasPermission('brand-manage') || auth()->user()->hasPermission('view-website')))
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-globe"></i><span>Website</span></a>
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-globe"></i><span>Online</span></a>
                             <div class="dropdown-menu mega-menu">
-                                <div class="mega-grid" style="--mega-cols: 3;">
+                                <div class="mega-grid" style="--mega-cols: 4;">
+                                <div class="mega-col">
+                                    <div class="mega-title">Promosi</div>
+                                    <a class="mega-link" href="/app/discounts"><span class="mega-icon"><i class="bi bi-percent"></i></span><span class="mega-text"><strong>Discounts</strong><span>Automatic discount rules</span></span></a>
+                                    <a class="mega-link" href="/app/coupons"><span class="mega-icon"><i class="bi bi-ticket-perforated"></i></span><span class="mega-text"><strong>Coupons</strong><span>Codes and redemptions</span></span></a>
+                                    <a class="mega-link" href="/app/promotions"><span class="mega-icon"><i class="bi bi-megaphone"></i></span><span class="mega-text"><strong>Campaigns</strong><span>Seasonal promotions</span></span></a>
+                                </div>
                                 <div class="mega-col">
                                     <div class="mega-title">Langkah 1 · Fondasi</div>
                                     <a class="mega-link" href="/app/website"><span class="mega-icon"><i class="bi bi-speedometer2"></i></span><span class="mega-text"><strong>Mulai di sini</strong><span>Dashboard + status website</span></span></a>
@@ -417,58 +371,13 @@
                             </div>
                         </li>
                         @endif
-                        @if(auth()->user() && auth()->user()->hasAnyPermission(['view-transaksi', 'view-finance', 'view-inventori', 'view-pembelian', 'view-master-data', 'view-operasional', 'view-sistem', 'view-integrasi', 'view-loyalitas', 'view-marketing']))
+                        @if(auth()->user() && auth()->user()->hasAnyPermission(['view-transaksi', 'view-finance', 'view-inventori', 'view-pembelian', 'view-master-data', 'view-operasional', 'view-sistem', 'view-integrasi', 'view-loyalitas', 'view-marketing', 'brand-manage', 'view-website', 'license-manage']))
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-tools"></i><span>Tools</span></a>
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-gear"></i><span>Sistem</span></a>
                             <div class="dropdown-menu mega-menu">
-                                <div class="mega-grid" style="--mega-cols: 3;">
+                                <div class="mega-grid" style="--mega-cols: 4;">
                                 <div class="mega-col">
-                                    <div class="mega-title">Penjualan &amp; Kasir</div>
-                                    <a class="mega-link" href="/app/marketplace-orders"><span class="mega-icon"><i class="bi bi-bag"></i></span><span class="mega-text"><strong>Marketplace orders</strong><span>Pesanan marketplace</span></span></a>
-                                    <a class="mega-link" href="/app/installments"><span class="mega-icon"><i class="bi bi-credit-card-2-front"></i></span><span class="mega-text"><strong>Cicilan</strong><span>Penjualan cicilan</span></span></a>
-                                    <a class="mega-link" href="/app/customer-deposits"><span class="mega-icon"><i class="bi bi-piggy-bank"></i></span><span class="mega-text"><strong>Deposit pelanggan</strong><span>Saldo deposit</span></span></a>
-                                    <a class="mega-link" href="/app/attendances"><span class="mega-icon"><i class="bi bi-fingerprint"></i></span><span class="mega-text"><strong>Absensi</strong><span>Kehadiran tim</span></span></a>
-                                </div>
-                                <div class="mega-col">
-                                    <div class="mega-title">Keuangan &amp; Akuntansi</div>
-                                    <a class="mega-link" href="/app/accounts"><span class="mega-icon"><i class="bi bi-journal-bookmark"></i></span><span class="mega-text"><strong>Akun perkiraan</strong><span>Chart of accounts</span></span></a>
-                                    <a class="mega-link" href="/app/journal-entries"><span class="mega-icon"><i class="bi bi-journal-text"></i></span><span class="mega-text"><strong>Jurnal umum</strong><span>Journal entries</span></span></a>
-                                    <a class="mega-link" href="/app/expenses"><span class="mega-icon"><i class="bi bi-wallet2"></i></span><span class="mega-text"><strong>Pengeluaran</strong><span>Expenses</span></span></a>
-                                    <a class="mega-link" href="/app/budgets"><span class="mega-icon"><i class="bi bi-pie-chart"></i></span><span class="mega-text"><strong>Anggaran</strong><span>Budgets</span></span></a>
-                                    <a class="mega-link" href="/app/company-assets"><span class="mega-icon"><i class="bi bi-building"></i></span><span class="mega-text"><strong>Aset perusahaan</strong><span>Fixed assets</span></span></a>
-                                    <a class="mega-link" href="/app/bank-statements"><span class="mega-icon"><i class="bi bi-bank"></i></span><span class="mega-text"><strong>Rekonsiliasi bank</strong><span>Bank statements</span></span></a>
-                                    <a class="mega-link" href="/app/exchange-rates"><span class="mega-icon"><i class="bi bi-currency-exchange"></i></span><span class="mega-text"><strong>Kurs mata uang</strong><span>Exchange rates</span></span></a>
-                                </div>
-                                <div class="mega-col">
-                                    <div class="mega-title">Produksi &amp; Utilitas</div>
-                                    <a class="mega-link" href="/app/consignments"><span class="mega-icon"><i class="bi bi-boxes"></i></span><span class="mega-text"><strong>Konsinyasi</strong><span>Consignment stock</span></span></a>
-                                    <a class="mega-link" href="/app/purchase-requisitions"><span class="mega-icon"><i class="bi bi-clipboard-plus"></i></span><span class="mega-text"><strong>Permintaan pembelian</strong><span>Purchase requests</span></span></a>
-                                    <a class="mega-link" href="/app/supplier-contracts"><span class="mega-icon"><i class="bi bi-file-earmark-text"></i></span><span class="mega-text"><strong>Kontrak supplier</strong><span>Supplier contracts</span></span></a>
-                                    <a class="mega-link" href="/app/supplier-ratings"><span class="mega-icon"><i class="bi bi-star"></i></span><span class="mega-text"><strong>Rating supplier</strong><span>Supplier ratings</span></span></a>
-                                    <a class="mega-link" href="/app/raw-materials"><span class="mega-icon"><i class="bi bi-basket"></i></span><span class="mega-text"><strong>Bahan baku</strong><span>Raw materials</span></span></a>
-                                    <a class="mega-link" href="/app/assembly-orders"><span class="mega-icon"><i class="bi bi-tools"></i></span><span class="mega-text"><strong>Perakitan</strong><span>Assembly orders</span></span></a>
-                                    <a class="mega-link" href="/app/bin-locations"><span class="mega-icon"><i class="bi bi-grid-1x2"></i></span><span class="mega-text"><strong>Lokasi bin</strong><span>Bin locations</span></span></a>
-                                    <a class="mega-link" href="/app/serial-numbers"><span class="mega-icon"><i class="bi bi-upc"></i></span><span class="mega-text"><strong>Nomor seri</strong><span>Serial / IMEI</span></span></a>
-                                    <a class="mega-link" href="/app/unit-conversions"><span class="mega-icon"><i class="bi bi-arrow-left-right"></i></span><span class="mega-text"><strong>Konversi satuan</strong><span>Unit conversions</span></span></a>
-                                    <a class="mega-link" href="/app/providers"><span class="mega-icon"><i class="bi bi-plug"></i></span><span class="mega-text"><strong>Payment gateway</strong><span>Provider config</span></span></a>
-                                    <a class="mega-link" href="/app/cetak-label"><span class="mega-icon"><i class="bi bi-printer"></i></span><span class="mega-text"><strong>Cetak label</strong><span>Barcode labels</span></span></a>
-                                    <a class="mega-link" href="/app/stock-take-mobile"><span class="mega-icon"><i class="bi bi-phone"></i></span><span class="mega-text"><strong>Stok opname HP</strong><span>Mobile stock count</span></span></a>
-                                    <a class="mega-link" href="/app/broadcast-wa"><span class="mega-icon"><i class="bi bi-whatsapp"></i></span><span class="mega-text"><strong>Broadcast WA</strong><span>WhatsApp blast</span></span></a>
-                                    <a class="mega-link" href="/app/notifications"><span class="mega-icon"><i class="bi bi-bell"></i></span><span class="mega-text"><strong>Notifikasi</strong><span>System notifications</span></span></a>
-                                    <a class="mega-link" href="/app/blog-posts"><span class="mega-icon"><i class="bi bi-newspaper"></i></span><span class="mega-text"><strong>Artikel blog</strong><span>Website content</span></span></a>
-                                    <a class="mega-link" href="/app/audit-logs"><span class="mega-icon"><i class="bi bi-shield-check"></i></span><span class="mega-text"><strong>Audit log</strong><span>Activity trail</span></span></a>
-                                </div>
-                                </div>
-                            </div>
-                        </li>
-                        @endif
-                        @if(auth()->user() && auth()->user()->hasAnyPermission(['view-master-data', 'view-sistem', 'brand-manage', 'view-website', 'license-manage']))
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-gear"></i><span>Admin</span></a>
-                            <div class="dropdown-menu mega-menu">
-                                <div class="mega-grid" style="--mega-cols: 3;">
-                                <div class="mega-col">
-                                    <div class="mega-title">Administration</div>
+                                    <div class="mega-title">Administrasi</div>
                                     <a class="mega-link" href="/app/stores-list">
                                         <span class="mega-icon"><i class="bi bi-shop-window"></i></span>
                                         <span class="mega-text"><strong>Stores & branches</strong><span>Locations and hours</span></span>
@@ -481,28 +390,6 @@
                                         <span class="mega-icon"><i class="bi bi-key"></i></span>
                                         <span class="mega-text"><strong>Hak akses role</strong><span>Matriks permission</span></span>
                                     </a>
-                                </div>
-                                <div class="mega-col">
-                                    <div class="mega-title">Master data</div>
-                                    <a class="mega-link" href="/app/master/categories">
-                                        <span class="mega-icon"><i class="bi bi-tags"></i></span>
-                                        <span class="mega-text"><strong>Kategori</strong><span>Kelola kategori</span></span>
-                                    </a>
-                                    <a class="mega-link" href="/app/master/brands">
-                                        <span class="mega-icon"><i class="bi bi-award"></i></span>
-                                        <span class="mega-text"><strong>Brand</strong><span>Kelola brand</span></span>
-                                    </a>
-                                    <a class="mega-link" href="/app/master/units">
-                                        <span class="mega-icon"><i class="bi bi-rulers"></i></span>
-                                        <span class="mega-text"><strong>Satuan</strong><span>Kelola unit</span></span>
-                                    </a>
-                                    <a class="mega-link" href="/app/master/payment-methods">
-                                        <span class="mega-icon"><i class="bi bi-credit-card"></i></span>
-                                        <span class="mega-text"><strong>Pembayaran</strong><span>Metode bayar</span></span>
-                                    </a>
-                                </div>
-                                <div class="mega-col">
-                                    <div class="mega-title">Settings</div>
                                     <a class="mega-link" href="/app/settings-general">
                                         <span class="mega-icon"><i class="bi bi-sliders2"></i></span>
                                         <span class="mega-text"><strong>General settings</strong><span>Business, tax and receipts</span></span>
@@ -516,13 +403,37 @@
                                         <span class="mega-text"><strong>My profile</strong><span>Account and preferences</span></span>
                                     </a>
                                 </div>
+                                <div class="mega-col">
+                                    <div class="mega-title">Penjualan & kas</div>
+                                    <a class="mega-link" href="/app/marketplace-orders"><span class="mega-icon"><i class="bi bi-bag"></i></span><span class="mega-text"><strong>Marketplace orders</strong><span>Pesanan marketplace</span></span></a>
+                                    <a class="mega-link" href="/app/installments"><span class="mega-icon"><i class="bi bi-credit-card-2-front"></i></span><span class="mega-text"><strong>Cicilan</strong><span>Penjualan cicilan</span></span></a>
+                                    <a class="mega-link" href="/app/customer-deposits"><span class="mega-icon"><i class="bi bi-piggy-bank"></i></span><span class="mega-text"><strong>Deposit pelanggan</strong><span>Saldo deposit</span></span></a>
+                                    <a class="mega-link" href="/app/attendances"><span class="mega-icon"><i class="bi bi-fingerprint"></i></span><span class="mega-text"><strong>Absensi</strong><span>Kehadiran tim</span></span></a>
+                                    <a class="mega-link" href="/app/broadcast-wa"><span class="mega-icon"><i class="bi bi-whatsapp"></i></span><span class="mega-text"><strong>Broadcast WA</strong><span>WhatsApp blast</span></span></a>
+                                    <a class="mega-link" href="/app/notifications"><span class="mega-icon"><i class="bi bi-bell"></i></span><span class="mega-text"><strong>Notifikasi</strong><span>System notifications</span></span></a>
+                                    <a class="mega-link" href="/app/cetak-label"><span class="mega-icon"><i class="bi bi-printer"></i></span><span class="mega-text"><strong>Cetak label</strong><span>Barcode labels</span></span></a>
+                                    <a class="mega-link" href="/app/stock-take-mobile"><span class="mega-icon"><i class="bi bi-phone"></i></span><span class="mega-text"><strong>Stok opname HP</strong><span>Mobile stock count</span></span></a>
+                                </div>
+                                <div class="mega-col">
+                                    <div class="mega-title">Produksi & rantai pasok</div>
+                                    <a class="mega-link" href="/app/consignments"><span class="mega-icon"><i class="bi bi-boxes"></i></span><span class="mega-text"><strong>Konsinyasi</strong><span>Consignment stock</span></span></a>
+                                    <a class="mega-link" href="/app/purchase-requisitions"><span class="mega-icon"><i class="bi bi-clipboard-plus"></i></span><span class="mega-text"><strong>Permintaan pembelian</strong><span>Purchase requests</span></span></a>
+                                    <a class="mega-link" href="/app/supplier-contracts"><span class="mega-icon"><i class="bi bi-file-earmark-text"></i></span><span class="mega-text"><strong>Kontrak supplier</strong><span>Supplier contracts</span></span></a>
+                                    <a class="mega-link" href="/app/supplier-ratings"><span class="mega-icon"><i class="bi bi-star"></i></span><span class="mega-text"><strong>Rating supplier</strong><span>Supplier ratings</span></span></a>
+                                    <a class="mega-link" href="/app/raw-materials"><span class="mega-icon"><i class="bi bi-basket"></i></span><span class="mega-text"><strong>Bahan baku</strong><span>Raw materials</span></span></a>
+                                    <a class="mega-link" href="/app/assembly-orders"><span class="mega-icon"><i class="bi bi-tools"></i></span><span class="mega-text"><strong>Perakitan</strong><span>Assembly orders</span></span></a>
+                                    <a class="mega-link" href="/app/bin-locations"><span class="mega-icon"><i class="bi bi-grid-1x2"></i></span><span class="mega-text"><strong>Lokasi bin</strong><span>Bin locations</span></span></a>
+                                    <a class="mega-link" href="/app/serial-numbers"><span class="mega-icon"><i class="bi bi-upc"></i></span><span class="mega-text"><strong>Nomor seri</strong><span>Serial / IMEI</span></span></a>
+                                    <a class="mega-link" href="/app/unit-conversions"><span class="mega-icon"><i class="bi bi-arrow-left-right"></i></span><span class="mega-text"><strong>Konversi satuan</strong><span>Unit conversions</span></span></a>
+                                </div>
+                                <div class="mega-col">
+                                    <div class="mega-title">Integrasi & audit</div>
+                                    <a class="mega-link" href="/app/providers"><span class="mega-icon"><i class="bi bi-plug"></i></span><span class="mega-text"><strong>Payment gateway</strong><span>Provider config</span></span></a>
+                                    <a class="mega-link" href="/app/blog-posts"><span class="mega-icon"><i class="bi bi-newspaper"></i></span><span class="mega-text"><strong>Artikel blog</strong><span>Website content</span></span></a>
+                                    <a class="mega-link" href="/app/audit-logs"><span class="mega-icon"><i class="bi bi-shield-check"></i></span><span class="mega-text"><strong>Audit log</strong><span>Activity trail</span></span></a>
+                                </div>
                                 </div>
                             </div>
-                        </li>
-                        @endif
-                        @if(auth()->user() && (auth()->user()->hasPermission('brand-manage') || auth()->user()->hasPermission('view-website') || auth()->user()->hasPermission('view-sistem')))
-                        <li class="nav-item">
-                            <a class="nav-link" href="/app/master/categories"><i class="bi bi-grid"></i><span>Master Data</span></a>
                         </li>
                         @endif
                     </ul>
