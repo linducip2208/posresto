@@ -49,8 +49,24 @@ class PosController extends Controller
 
     public function products(Request $request): JsonResponse
     {
+        // Kasir bekerja pada 1 outlet aktif; tanpa ini menu tampil 3x
+        // (nama sama di tiap outlet) dan order bisa salah outlet.
+        $user = $request->user();
+        $ids = $user ? $user->getAccessibleOutletIds() : [];
+        $outletId = (int) $request->input('outlet_id', 0);
+        if ($outletId && ! in_array($outletId, $ids, true) && ! $user->hasPermission('*')) {
+            abort(403, 'Tidak ada akses ke outlet ini.');
+        }
+        if (! $outletId) {
+            $outletId = (int) ($ids[0] ?? 0);
+        }
+
         $query = Product::with(['category', 'unit', 'variants'])
             ->where('active', true);
+
+        if ($outletId) {
+            $query->where(fn ($q) => $q->whereNull('outlet_id')->orWhere('outlet_id', $outletId));
+        }
 
         if ($request->search) {
             $query->where(function ($q) use ($request) {

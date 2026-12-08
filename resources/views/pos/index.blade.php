@@ -361,6 +361,12 @@
             ).join('');
 
             let url = `${API}/products?page=${page}&per_page=48`;
+            const outletSel = document.getElementById('outletId');
+            if (outletSel && outletSel.value) url += `&outlet_id=${encodeURIComponent(outletSel.value)}`;
+            if (outletSel && !outletSel.dataset.bound) {
+                outletSel.dataset.bound = '1';
+                outletSel.addEventListener('change', () => loadProducts(1));
+            }
             if (search) url += `&search=${encodeURIComponent(search)}`;
             if (catId) url += `&category_id=${catId}`;
 

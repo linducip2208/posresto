@@ -195,6 +195,7 @@ class RestoOperationalSeeder extends Seeder
                 ['slug' => Str::slug($name) . '-' . $outlet->id, 'sku' => 'MNU-' . $outlet->id . '-' . strtoupper(substr(md5($name), 0, 6)),
                     'barcode' => '8' . random_int(1000000000, 9999999999),
                     'category_id' => $cats[$cat]->id, 'selling_price' => $price,
+                    'image' => 'products/' . Str::slug($name) . '.jpg',
                     'current_stock' => 999, 'active' => true, 'is_menu_item' => true]
             );
             if (! empty($stations[$station])) {

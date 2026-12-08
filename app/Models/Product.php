@@ -191,6 +191,11 @@ class Product extends Model
                 return \Illuminate\Support\Facades\Storage::disk('public')->url($path);
             }
 
+            // Foto bawaan tema/seed yang ikut di-commit di public/ (mis. products/<slug>.jpg).
+            if (file_exists(public_path($path))) {
+                return asset($path);
+            }
+
             // Fallback untuk data lama yang tersimpan di disk privat
             // (FILESYSTEM_DISK=local sebelum perbaikan): coba pindahkan ke public.
             if (\Illuminate\Support\Facades\Storage::disk('local')->exists($path)) {

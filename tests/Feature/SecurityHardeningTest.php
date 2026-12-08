@@ -170,4 +170,35 @@ class SecurityHardeningTest extends TestCase
         $this->post('/login', ['email' => 'owner-dash@posresto.test', 'password' => 'password'])
             ->assertRedirect('/app');
     }
+
+    public function test_pos_products_scoped_to_single_outlet(): void
+    {
+        $a = Outlet::create(['name' => 'A', 'code' => 'PA', 'active' => true]);
+        $b = Outlet::create(['name' => 'B', 'code' => 'PB', 'active' => true]);
+        $kasir = User::factory()->create(['role' => 'kasir', 'active' => true]);
+        $kasir->outlets()->attach([$a->id, $b->id]);
+        Product::create([
+            'name' => 'Menu Sama', 'slug' => 'menu-sama-'.uniqid(), 'sku' => 'SKU'.strtoupper(substr(uniqid(), -6)),
+            'cost_price' => 3000, 'selling_price' => 5000,
+            'current_stock' => 100, 'active' => true, 'outlet_id' => $a->id,
+        ]);
+        Product::create([
+            'name' => 'Menu Sama', 'slug' => 'menu-sama-'.uniqid(), 'sku' => 'SKU'.strtoupper(substr(uniqid(), -6)),
+            'cost_price' => 3000, 'selling_price' => 5000,
+            'current_stock' => 100, 'active' => true, 'outlet_id' => $b->id,
+        ]);
+
+        // Tanpa pilihan → outlet pertama user (tidak dobel).
+        $res = $this->actingAs($kasir)->getJson('/api/pos/products');
+        $res->assertOk()->assertJsonCount(1, 'data');
+
+        // Outlet B eksplisit → hanya menu B.
+        $res = $this->actingAs($kasir)->getJson('/api/pos/products?outlet_id='.$b->id);
+        $res->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.outlet_id', $b->id);
+
+        // Outlet asing → 403.
+        $c = Outlet::create(['name' => 'C', 'code' => 'PC', 'active' => true]);
+        $this->actingAs($kasir)->getJson('/api/pos/products?outlet_id='.$c->id)->assertForbidden();
+    }
 }
