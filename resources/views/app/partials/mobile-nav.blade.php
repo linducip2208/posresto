@@ -48,80 +48,52 @@
                 @if(auth()->user() && auth()->user()->hasAnyPermission(['view-transaksi', 'pos-access', 'view-inventori']))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-resto" aria-expanded="false" aria-controls="mnav-resto">
-                            <span class="dd-icon"><i class="bi bi-cup-hot"></i></span>Resto
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-operasional" aria-expanded="false" aria-controls="mnav-operasional">
+                            <span class="dd-icon"><i class="bi bi-shop"></i></span>Operasional
                         </button>
                     </h2>
-                    <div id="mnav-resto" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
+                    <div id="mnav-operasional" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
                         <div class="accordion-body">
-                            <div class="mega-title">Operasional</div>
+                            <div class="mega-title">Kasir</div>
+                            <a class="mobile-nav-link" href="/app/pos"><i class="bi bi-upc-scan"></i>Checkout terminal</a>
+                            <a class="mobile-nav-link" href="/app/pos-product-search"><i class="bi bi-search"></i>Product lookup</a>
+                            <a class="mobile-nav-link" href="/app/pos-cart"><i class="bi bi-cart3"></i>Cart & order</a>
+                            <a class="mobile-nav-link" href="/app/pos-payment"><i class="bi bi-credit-card-2-front"></i>Payment</a>
+                            <a class="mobile-nav-link" href="/app/pos-receipt"><i class="bi bi-receipt-cutoff"></i>Receipt</a>
+                            <a class="mobile-nav-link" href="/app/pos-refunds"><i class="bi bi-arrow-return-left"></i>Refunds & returns</a>
+                            <a class="mobile-nav-link" href="/app/pos-hold-orders"><i class="bi bi-pause-circle"></i>Held orders</a>
+                            <div class="mega-title">Resto</div>
                             <a class="mobile-nav-link" href="/app/floor-plan"><i class="bi bi-grid-1x2"></i>Floor plan</a>
-                            <a class="mobile-nav-link" href="/app/waiter"><i class="bi bi-person-walking"></i>Waiter</a>
                             <a class="mobile-nav-link" href="/app/kitchen-display"><i class="bi bi-fire"></i>Kitchen display</a>
+                            <a class="mobile-nav-link" href="/app/waiter"><i class="bi bi-person-walking"></i>Waiter</a>
                             <a class="mobile-nav-link" href="/app/reservations"><i class="bi bi-calendar-check"></i>Reservasi & antrean</a>
                             <a class="mobile-nav-link" href="/app/delivery-orders"><i class="bi bi-truck"></i>Delivery</a>
-                            <div class="mega-title">Menu & resep</div>
+                            <div class="mega-title">Dapur & menu</div>
                             <a class="mobile-nav-link" href="/app/menu-modifiers"><i class="bi bi-sliders"></i>Modifier & kombo</a>
                             <a class="mobile-nav-link" href="/app/recipes"><i class="bi bi-journal-text"></i>Resep & food cost</a>
-                            <a class="mobile-nav-link" href="/app/raw-materials"><i class="bi bi-basket"></i>Bahan baku</a>
                             <a class="mobile-nav-link" href="/app/ingredient-batches"><i class="bi bi-boxes"></i>Batch bahan</a>
                             <a class="mobile-nav-link" href="/app/food-wastage"><i class="bi bi-trash"></i>Food waste</a>
+                            <a class="mobile-nav-link" href="/app/raw-materials"><i class="bi bi-basket"></i>Bahan baku</a>
+                            <div class="mega-title">Transaksi</div>
+                            <a class="mobile-nav-link" href="/app/sales-list"><i class="bi bi-list-ul"></i>Transactions</a>
+                            <a class="mobile-nav-link" href="/app/sale-details"><i class="bi bi-file-earmark-text"></i>Sale details</a>
+                            <a class="mobile-nav-link" href="/app/sales-create"><i class="bi bi-plus-square"></i>New sales order</a>
+                            <a class="mobile-nav-link" href="/app/sales-returns"><i class="bi bi-arrow-counterclockwise"></i>Returns</a>
+                            <a class="mobile-nav-link" href="/app/sales-invoices"><i class="bi bi-file-earmark-ruled"></i>Invoices</a>
+                            <a class="mobile-nav-link" href="/app/sales-payments"><i class="bi bi-wallet2"></i>Payments</a>
                             <a class="mobile-nav-link" href="/app/resto-reports"><i class="bi bi-graph-up"></i>Laporan resto</a>
                         </div>
                     </div>
                 </div>
                 @endif
-                @if(auth()->user() && auth()->user()->hasPermission('pos-access'))
+                @if(auth()->user() && auth()->user()->hasAnyPermission(['view-inventori', 'view-master-data', 'view-pembelian']))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-pos" aria-expanded="false" aria-controls="mnav-pos">
-                            <span class="dd-icon"><i class="bi bi-upc-scan"></i></span>POS
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-katalog" aria-expanded="false" aria-controls="mnav-katalog">
+                            <span class="dd-icon"><i class="bi bi-box-seam"></i></span>Katalog
                         </button>
                     </h2>
-                    <div id="mnav-pos" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
-                        <div class="accordion-body">
-                            <div class="mega-title">Checkout</div>
-                            <a class="mobile-nav-link" href="/app/pos"><i class="bi bi-upc-scan"></i>Checkout terminal</a>
-                            <a class="mobile-nav-link" href="/app/pos-product-search"><i class="bi bi-search"></i>Product lookup</a>
-                            <a class="mobile-nav-link" href="/app/pos-cart"><i class="bi bi-cart3"></i>Cart & order</a>
-                            <a class="mobile-nav-link" href="/app/pos-payment"><i class="bi bi-credit-card-2-front"></i>Payment</a>
-                            <div class="mega-title">After sale</div>
-                            <a class="mobile-nav-link" href="/app/pos-receipt"><i class="bi bi-receipt-cutoff"></i>Receipt</a>
-                            <a class="mobile-nav-link" href="/app/pos-refunds"><i class="bi bi-arrow-return-left"></i>Refunds & returns</a>
-                            <a class="mobile-nav-link" href="/app/pos-hold-orders"><i class="bi bi-pause-circle"></i>Held orders</a>
-                        </div>
-                    </div>
-                </div>
-                @endif
-                @if(auth()->user() && auth()->user()->hasPermission('view-transaksi'))
-                <div class="accordion-item">
-                    <h2 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-sales" aria-expanded="false" aria-controls="mnav-sales">
-                            <span class="dd-icon"><i class="bi bi-receipt"></i></span>Sales
-                        </button>
-                    </h2>
-                    <div id="mnav-sales" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
-                        <div class="accordion-body">
-                            <div class="mega-title">Transactions</div>
-                            <a class="mobile-nav-link" href="/app/sales-list"><i class="bi bi-list-ul"></i>Transactions</a>
-                            <a class="mobile-nav-link" href="/app/sale-details"><i class="bi bi-file-earmark-text"></i>Sale details</a>
-                            <a class="mobile-nav-link" href="/app/sales-create"><i class="bi bi-plus-square"></i>New sales order</a>
-                            <div class="mega-title">Billing</div>
-                            <a class="mobile-nav-link" href="/app/sales-returns"><i class="bi bi-arrow-counterclockwise"></i>Returns</a>
-                            <a class="mobile-nav-link" href="/app/sales-invoices"><i class="bi bi-file-earmark-ruled"></i>Invoices</a>
-                            <a class="mobile-nav-link" href="/app/sales-payments"><i class="bi bi-wallet2"></i>Payments</a>
-                        </div>
-                    </div>
-                </div>
-                @endif
-                @if(auth()->user() && auth()->user()->hasAnyPermission(['view-inventori', 'view-master-data']))
-                <div class="accordion-item">
-                    <h2 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-catalog" aria-expanded="false" aria-controls="mnav-catalog">
-                            <span class="dd-icon"><i class="bi bi-box-seam"></i></span>Catalog
-                        </button>
-                    </h2>
-                    <div id="mnav-catalog" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
+                    <div id="mnav-katalog" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
                         <div class="accordion-body">
                             <div class="mega-title">Products</div>
                             <a class="mobile-nav-link" href="/app/products-list"><i class="bi bi-box-seam"></i>All products</a>
@@ -130,11 +102,6 @@
                             <a class="mobile-nav-link" href="/app/product-categories"><i class="bi bi-tags"></i>Categories</a>
                             <a class="mobile-nav-link" href="/app/product-variants"><i class="bi bi-palette"></i>Variants</a>
                             <a class="mobile-nav-link" href="/app/product-pricing"><i class="bi bi-currency-dollar"></i>Pricing</a>
-                            <div class="mega-title">Master data</div>
-                            <a class="mobile-nav-link" href="/app/master/categories"><i class="bi bi-tags"></i>Kategori</a>
-                            <a class="mobile-nav-link" href="/app/master/brands"><i class="bi bi-award"></i>Brand</a>
-                            <a class="mobile-nav-link" href="/app/master/units"><i class="bi bi-rulers"></i>Satuan</a>
-                            <a class="mobile-nav-link" href="/app/master/payment-methods"><i class="bi bi-credit-card"></i>Pembayaran</a>
                             <div class="mega-title">Inventory</div>
                             <a class="mobile-nav-link" href="/app/inventory-overview"><i class="bi bi-boxes"></i>Inventory overview</a>
                             <a class="mobile-nav-link" href="/app/stock-levels"><i class="bi bi-bar-chart-steps"></i>Stock levels</a>
@@ -142,26 +109,17 @@
                             <a class="mobile-nav-link" href="/app/stock-transfers"><i class="bi bi-arrow-left-right"></i>Transfers</a>
                             <a class="mobile-nav-link" href="/app/low-stock-alerts"><i class="bi bi-exclamation-triangle"></i>Low-stock alerts</a>
                             <a class="mobile-nav-link" href="/app/inventory-history"><i class="bi bi-clock-history"></i>Movement history</a>
-                        </div>
-                    </div>
-                </div>
-                @endif
-                @if(auth()->user() && auth()->user()->hasPermission('view-pembelian'))
-                <div class="accordion-item">
-                    <h2 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-purchasing" aria-expanded="false" aria-controls="mnav-purchasing">
-                            <span class="dd-icon"><i class="bi bi-truck"></i></span>Purchasing
-                        </button>
-                    </h2>
-                    <div id="mnav-purchasing" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
-                        <div class="accordion-body">
-                            <div class="mega-title">Purchase orders</div>
+                            <div class="mega-title">Pembelian</div>
                             <a class="mobile-nav-link" href="/app/purchase-orders"><i class="bi bi-clipboard-check"></i>Purchase orders</a>
                             <a class="mobile-nav-link" href="/app/purchase-order-details"><i class="bi bi-clipboard-data"></i>PO details</a>
                             <a class="mobile-nav-link" href="/app/purchase-create"><i class="bi bi-clipboard-plus"></i>Create PO</a>
-                            <div class="mega-title">Suppliers</div>
                             <a class="mobile-nav-link" href="/app/suppliers-list"><i class="bi bi-buildings"></i>Supplier directory</a>
                             <a class="mobile-nav-link" href="/app/supplier-details"><i class="bi bi-building"></i>Supplier profile</a>
+                            <div class="mega-title">Master Data</div>
+                            <a class="mobile-nav-link" href="/app/master/categories"><i class="bi bi-tags"></i>Kategori</a>
+                            <a class="mobile-nav-link" href="/app/master/brands"><i class="bi bi-award"></i>Brand</a>
+                            <a class="mobile-nav-link" href="/app/master/units"><i class="bi bi-rulers"></i>Satuan</a>
+                            <a class="mobile-nav-link" href="/app/master/payment-methods"><i class="bi bi-credit-card"></i>Pembayaran</a>
                         </div>
                     </div>
                 </div>
@@ -195,45 +153,42 @@
                 <div class="accordion-item">
                     <h2 class="accordion-header">
                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-reports" aria-expanded="false" aria-controls="mnav-reports">
-                            <span class="dd-icon"><i class="bi bi-pie-chart"></i></span>Reports
+                            <span class="dd-icon"><i class="bi bi-pie-chart"></i></span>Laporan
                         </button>
                     </h2>
                     <div id="mnav-reports" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
                         <div class="accordion-body">
+                            <div class="mega-title">Analytics</div>
                             <a class="mobile-nav-link" href="/app/reports-overview"><i class="bi bi-pie-chart"></i>Reports overview</a>
                             <a class="mobile-nav-link" href="/app/sales-reports"><i class="bi bi-graph-up"></i>Sales reports</a>
                             <a class="mobile-nav-link" href="/app/product-performance"><i class="bi bi-trophy"></i>Product performance</a>
                             <a class="mobile-nav-link" href="/app/inventory-reports"><i class="bi bi-clipboard-pulse"></i>Inventory reports</a>
                             <a class="mobile-nav-link" href="/app/profit-margins"><i class="bi bi-percent"></i>Profit & margins</a>
+                            <div class="mega-title">Keuangan</div>
+                            <a class="mobile-nav-link" href="/app/accounts"><i class="bi bi-journal-bookmark"></i>Akun perkiraan</a>
+                            <a class="mobile-nav-link" href="/app/journal-entries"><i class="bi bi-journal-text"></i>Jurnal umum</a>
+                            <a class="mobile-nav-link" href="/app/expenses"><i class="bi bi-wallet2"></i>Pengeluaran</a>
+                            <a class="mobile-nav-link" href="/app/budgets"><i class="bi bi-pie-chart"></i>Anggaran</a>
+                            <a class="mobile-nav-link" href="/app/company-assets"><i class="bi bi-building"></i>Aset perusahaan</a>
+                            <a class="mobile-nav-link" href="/app/bank-statements"><i class="bi bi-bank"></i>Rekonsiliasi bank</a>
+                            <a class="mobile-nav-link" href="/app/exchange-rates"><i class="bi bi-currency-exchange"></i>Kurs mata uang</a>
                         </div>
                     </div>
                 </div>
                 @endif
-                @if(auth()->user() && auth()->user()->hasAnyPermission(['view-marketing', 'view-loyalitas']))
+                @if(auth()->user() && auth()->user()->hasAnyPermission(['view-marketing', 'view-loyalitas', 'brand-manage', 'view-website']))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-marketing" aria-expanded="false" aria-controls="mnav-marketing">
-                            <span class="dd-icon"><i class="bi bi-megaphone"></i></span>Marketing
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-online" aria-expanded="false" aria-controls="mnav-online">
+                            <span class="dd-icon"><i class="bi bi-globe"></i></span>Online
                         </button>
                     </h2>
-                    <div id="mnav-marketing" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
+                    <div id="mnav-online" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
                         <div class="accordion-body">
+                            <div class="mega-title">Promosi</div>
                             <a class="mobile-nav-link" href="/app/discounts"><i class="bi bi-percent"></i>Discounts</a>
                             <a class="mobile-nav-link" href="/app/coupons"><i class="bi bi-ticket-perforated"></i>Coupons</a>
                             <a class="mobile-nav-link" href="/app/promotions"><i class="bi bi-megaphone"></i>Campaigns</a>
-                        </div>
-                    </div>
-                </div>
-                @endif
-                @if(auth()->user() && (auth()->user()->hasPermission('brand-manage') || auth()->user()->hasPermission('view-website')))
-                <div class="accordion-item">
-                    <h2 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-website" aria-expanded="false" aria-controls="mnav-website">
-                            <span class="dd-icon"><i class="bi bi-globe"></i></span>Website
-                        </button>
-                    </h2>
-                    <div id="mnav-website" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
-                        <div class="accordion-body">
                             <div class="mega-title">Langkah 1 · Fondasi</div>
                             <a class="mobile-nav-link" href="/app/website"><i class="bi bi-speedometer2"></i>Mulai di sini</a>
                             <a class="mobile-nav-link" href="/app/website/brand"><i class="bi bi-palette"></i>1. Identitas brand</a>
@@ -250,29 +205,32 @@
                     </div>
                 </div>
                 @endif
-                @if(auth()->user() && auth()->user()->hasAnyPermission(['view-transaksi', 'view-finance', 'view-inventori', 'view-pembelian', 'view-master-data', 'view-operasional', 'view-sistem', 'view-integrasi', 'view-loyalitas', 'view-marketing']))
+                @if(auth()->user() && auth()->user()->hasAnyPermission(['view-transaksi', 'view-finance', 'view-inventori', 'view-pembelian', 'view-master-data', 'view-operasional', 'view-sistem', 'view-integrasi', 'view-loyalitas', 'view-marketing', 'brand-manage', 'view-website', 'license-manage']))
                 <div class="accordion-item">
                     <h2 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-tools" aria-expanded="false" aria-controls="mnav-tools">
-                            <span class="dd-icon"><i class="bi bi-tools"></i></span>Tools
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-sistem" aria-expanded="false" aria-controls="mnav-sistem">
+                            <span class="dd-icon"><i class="bi bi-gear"></i></span>Sistem
                         </button>
                     </h2>
-                    <div id="mnav-tools" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
+                    <div id="mnav-sistem" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
                         <div class="accordion-body">
-                            <div class="mega-title">Penjualan &amp; Kasir</div>
+                            <div class="mega-title">Administrasi</div>
+                            <a class="mobile-nav-link" href="/app/stores-list"><i class="bi bi-shop-window"></i>Stores & branches</a>
+                            <a class="mobile-nav-link" href="/app/team/users"><i class="bi bi-person-gear"></i>Users & tim</a>
+                            <a class="mobile-nav-link" href="/app/team/roles"><i class="bi bi-key"></i>Hak akses role</a>
+                            <a class="mobile-nav-link" href="/app/settings-general"><i class="bi bi-sliders2"></i>General settings</a>
+                            <a class="mobile-nav-link" href="/app/settings-appearance"><i class="bi bi-palette2"></i>Appearance</a>
+                            <a class="mobile-nav-link" href="/app/profile"><i class="bi bi-person-circle"></i>My profile</a>
+                            <div class="mega-title">Penjualan & kas</div>
                             <a class="mobile-nav-link" href="/app/marketplace-orders"><i class="bi bi-bag"></i>Marketplace orders</a>
                             <a class="mobile-nav-link" href="/app/installments"><i class="bi bi-credit-card-2-front"></i>Cicilan</a>
                             <a class="mobile-nav-link" href="/app/customer-deposits"><i class="bi bi-piggy-bank"></i>Deposit pelanggan</a>
                             <a class="mobile-nav-link" href="/app/attendances"><i class="bi bi-fingerprint"></i>Absensi</a>
-                            <div class="mega-title">Keuangan &amp; Akuntansi</div>
-                            <a class="mobile-nav-link" href="/app/accounts"><i class="bi bi-journal-bookmark"></i>Akun perkiraan</a>
-                            <a class="mobile-nav-link" href="/app/journal-entries"><i class="bi bi-journal-text"></i>Jurnal umum</a>
-                            <a class="mobile-nav-link" href="/app/expenses"><i class="bi bi-wallet2"></i>Pengeluaran</a>
-                            <a class="mobile-nav-link" href="/app/budgets"><i class="bi bi-pie-chart"></i>Anggaran</a>
-                            <a class="mobile-nav-link" href="/app/company-assets"><i class="bi bi-building"></i>Aset perusahaan</a>
-                            <a class="mobile-nav-link" href="/app/bank-statements"><i class="bi bi-bank"></i>Rekonsiliasi bank</a>
-                            <a class="mobile-nav-link" href="/app/exchange-rates"><i class="bi bi-currency-exchange"></i>Kurs mata uang</a>
-                            <div class="mega-title">Produksi &amp; Utilitas</div>
+                            <a class="mobile-nav-link" href="/app/broadcast-wa"><i class="bi bi-whatsapp"></i>Broadcast WA</a>
+                            <a class="mobile-nav-link" href="/app/notifications"><i class="bi bi-bell"></i>Notifikasi</a>
+                            <a class="mobile-nav-link" href="/app/cetak-label"><i class="bi bi-printer"></i>Cetak label</a>
+                            <a class="mobile-nav-link" href="/app/stock-take-mobile"><i class="bi bi-phone"></i>Stok opname HP</a>
+                            <div class="mega-title">Produksi & audit</div>
                             <a class="mobile-nav-link" href="/app/consignments"><i class="bi bi-boxes"></i>Konsinyasi</a>
                             <a class="mobile-nav-link" href="/app/purchase-requisitions"><i class="bi bi-clipboard-plus"></i>Permintaan pembelian</a>
                             <a class="mobile-nav-link" href="/app/supplier-contracts"><i class="bi bi-file-earmark-text"></i>Kontrak supplier</a>
@@ -283,38 +241,8 @@
                             <a class="mobile-nav-link" href="/app/serial-numbers"><i class="bi bi-upc"></i>Nomor seri</a>
                             <a class="mobile-nav-link" href="/app/unit-conversions"><i class="bi bi-arrow-left-right"></i>Konversi satuan</a>
                             <a class="mobile-nav-link" href="/app/providers"><i class="bi bi-plug"></i>Payment gateway</a>
-                            <a class="mobile-nav-link" href="/app/cetak-label"><i class="bi bi-printer"></i>Cetak label</a>
-                            <a class="mobile-nav-link" href="/app/stock-take-mobile"><i class="bi bi-phone"></i>Stok opname HP</a>
-                            <a class="mobile-nav-link" href="/app/broadcast-wa"><i class="bi bi-whatsapp"></i>Broadcast WA</a>
-                            <a class="mobile-nav-link" href="/app/notifications"><i class="bi bi-bell"></i>Notifikasi</a>
                             <a class="mobile-nav-link" href="/app/blog-posts"><i class="bi bi-newspaper"></i>Artikel blog</a>
                             <a class="mobile-nav-link" href="/app/audit-logs"><i class="bi bi-shield-check"></i>Audit log</a>
-                        </div>
-                    </div>
-                </div>
-                @endif
-                @if(auth()->user() && auth()->user()->hasAnyPermission(['view-master-data', 'view-sistem', 'brand-manage', 'view-website', 'license-manage']))
-                <div class="accordion-item">
-                    <h2 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mnav-admin" aria-expanded="false" aria-controls="mnav-admin">
-                            <span class="dd-icon"><i class="bi bi-gear"></i></span>Admin
-                        </button>
-                    </h2>
-                    <div id="mnav-admin" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
-                        <div class="accordion-body">
-                            <div class="mega-title">Administration</div>
-                            <a class="mobile-nav-link" href="/app/stores-list"><i class="bi bi-shop-window"></i>Stores & branches</a>
-                            <a class="mobile-nav-link" href="/app/team/users"><i class="bi bi-person-gear"></i>Users & tim</a>
-                            <a class="mobile-nav-link" href="/app/team/roles"><i class="bi bi-key"></i>Hak akses role</a>
-                            <div class="mega-title">Settings</div>
-                            <a class="mobile-nav-link" href="/app/settings-general"><i class="bi bi-sliders2"></i>General settings</a>
-                            <a class="mobile-nav-link" href="/app/settings-appearance"><i class="bi bi-palette2"></i>Appearance</a>
-                            <a class="mobile-nav-link" href="/app/profile"><i class="bi bi-person-circle"></i>My profile</a>
-                            <div class="mega-title">Master data</div>
-                            <a class="mobile-nav-link" href="/app/master/categories"><i class="bi bi-tags"></i>Kategori</a>
-                            <a class="mobile-nav-link" href="/app/master/brands"><i class="bi bi-award"></i>Brand</a>
-                            <a class="mobile-nav-link" href="/app/master/units"><i class="bi bi-rulers"></i>Satuan</a>
-                            <a class="mobile-nav-link" href="/app/master/payment-methods"><i class="bi bi-credit-card"></i>Pembayaran</a>
                         </div>
                     </div>
                 </div>
