@@ -39,6 +39,19 @@ tanpa mengubah perilaku web yang sudah berjalan. Semua perubahan aditif.
 - `GET /api/v1/attendances/history` (milik sendiri; owner filter bebas).
 - `GET /api/v1/reports/purchases` (agregat PO per status + top supplier).
 
+## Patch E — gambar (foto produk, logo)
+- Produk: `GET /api/v1/resto/menu` & `GET /api/v1/products` selalu membawa
+  `image_url` ABSOLUT (`https://<domain>/products/<slug>.jpg`,
+  fallback `/storage/...` untuk upload CMS). Jangan pakai field `image`
+  (path relatif) dan JANGAN hardcode path lama (`/assets/posretail/...`
+  sudah dihapus dari repo).
+- `GET /api/v1/brand` → `logo_url`, `secondary_logo_url`, `favicon_url`
+  (absolut) untuk splash/login/header.
+- Aturan tampil: pakai `image_url`; bila null/kosong → placeholder lokal;
+  WAJIB `errorBuilder` (URL rusak tidak boleh jadi blank).
+- HTTPS wajib — Android memblokir `http://` (cleartext).
+- Disarankan cache disk (cached_network_image) + preload halaman kasir.
+
 ## Migrasi
 - `2026_12_08_000001_nullable_raw_material_code_unit.php` (raw SQL; tanpa dbal).
 
