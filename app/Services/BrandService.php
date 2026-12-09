@@ -94,14 +94,16 @@ class BrandService
         return $out;
     }
 
-    /** Public-safe subset for the Flutter brand API (no secrets). */
+    /** Public-safe subset for the Flutter brand API (no secrets). URL absolut agar bisa langsung dipakai aplikasi. */
     public static function toApiArray(): array
     {
+        $abs = fn (?string $u) => $u && ! str_starts_with($u, 'http') ? url($u) : $u;
+
         return [
             'business_name' => (string) self::get('business_name'),
             'legal_name' => (string) (self::get('legal_name') ?? ''),
-            'logo_url' => self::logoUrl(),
-            'favicon_url' => self::faviconUrl(),
+            'logo_url' => $abs(self::logoUrl()),
+            'favicon_url' => $abs(self::faviconUrl()),
             'primary_color' => self::color('primary_color'),
             'secondary_color' => self::color('secondary_color'),
             'accent_color' => self::color('accent_color'),
