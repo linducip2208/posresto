@@ -27,8 +27,8 @@ footer .row{max-width:640px;margin:0 auto}
 <header><h1>{{ $outlet->name }}</h1><p>QR Menu @if($table)&middot; Meja {{ $table->name }}@endif &middot; bayar di kasir</p></header>
 <main>
 @foreach($items as $m)
-<div class="card" data-item="{{ $m->id }}" data-price="{{ $m->selling_price }}" data-name="{{ $m->name }}">
-    <div class="row"><span class="name">{{ $m->name }}</span><span class="price">Rp {{ number_format($m->selling_price,0,',','.') }}</span></div>
+<div class="card" data-item="{{ $m->id }}" data-price="{{ $m->display_price ?? $m->selling_price }}" data-name="{{ $m->name }}">
+    <div class="row"><span class="name">{{ $m->name }}</span><span class="price">Rp {{ number_format($m->display_price ?? $m->selling_price,0,',','.') }}</span></div>
     @foreach($m->modifierGroups as $mg)
     @php $g = $mg->modifierGroup; @endphp
     @if($g && $g->active)

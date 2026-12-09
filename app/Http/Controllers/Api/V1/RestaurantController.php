@@ -50,7 +50,7 @@ class RestaurantController extends Controller
         $outletId = $this->outletOrFail($request, null);
         $channel = (string) $request->get('channel', 'dine_in');
 
-        $items = Product::with(['modifierGroups.modifierGroup.options', 'stations.station', 'channelPrices'])
+        $items = Product::with(['modifierGroups.modifierGroup.options', 'stations.station', 'channelPrices', 'variants'])
             ->where('active', true)
             ->where('is_menu_item', true)
             ->where(function ($q) use ($outletId) {
@@ -58,7 +58,22 @@ class RestaurantController extends Controller
             })
             ->orderBy('name')->take(500)->get()
             ->map(function ($p) use ($channel) {
-                $channelPrice = $p->channelPrices->firstWhere('channel', $channel)?->price;
+                // Resolusi harga SAMA dengan checkout: varian > produk, lalu
+                // harga channel (bila channel bukan walk_in) menimpa keduanya.
+                $priceFor = function ($base, int $variantId = 0) use ($p, $channel) {
+                    $unit = (float) $base;
+                    if ($channel !== 'walk_in') {
+                        $cp = $p->channelPrices->first(
+                            fn ($c) => $c->channel === $channel && (int) $c->product_variant_id === $variantId
+                        )?->price;
+                        if ($cp !== null && (float) $cp > 0) {
+                            $unit = (float) $cp;
+                        }
+                    }
+
+                    return $unit;
+                };
+                $channelPrice = $priceFor($p->selling_price);
                 $modifiers = $p->modifierGroups->map(fn ($m) => [
                     'id' => $m->modifierGroup->id,
                     'name' => $m->modifierGroup->name,
@@ -72,8 +87,14 @@ class RestaurantController extends Controller
 
                 return [
                     'id' => $p->id, 'name' => $p->name,
-                    'price' => $channelPrice !== null ? (float) $channelPrice : (float) $p->selling_price,
+                    'price' => $channelPrice,
                     'base_price' => (float) $p->selling_price,
+                    'stock' => (int) $p->current_stock,
+                    'variants' => $p->variants->where('active', true)->map(fn ($v) => [
+                        'id' => $v->id, 'name' => $v->name,
+                        'price' => $priceFor((float) $v->selling_price > 0 ? $v->selling_price : $p->selling_price, (int) $v->id),
+                        'stock' => (int) $v->current_stock,
+                    ])->values(),
                     'category_id' => $p->category_id, 'image_url' => $p->image_url,
                     'is_sold_out' => (bool) $p->is_sold_out,
                     'preparation_time' => (int) $p->preparation_time,

@@ -33,14 +33,19 @@ class QrMenuController extends Controller
             abort_if(! $table, 404, 'Meja tidak ditemukan.');
         }
 
-        $items = Product::with(['modifierGroups.modifierGroup.options'])
+        $items = Product::with(['modifierGroups.modifierGroup.options', 'channelPrices'])
             ->where('active', true)
             ->where('is_menu_item', true)
             ->where('is_sold_out', false)
             ->where(function ($q) use ($outlet) {
                 $q->whereNull('outlet_id')->orWhere('outlet_id', $outlet->id);
             })
-            ->orderBy('name')->take(300)->get();
+            ->orderBy('name')->take(300)->get()
+            ->each(function ($p) {
+                // Harga tampil = harga yang akan ditagih (channel qr > harga dasar).
+                $p->display_price = $p->channelPrices->firstWhere('channel', 'qr')?->price
+                    ?? $p->selling_price;
+            });
 
         return view('qr.menu', compact('outlet', 'table', 'items'));
     }

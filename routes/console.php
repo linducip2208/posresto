@@ -15,6 +15,7 @@ Schedule::command('pos:backup-database')->dailyAt('02:00')->withoutOverlapping()
 Schedule::command('pos:auto-po')->dailyAt('07:00')->withoutOverlapping()->onOneServer();
 Schedule::command('pos:check-expiry')->dailyAt('06:00')->withoutOverlapping();
 Schedule::command('pos:archive-data')->dailyAt('04:00')->withoutOverlapping()->onOneServer();
+Schedule::command('menu:sync-stock')->dailyAt('05:00')->withoutOverlapping()->onOneServer();
 Schedule::command('pos:cloud-backup')->dailyAt('03:00')->withoutOverlapping()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->dailyAt('01:30')->withoutOverlapping()->onOneServer();
 Schedule::command('seo:indexnow')->dailyAt('02:45')->withoutOverlapping();

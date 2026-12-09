@@ -105,7 +105,174 @@ class RecipeService
             foreach ($order->orderItems as $item) {
                 static::consumeProductQty($order, (int) $item->product_id, (float) $item->quantity, $order->order_number, 0);
             }
+
+            // Stok tampil menu mengikuti sisa bahan (anti angka ngaco di kasir).
+            $seen = [];
+            foreach ($order->orderItems as $item) {
+                $pid = (int) $item->product_id;
+                if (isset($seen[$pid])) {
+                    continue;
+                }
+                $seen[$pid] = true;
+                if ($p = \App\Models\Product::find($pid)) {
+                    static::syncMenuStock($p);
+                }
+            }
         });
+    }
+
+    /**
+     * Porsi maksimal yang bisa dibuat dari stok bahan saat ini (BOM).
+     * Cerminan consumeProductQty: kombo diledakkan, sub-resep diikuti,
+     * item opsional diabaikan, waste dihitung, satuan dikonversi.
+     * Return null bila produk tidak punya resep (stok manual, jangan diubah).
+     */
+    public static function maxServings(\App\Models\Product $product, int $depth = 0, array $visited = []): ?int
+    {
+        if ($depth > 3 || in_array($product->id, $visited, true)) {
+            return 0;
+        }
+
+        if ($product->is_combo) {
+            $combo = \App\Models\MenuCombo::with('items.product')->where('product_id', $product->id)->where('active', true)->first();
+            if ($combo && $combo->items->isNotEmpty()) {
+                $min = null;
+                foreach ($combo->items as $ci) {
+                    if (! $ci->product || (float) $ci->quantity <= 0) {
+                        continue;
+                    }
+                    $s = static::maxServings($ci->product, $depth + 1, [...$visited, $product->id]);
+                    if ($s === null) {
+                        continue;
+                    }
+                    $min = $min === null ? (int) floor($s / (float) $ci->quantity) : min($min, (int) floor($s / (float) $ci->quantity));
+                }
+
+                return $min;
+            }
+
+            return null;
+        }
+
+        $headers = $product->relationLoaded('recipeHeaders')
+            ? $product->recipeHeaders
+            : $product->recipeHeaders()->get();
+        if ($headers->isEmpty()) {
+            return null;
+        }
+
+        $header = $headers->firstWhere('status', 'active') ?? $headers->first();
+        $version = $header->versions()->where('status', 'active')->latest()->first()
+            ?? $header->versions()->latest()->first();
+        if (! $version) {
+            return null;
+        }
+
+        $items = \App\Models\RecipeItem::where(function ($q) use ($version, $header) {
+            $q->where('recipe_version_id', $version->id)
+                ->orWhere(function ($q2) use ($header) {
+                    $q2->whereNull('recipe_version_id')->whereHas('recipeHeader', fn ($qq) => $qq->where('id', $header->id));
+                });
+        })->with('rawMaterial')->get();
+
+        $min = null;
+        foreach ($items as $ri) {
+            if ($ri->is_optional || (float) $ri->quantity <= 0) {
+                continue;
+            }
+            $avail = static::servingsFromItem($product, $ri, $depth, [...$visited, $product->id]);
+            if ($avail === null) {
+                continue;
+            }
+            $min = $min === null ? $avail : min($min, $avail);
+        }
+
+        return $min;
+    }
+
+    /** Porsi dari satu baris BOM (mengikuti sub-resep bila bahan setengah-jadi). */
+    protected static function servingsFromItem(\App\Models\Product $product, \App\Models\RecipeItem $ri, int $depth, array $visited): ?int
+    {
+        $material = $ri->rawMaterial;
+        if ($depth < 3 && $material && $material->is_semi_finished && $material->product_id && ! in_array($material->id, $visited, true)) {
+            $sub = \App\Models\Product::find($material->product_id);
+            if ($sub) {
+                $subHeader = \App\Models\RecipeHeader::where('product_id', $sub->id)->where('status', 'active')->first()
+                    ?? \App\Models\RecipeHeader::where('product_id', $sub->id)->latest()->first();
+                $subVersion = $subHeader?->versions()->where('status', 'active')->latest()->first()
+                    ?? $subHeader?->versions()->latest()->first();
+                if ($subHeader && $subVersion) {
+                    $yield = max((float) $subVersion->yield_quantity, 0.0001);
+                    $s = static::maxServings($sub, $depth + 1, [...$visited, $material->id]);
+                    if ($s !== null) {
+                        return (int) floor($s / $yield);
+                    }
+                }
+            }
+        }
+
+        if (! $material) {
+            return 0;
+        }
+        $need = (float) $ri->quantity * (1 + (float) $ri->waste_percent / 100);
+        if ($need <= 0) {
+            return null;
+        }
+        $need = static::convertQty($ri->unit_id ?? null, $material->unit_id, $need, "cek porsi {$product->name}");
+        $stock = static::effectiveMaterialStock($material, (int) $product->outlet_id);
+
+        return (int) floor($stock / $need);
+    }
+
+    /** Stok bahan yang benar-benar bisa dipakai (batch aktif non-kedaluarsa bila dilacak). */
+    public static function effectiveMaterialStock(\App\Models\RawMaterial $material, int $outletId): float
+    {
+        if ($material->track_batch && $outletId > 0) {
+            return (float) \App\Models\IngredientBatch::where('raw_material_id', $material->id)
+                ->where('outlet_id', $outletId)
+                ->where('status', 'available')
+                ->where('quantity_remaining', '>', 0)
+                ->where(function ($q) {
+                    $q->whereNull('expiry_date')->orWhere('expiry_date', '>=', today());
+                })
+                ->sum('quantity_remaining');
+        }
+
+        return max(0.0, (float) $material->current_stock);
+    }
+
+    /**
+     * Samakan stok tampil menu dengan porsi maksimal dari BOM.
+     * Dipanggil setelah konsumsi/terima/opname bahan. Return null bila
+     * produk tidak beresep (stok manual, tidak disentuh).
+     */
+    public static function syncMenuStock(\App\Models\Product $product): ?int
+    {
+        $s = static::maxServings($product->fresh() ?? $product);
+        if ($s === null) {
+            return null;
+        }
+        $product->current_stock = max(0, $s);
+        $product->saveQuietly();
+
+        return max(0, $s);
+    }
+
+    /** Samakan semua menu beresep di satu outlet (dipakai seeder, command, scheduler). */
+    public static function syncOutletMenus(int $outletId): array
+    {
+        $ok = 0;
+        $none = 0;
+        foreach (\App\Models\Product::where('outlet_id', $outletId)->where('active', true)->get() as $p) {
+            $s = static::syncMenuStock($p);
+            if ($s === null) {
+                $none++;
+            } else {
+                $ok++;
+            }
+        }
+
+        return ['synced' => $ok, 'manual' => $none];
     }
 
     /**

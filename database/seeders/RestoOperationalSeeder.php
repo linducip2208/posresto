@@ -42,6 +42,12 @@ class RestoOperationalSeeder extends Seeder
             $this->seedMenus($outlet, $cats, $materials);
             $this->command?->info("RestoOperationalSeeder: outlet {$outlet->name} selesai.");
         }
+
+        // Stok tampil menu = porsi maksimal dari BOM (bukan angka dummy).
+        foreach (Outlet::where('active', true)->get() as $outlet) {
+            $r = \App\Services\RecipeService::syncOutletMenus((int) $outlet->id);
+            $this->command?->info("RestoOperationalSeeder: stok {$outlet->name}: {$r['synced']} tersinkron.");
+        }
     }
 
     /** Stasiun dapur standar (sama kunci dengan RestaurantStarterSeeder). */
@@ -196,7 +202,7 @@ class RestoOperationalSeeder extends Seeder
                     'barcode' => '8' . random_int(1000000000, 9999999999),
                     'category_id' => $cats[$cat]->id, 'selling_price' => $price,
                     'image' => 'products/' . Str::slug($name) . '.jpg',
-                    'current_stock' => 999, 'active' => true, 'is_menu_item' => true]
+                    'current_stock' => 0, 'active' => true, 'is_menu_item' => true]
             );
             if (! empty($stations[$station])) {
                 MenuItemStation::firstOrCreate(['product_id' => $product->id, 'kitchen_station_id' => $stations[$station]]);
