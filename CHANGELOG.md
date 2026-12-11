@@ -25,6 +25,11 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
   outlet scope untuk 5 model; upgrade Laravel 13.46 + Guzzle 8.7.
 - Retur memakai nilai neto proporsional (diskon/pajak/service), bukan harga
   bruto. Suite 550/550 hijau (2642 assertions).
+- Command `payment-methods:map-accounts` untuk memetakan metode lama ke
+  Kas/Bank/QRIS; log produksi harian (`LOG_STACK=daily`,
+  `LOG_LEVEL=warning`) agar `laravel.log` tidak membengkak.
+- Verifikasi MySQL: 79 tes fitur (POS/refund/split/retur/shift/laporan/QR/
+  webhook/page audit) hijau + 27 tes finansial hijau.
 
 ## [2.32.0] - 2026-12-07
 

@@ -96,6 +96,19 @@ class AuditFixesTest extends TestCase
         $this->assertSame(11500.0, (float) $order->total_amount);
     }
 
+    public function test_command_memetakan_metode_ke_akun_coa(): void
+    {
+        $cash = PaymentMethod::create(['name' => 'Tunai', 'code' => 'CASH', 'type' => 'offline', 'active' => true]);
+        $qris = PaymentMethod::create(['name' => 'QRIS', 'code' => 'QRIS', 'type' => 'qris', 'active' => true]);
+        $transfer = PaymentMethod::create(['name' => 'Transfer Bank', 'code' => 'TRF', 'type' => 'transfer', 'active' => true]);
+
+        $this->artisan('payment-methods:map-accounts')->assertSuccessful();
+
+        $this->assertSame('1-1000', $cash->fresh()->account?->code);
+        $this->assertSame('1-1020', $qris->fresh()->account?->code);
+        $this->assertSame('1-1010', $transfer->fresh()->account?->code);
+    }
+
     public function test_jurnal_pembayaran_memakai_akun_metode(): void
     {
         ['outlet' => $outlet, 'owner' => $owner, 'product' => $product] = $this->ctx();
