@@ -89,10 +89,11 @@ class SplitBillTest extends TestCase
         $this->assertEquals(54000, (float) $parent->total_amount + (float) $child->total_amount);
         $this->assertEquals(54000, (float) Order::where('order_status', 'completed')->sum('total_amount'));
 
-        // Induk tetap lunas (sudah bayar 54000 ≥ 40500), anak pending.
+        // Induk tetap lunas. Anak ikut lunas: pembayaran induk sudah
+        // mencakup seluruh bill, jadi anak tidak boleh ditagih dua kali.
         $this->assertSame('paid', $parent->payment_status);
         $this->assertEquals(0, (float) $parent->remaining_amount);
-        $this->assertSame('pending', $child->payment_status);
+        $this->assertSame('paid', $child->payment_status);
 
         // Stok tidak berubah karena split (sudah dipotong saat checkout).
         $this->assertEquals(6, (int) $product->fresh()->current_stock);

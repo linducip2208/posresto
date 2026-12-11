@@ -77,6 +77,9 @@ class WaiterQrTest extends TestCase
         $this->assertEquals('pending', $order->payment_status);
         $this->assertDatabaseHas('kitchen_tickets', ['order_id' => $order->id]);
 
-        $this->get('/qr/QR1/sukses/'.$order->id)->assertOk();
+        $successUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+            'qr.success', now()->addHour(), ['outlet' => 'QR1', 'order' => $order->id]
+        );
+        $this->get($successUrl)->assertOk();
     }
 }

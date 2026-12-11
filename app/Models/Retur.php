@@ -37,6 +37,32 @@ class Retur extends Model
         });
     }
 
+    /**
+     * Nilai refund untuk sejumlah qty dari satu baris order.
+     * Basis = total yang benar-benar dibayar (tanpa ongkir/tip), dialokasikan
+     * proporsional menurut subtotal net tiap baris. Dengan begitu diskon
+     * header, pajak, dan service charge ikut terproporsi — bukan harga bruto.
+     */
+    public static function refundableAmount(Order $order, OrderItem $item, int $qty): float
+    {
+        $qty = max(1, $qty);
+        $lineQty = max(1, (int) $item->quantity);
+        $allNet = (float) $order->orderItems()->sum('subtotal');
+        if ($allNet <= 0) {
+            return 0.0;
+        }
+
+        $base = max(
+            0,
+            (float) $order->total_amount
+            - (float) ($order->delivery_fee ?? 0)
+            - (float) ($order->tip_amount ?? 0)
+        );
+        $lineShare = $base * ((float) $item->subtotal / $allNet);
+
+        return round($lineShare * min($qty, $lineQty) / $lineQty, 2);
+    }
+
     public static function generateNumber(): string
     {
         $prefix = 'RT-'.now()->format('Ymd').'-';
@@ -197,18 +223,56 @@ class Retur extends Model
 
             JournalService::postSalesReturn($this);
 
-            // Bila refund penuh: order + pembayaran ikut selesai agar
-            // laporan & kas tidak double-count.
             if ($this->order_id) {
                 $refunded = (float) static::where('order_id', $this->order_id)
                     ->where('status', 'completed')->sum('total_amount');
                 $order = Order::whereKey($this->order_id)->lockForUpdate()->first();
-                if ($order && $refunded >= (float) $order->total_amount && (float) $order->total_amount > 0) {
-                    foreach ($order->payments()->whereIn('status', ['success', 'confirmed', 'completed'])->lockForUpdate()->get() as $payment) {
-                        JournalService::reversePaymentReceived($payment);
-                        $payment->update(['status' => 'refunded']);
+
+                if ($order) {
+                    $isFullRefund = $refunded >= (float) $order->total_amount && (float) $order->total_amount > 0;
+                    $payments = $order->payments()
+                        ->whereIn('status', ['success', 'confirmed', 'completed'])
+                        ->with('paymentMethod.account')
+                        ->lockForUpdate()
+                        ->get();
+
+                    // Refund parsial dari order yang sudah dibayar: pindahkan
+                    // kredit AR dari jurnal retur ke akun metode bayar asli
+                    // (Kas/Bank/QRIS). Refund penuh sudah ditangani reversal.
+                    if (! $isFullRefund && $payments->isNotEmpty()) {
+                        JournalService::postReturnSettlement($this, $payments->first());
                     }
-                    $order->update(['payment_status' => 'refunded', 'remaining_amount' => 0, 'order_status' => 'refunded']);
+
+                    // Uang tunai benar-benar keluar dari laci. Sekali per retur.
+                    $cashPayment = $payments->first(fn (Payment $p) => $p->isCash());
+                    if ($cashPayment && (float) $this->total_amount > 0) {
+                        $already = CashDrawerTransaction::where('order_id', $this->order_id)
+                            ->where('type', 'cash_out')
+                            ->where('notes', 'like', '%'.$this->return_number.'%')
+                            ->exists();
+                        if (! $already) {
+                            $activeShift = Shift::where('outlet_id', $this->outlet_id)
+                                ->where('status', 'open')->latest('started_at')->first();
+                            CashDrawerTransaction::create([
+                                'shift_id' => $activeShift?->id,
+                                'order_id' => $this->order_id,
+                                'type' => 'cash_out',
+                                'amount' => (float) $this->total_amount,
+                                'payment_method' => $cashPayment->payment_method_id,
+                                'notes' => 'Refund tunai retur '.$this->return_number,
+                            ]);
+                        }
+                    }
+
+                    // Bila refund penuh: order + pembayaran ikut selesai agar
+                    // laporan & kas tidak double-count.
+                    if ($isFullRefund) {
+                        foreach ($payments as $payment) {
+                            JournalService::reversePaymentReceived($payment);
+                            $payment->update(['status' => 'refunded']);
+                        }
+                        $order->update(['payment_status' => 'refunded', 'remaining_amount' => 0, 'order_status' => 'refunded']);
+                    }
                 }
             }
 

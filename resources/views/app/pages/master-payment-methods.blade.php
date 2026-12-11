@@ -81,6 +81,17 @@
                             @endforeach
                         </select>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label">Akun penerimaan (COA)</label>
+                        <select name="account_id" class="form-select @error('account_id') is-invalid @enderror">
+                            <option value="">Default — Kas (1-1000)</option>
+                            @foreach($accounts as $acc)
+                            <option value="{{ $acc->id }}" {{ (int) old('account_id', $editing?->account_id) === (int) $acc->id ? 'selected' : '' }}>{{ $acc->code }} — {{ $acc->name }}</option>
+                            @endforeach
+                        </select>
+                        <div class="form-text">QRIS/transfer sebaiknya diarahkan ke akun Bank/QRIS Clearing, bukan Kas.</div>
+                        @error('account_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
                     <div class="form-check form-switch mb-3">
                         <input class="form-check-input" type="checkbox" role="switch" id="pmActive" name="active" value="1" {{ old('active', $editing?->active ?? true) ? 'checked' : '' }}>
                         <label class="form-check-label" for="pmActive">Aktif</label>

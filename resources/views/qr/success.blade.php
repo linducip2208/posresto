@@ -18,7 +18,7 @@
 (function(){
 var el=document.getElementById('qrState');
 function poll(){
-    fetch('{{ url('/qr/'.$outlet->code.'/status/'.$order->id) }}',{headers:{'X-Requested-With':'XMLHttpRequest'}})
+    fetch('{{ $statusUrl }}',{headers:{'X-Requested-With':'XMLHttpRequest'}})
     .then(function(r){return r.ok?r.json():null;})
     .then(function(j){
         if(!j)return;

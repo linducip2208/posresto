@@ -30,10 +30,12 @@ class RestoSplitTest extends TestCase
         $table = DiningTable::create(['outlet_id' => $outlet->id, 'dining_area_id' => $area->id, 'name' => 'M1', 'code' => 'M1']);
         $session = TableService::openSession($table, [], $user->id);
 
+        // Service charge kini dari setting server (bukan payload kasir).
+        \App\Models\SystemSetting::setValue('service_charge_percent', '10');
+
         $order = app(CheckoutService::class)->checkout([
             'outlet_id' => $outlet->id, 'order_channel' => 'dine_in',
             'dining_table_id' => $table->id, 'table_session_id' => $session->id,
-            'service_charge_percent' => 10,
             'items' => [['product_id' => $product->id, 'quantity' => 2]],
             'payments' => [['payment_method_id' => $pm->id, 'amount' => 44000]],
         ], $user->id);

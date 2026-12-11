@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\HasOutletScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Payroll extends Model
 {
-    use HasFactory;
+    use HasFactory, HasOutletScope;
 
     protected $fillable = [
         'outlet_id', 'user_id', 'year', 'month', 'workdays', 'present_days',

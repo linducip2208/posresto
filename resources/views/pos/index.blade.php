@@ -173,7 +173,7 @@
                     <div class="flex justify-between"><span>Diskon</span><span id="discount" class="font-mono text-[#d63939]">Rp 0</span></div>
                     <div class="flex justify-between items-center">
                         <span class="flex items-center gap-2">
-                            <input type="checkbox" id="useTax" checked onchange="updateSummary()" class="w-4 h-4 rounded border-gray-300 text-[#4F46E5] focus:ring-[#4F46E5]">
+                            <input type="checkbox" id="useTax" checked onchange="updateSummary()" @disabled(!($canOverridePricing ?? false)) title="{{ ($canOverridePricing ?? false) ? 'Pajak dapat diubah' : 'Pajak ditentukan oleh pengaturan outlet' }}" class="w-4 h-4 rounded border-gray-300 text-[#4F46E5] focus:ring-[#4F46E5] disabled:opacity-60">
                             <span>Pajak (<span id="taxRateLabel">{{ $taxPercent }}</span>%)</span>
                         </span>
                         <span id="tax" class="font-mono">Rp 0</span>

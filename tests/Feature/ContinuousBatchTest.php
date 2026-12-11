@@ -97,12 +97,18 @@ class ContinuousBatchTest extends TestCase
         $res->assertStatus(201);
         $order = \App\Models\Order::where('order_number', $res->json('order_number'))->first();
 
-        $st = $this->getJson('/qr/QRS/status/'.$order->id);
+        $statusUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+            'qr.status', now()->addHour(), ['outlet' => 'QRS', 'order' => $order->id]
+        );
+        $st = $this->getJson($statusUrl);
         $st->assertOk();
         $this->assertEquals('pending', $st->json('payment_status'));
         $this->assertFalse((bool) $st->json('kitchen_ready'));
         $this->assertNotEmpty($st->json('tickets'));
 
-        $this->get('/qr/QRS/sukses/'.$order->id)->assertOk();
+        $successUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+            'qr.success', now()->addHour(), ['outlet' => 'QRS', 'order' => $order->id]
+        );
+        $this->get($successUrl)->assertOk();
     }
 }

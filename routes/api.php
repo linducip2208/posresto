@@ -54,6 +54,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/orders/sync-batch', [OrderController::class, 'syncBatch'])->middleware('throttle:30,1');
         Route::post('/orders/{order}/split', [OrderController::class, 'split'])->middleware('throttle:30,1');
         Route::post('/orders/{order}/pay', [OrderController::class, 'pay'])->middleware('throttle:30,1');
+        Route::post('/orders/{order}/void', [OrderController::class, 'void'])->middleware('throttle:30,1');
 
         // POS P2: refund, shift, deposit
         Route::post('/orders/{order}/refund', [\App\Http\Controllers\Api\V1\PosExtraController::class, 'refund'])->middleware('throttle:30,1');

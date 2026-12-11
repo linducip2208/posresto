@@ -57,9 +57,10 @@ class AdvancedReportService
             ->when($outletId !== null, fn ($q) => static::scopeOutlet($q, 'orders.outlet_id', $outletId))
             ->where('orders.order_status', 'completed')
             ->selectRaw('
-                COALESCE(products.sku, CONCAT("HAPUS-", order_items.product_id)) as sku,
-                COALESCE(products.name, CONCAT("(produk dihapus #", order_items.product_id, ")")) as nama,
-                COALESCE(categories.name, "-") as kategori,
+                products.sku as sku,
+                products.name as nama,
+                categories.name as kategori,
+                order_items.product_id as product_id,
                 SUM(order_items.quantity) as qty,
                 SUM(order_items.subtotal) as omzet,
                 SUM(order_items.quantity * COALESCE(products.cost_price, 0)) as hpp,
@@ -75,7 +76,9 @@ class AdvancedReportService
             $margin = (float) $r->omzet > 0 ? round($laba / (float) $r->omzet * 100, 1) : 0;
 
             return [
-                $r->sku, $r->nama, $r->kategori,
+                $r->sku ?: 'HAPUS-'.$r->product_id,
+                $r->nama ?: '(produk dihapus #'.$r->product_id.')',
+                $r->kategori ?: '-',
                 (int) $r->qty, (float) $r->omzet, (float) $r->hpp,
                 (float) $laba, (float) $margin, (float) $r->jual, (float) $r->beli,
             ];

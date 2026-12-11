@@ -2,11 +2,17 @@
 
 namespace App\Models;
 
+use App\Traits\HasOutletScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MenuAvailability extends Model
 {
+    use HasOutletScope;
+
+    /** Baris outlet_id NULL = berlaku semua outlet. */
+    protected $outletNullable = true;
+
     protected $table = 'menu_availability';
     protected $fillable = ['product_id', 'outlet_id', 'day_of_week', 'start_time', 'end_time', 'available', 'sold_out'];
 

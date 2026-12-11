@@ -12,6 +12,7 @@ use App\Models\SystemSetting;
 use App\Services\CheckoutService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class PosController extends Controller
@@ -31,6 +32,9 @@ class PosController extends Controller
         $outlets = auth()->user()?->accessibleOutlets()?->get();
         $paymentMethods = PaymentMethod::where('active', true)->get();
         $taxPercent = (float) (SystemSetting::getValue('tax_percent', '0'));
+        $user = auth()->user();
+        $canOverridePricing = $user
+            && ($user->hasPermission('*') || $user->hasPermission('edit-sistem'));
         $appName = SystemSetting::getAppName();
         $appLogo = SystemSetting::getLogoUrl();
         $receiptFooter = SystemSetting::getValue('receipt_footer', 'Terima kasih telah berbelanja!');
@@ -44,7 +48,7 @@ class PosController extends Controller
         $orderTypes = SystemSetting::getOrderTypes();
         $categories = Category::where('active', true)->orderBy('name')->get(['id', 'name']);
 
-        return view('pos.index', compact('outlets', 'paymentMethods', 'taxPercent', 'appName', 'appLogo', 'receiptFooter', 'storeAddress', 'storePhone', 'receiptShowLogo', 'receiptShowName', 'receiptShowAddress', 'receiptShowPhone', 'receiptShowFooter', 'orderTypes', 'categories'));
+        return view('pos.index', compact('outlets', 'paymentMethods', 'taxPercent', 'canOverridePricing', 'appName', 'appLogo', 'receiptFooter', 'storeAddress', 'storePhone', 'receiptShowLogo', 'receiptShowName', 'receiptShowAddress', 'receiptShowPhone', 'receiptShowFooter', 'orderTypes', 'categories'));
     }
 
     public function products(Request $request): JsonResponse
@@ -241,6 +245,7 @@ class PosController extends Controller
             'notes' => $request->notes,
             'voucher_code' => $request->voucher_code,
             'use_tax' => $request->boolean('use_tax', true),
+            'require_full_payment' => true,
             'deposit_amount' => (float) ($request->deposit_amount ?? 0),
             'is_installment' => (bool) ($request->is_installment ?? false),
             'installment_period' => $request->installment_period,
@@ -274,6 +279,31 @@ class PosController extends Controller
             'total' => $order->total_amount,
             'change' => $request->paid_amount - $order->total_amount,
         ]);
+    }
+
+    /**
+     * Void seluruh order (bukan per item). Stok, tiket dapur, pembayaran,
+     * deposit, dan jurnal dibalik oleh hook Order::reverseOrderCancel.
+     */
+    public function voidOrder(Request $request, Order $order)
+    {
+        $user = auth()->user();
+        abort_unless($user && in_array((int) $order->outlet_id, $user->getAccessibleOutletIds(), true), 403, 'Tidak ada akses outlet.');
+        abort_unless($user->hasPermission('*') || $user->hasPermission('delete-transaksi'), 403, 'Butuh izin hapus-transaksi.');
+
+        $request->validate(['reason' => 'nullable|string|max:500']);
+        abort_if(in_array($order->order_status, ['cancelled', 'refunded', 'void'], true), 422, 'Order sudah dibatalkan.');
+
+        DB::transaction(function () use ($order, $request) {
+            $locked = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $reason = trim((string) $request->input('reason', ''));
+            $locked->update([
+                'order_status' => 'cancelled',
+                'notes' => trim(((string) $locked->notes).' [VOID]'.($reason !== '' ? ' '.$reason : '')),
+            ]);
+        });
+
+        return back()->with('success', 'Order #'.$order->order_number.' dibatalkan.');
     }
 
     public function validateVoucher(Request $request): JsonResponse

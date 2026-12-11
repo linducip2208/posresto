@@ -12,7 +12,7 @@ class PaymentMethod extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'code', 'type', 'active', 'provider_id', 'is_gateway',
+        'name', 'code', 'type', 'account_id', 'active', 'provider_id', 'is_gateway',
     ];
 
     protected $casts = [
@@ -22,6 +22,12 @@ class PaymentMethod extends Model
     public function provider(): BelongsTo
     {
         return $this->belongsTo(Provider::class);
+    }
+
+    /** Akun COA tujuan penerimaan (Kas/Bank/QRIS Clearing). */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(Account::class);
     }
 
     public function payments(): HasMany

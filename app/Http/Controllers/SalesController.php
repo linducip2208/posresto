@@ -88,7 +88,9 @@ class SalesController extends Controller
                 'quantity' => (int) $i['quantity'],
             ])->all());
 
-            // Harga SELALU dari baris order server (abaikan unit_price client).
+            // Harga SELALU dari server (abaikan unit_price client). Nilai refund
+            // mengikuti porsi yang benar-benar dibayar: diskon, pajak, service
+            // ikut terproporsi — bukan harga bruto.
             $total = 0;
             $priced = [];
             foreach ($data['items'] as $i) {
@@ -97,9 +99,14 @@ class SalesController extends Controller
                 if (! $line) {
                     throw ValidationException::withMessages(['items' => 'Produk #'.$i['product_id'].' tidak ada di order ini.']);
                 }
-                $price = (float) $line->unit_price;
-                $priced[] = ['product_id' => $i['product_id'], 'quantity' => $i['quantity'], 'price' => $price];
-                $total += $price * $i['quantity'];
+                $qty = (int) $i['quantity'];
+                $amount = Retur::refundableAmount($lockedOrder, $line, $qty);
+                $priced[] = [
+                    'product_id' => $i['product_id'],
+                    'quantity' => $qty,
+                    'price' => round($amount / max(1, $qty), 2),
+                ];
+                $total += $amount;
             }
             $retur = Retur::create([
                 'order_id' => $lockedOrder->id,
@@ -120,6 +127,9 @@ class SalesController extends Controller
                     'subtotal' => $i['price'] * $i['quantity'],
                 ]);
             }
+
+            // Samakan total dengan nilai proporsional eksak (anti drift pembulatan).
+            $retur->update(['total_amount' => round($total, 2)]);
 
             return $retur;
         });

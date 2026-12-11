@@ -100,7 +100,7 @@ class Order extends Model
 
         // Batalkan tiket dapur yang belum final agar KDS tidak memproses order batal.
         foreach ($order->kitchenTickets as $ticket) {
-            if (in_array($ticket->status, ['new', 'accepted', 'preparing'], true)) {
+            if (in_array($ticket->status, ['new', 'accepted', 'preparing', 'ready'], true)) {
                 $from = $ticket->status;
                 $ticket->update(['status' => 'cancelled', 'completed_at' => now()]);
                 $ticket->items()->whereNotIn('status', ['served', 'cancelled'])->update(['status' => 'cancelled']);
@@ -145,19 +145,24 @@ class Order extends Model
                 JournalService::reversePaymentReceived($payment);
                 $payment->update(['status' => 'refunded']);
 
-                $activeShift = Shift::where('outlet_id', $order->outlet_id)
-                    ->where('status', 'open')
-                    ->latest('started_at')
-                    ->first();
+                // Hanya uang tunai yang benar-benar keluar dari laci. Refund
+                // QRIS/kartu/transfer diselesaikan lewat jurnal akun masing-masing.
+                if ($payment->isCash()) {
+                    $activeShift = Shift::where('outlet_id', $order->outlet_id)
+                        ->where('status', 'open')
+                        ->latest('started_at')
+                        ->first();
 
-                CashDrawerTransaction::create([
-                    'shift_id' => $activeShift?->id,
-                    'order_id' => $order->id,
-                    'type' => 'cash_out',
-                    'amount' => $payment->amount,
-                    'payment_method' => $payment->payment_method_id,
-                    'notes' => 'Refund pembatalan order #'.$order->order_number,
-                ]);
+                    CashDrawerTransaction::create([
+                        'shift_id' => $activeShift?->id,
+                        'order_id' => $order->id,
+                        'type' => 'cash_out',
+                        // Neto: uang yang benar-benar diterima, bukan nilai bruto.
+                        'amount' => max(0, round((float) $payment->amount - (float) ($payment->change_amount ?? 0), 2)),
+                        'payment_method' => $payment->payment_method_id,
+                        'notes' => 'Refund tunai pembatalan order #'.$order->order_number,
+                    ]);
+                }
             }
         }
 
@@ -172,14 +177,14 @@ class Order extends Model
 
         $order->paymentProofs()->where('status', 'pending')->update([
             'status' => 'rejected',
-            'notes' => DB::raw("COALESCE(notes, '') || ' | Otomatis ditolak — order #{$order->order_number} dibatalkan'"),
+            'notes' => static::appendColumnSql('notes', " | Otomatis ditolak — order #{$order->order_number} dibatalkan"),
         ]);
 
         Delivery::where('order_id', $order->id)
             ->whereIn('status', ['pending', 'packed', 'shipped'])
             ->update([
                 'status' => 'cancelled',
-                'delivery_notes' => DB::raw("COALESCE(delivery_notes, '') || ' | Otomatis dibatalkan — order #{$order->order_number} dicancel'"),
+                'delivery_notes' => static::appendColumnSql('delivery_notes', " | Otomatis dibatalkan — order #{$order->order_number} dicancel"),
             ]);
 
         MarketplaceOrder::where('order_id', $order->id)
@@ -192,6 +197,11 @@ class Order extends Model
                 $giftCard->increment('remaining_balance', $usage->amount_used);
                 if ($giftCard->used_count > 0) {
                     $giftCard->decrement('used_count');
+                }
+                // Saldo kembali → kartu yang tadi hangus karena max_usage
+                // harus bisa dipakai lagi.
+                if ($giftCard->status === 'used' && (float) $giftCard->remaining_balance > 0) {
+                    $giftCard->update(['status' => 'active']);
                 }
             }
         }
@@ -245,6 +255,21 @@ class Order extends Model
         } catch (\Exception $e) {
             \Log::warning('Email notification failed on cancel: '.$e->getMessage());
         }
+    }
+
+    /**
+     * Concat aman lintas driver: MySQL memakai CONCAT(), SQLite memakai ||.
+     * (Di MySQL, || adalah logika OR — bukan concat.)
+     */
+    protected static function appendColumnSql(string $column, string $suffix)
+    {
+        $quoted = DB::connection()->getPdo()->quote($suffix);
+
+        if (DB::connection()->getDriverName() === 'sqlite') {
+            return DB::raw("COALESCE({$column}, '') || {$quoted}");
+        }
+
+        return DB::raw("CONCAT(COALESCE({$column}, ''), {$quoted})");
     }
 
     public function scopeCompleted($query)

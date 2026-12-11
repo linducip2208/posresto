@@ -272,16 +272,33 @@ class JournalService
     }
 
     /**
+     * Akun penerimaan sesuai metode bayar (Kas/Bank/QRIS Clearing).
+     * Fallback ke Kas untuk data lama yang belum punya mapping.
+     */
+    protected static function paymentAccount(Payment $payment): ?Account
+    {
+        $mappedId = $payment->paymentMethod?->account_id;
+        if ($mappedId) {
+            $mapped = Account::find($mappedId);
+            if ($mapped) {
+                return $mapped;
+            }
+        }
+
+        return static::getAccount('1-1000', 'Kas');
+    }
+
+    /**
      * Post journal saat payment diterima.
-     * Debit: Kas (neto setelah kembalian)    Credit: Piutang Usaha
+     * Debit: akun metode bayar (neto setelah kembalian)    Credit: Piutang Usaha
      */
     public static function postPaymentReceived(Payment $payment): ?JournalEntry
     {
-        $cashAccount = static::getAccount('1-1000', 'Kas');
+        $receiptAccount = static::paymentAccount($payment);
         $arAccount = static::getAccount('1-1100', 'Piutang Usaha');
 
-        if (! $cashAccount) {
-            Log::warning('Journal: cash account not found');
+        if (! $receiptAccount) {
+            Log::warning('Journal: receipt account not found');
 
             return null;
         }
@@ -290,7 +307,7 @@ class JournalService
         $net = round((float) $payment->amount - (float) ($payment->change_amount ?? 0), 2);
 
         $items = [];
-        $items[] = ['account_id' => $cashAccount->id, 'debit' => max(0, $net), 'credit' => 0, 'description' => 'Penerimaan pembayaran'];
+        $items[] = ['account_id' => $receiptAccount->id, 'debit' => max(0, $net), 'credit' => 0, 'description' => 'Penerimaan pembayaran'];
 
         if ($arAccount && $net > 0) {
             $items[] = ['account_id' => $arAccount->id, 'debit' => 0, 'credit' => $net, 'description' => 'Pelunasan piutang'];
@@ -310,11 +327,11 @@ class JournalService
      */
     public static function reversePaymentReceived(Payment $payment): ?JournalEntry
     {
-        $cashAccount = static::getAccount('1-1000', 'Kas');
+        $receiptAccount = static::paymentAccount($payment);
         $arAccount = static::getAccount('1-1100', 'Piutang Usaha');
 
-        if (! $cashAccount) {
-            Log::warning('Journal reverse: cash account not found');
+        if (! $receiptAccount) {
+            Log::warning('Journal reverse: receipt account not found');
 
             return null;
         }
@@ -337,7 +354,7 @@ class JournalService
         }
 
         $items = [];
-        $items[] = ['account_id' => $cashAccount->id, 'debit' => 0, 'credit' => $net, 'description' => 'Refund pembayaran'];
+        $items[] = ['account_id' => $receiptAccount->id, 'debit' => 0, 'credit' => $net, 'description' => 'Refund pembayaran'];
 
         if ($arAccount) {
             $items[] = ['account_id' => $arAccount->id, 'debit' => $net, 'credit' => 0, 'description' => 'Kembali piutang'];
@@ -500,6 +517,27 @@ class JournalService
         }
 
         return static::createJournal(now(), $items, 'return', $retur->id, "Retur #{$retur->return_number}");
+    }
+
+    /**
+     * Reklasifikasi refund parsial: jurnal retur mengkredit AR, padahal
+     * pelanggan sudah membayar. Pindahkan kredit ke akun metode bayar asli
+     * (Kas/Bank/QRIS) agar kas & piutang tidak dobel.
+     */
+    public static function postReturnSettlement(Retur $retur, Payment $payment): ?JournalEntry
+    {
+        $arAccount = static::getAccount('1-1100', 'Piutang Usaha');
+        $receiptAccount = static::paymentAccount($payment);
+        $amount = round((float) $retur->total_amount, 2);
+
+        if (! $arAccount || ! $receiptAccount || $amount <= 0) {
+            return null;
+        }
+
+        return static::createJournal(now(), [
+            ['account_id' => $arAccount->id, 'debit' => $amount, 'credit' => 0, 'description' => 'Reklasifikasi refund retur'],
+            ['account_id' => $receiptAccount->id, 'debit' => 0, 'credit' => $amount, 'description' => 'Refund via '.$receiptAccount->name],
+        ], 'return_settlement', $retur->id, "Refund retur #{$retur->return_number}");
     }
 
     /**
@@ -706,6 +744,8 @@ class JournalService
         $accounts = [
             // Aset (1-)
             ['1-1000', 'Kas', 'asset'],
+            ['1-1010', 'Bank', 'asset'],
+            ['1-1020', 'QRIS Clearing', 'asset'],
             ['1-1100', 'Piutang Usaha', 'asset'],
             ['1-1200', 'Piutang Karyawan', 'asset'],
             ['1-1300', 'Persediaan', 'asset'],

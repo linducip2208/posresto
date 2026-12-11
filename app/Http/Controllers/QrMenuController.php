@@ -126,23 +126,35 @@ class QrMenuController extends Controller
         ], $staff->id);
 
         return response()->json([
-            'redirect' => url('/qr/'.$outlet->code.'/sukses/'.$order->id),
+            'redirect' => \Illuminate\Support\Facades\URL::temporarySignedRoute(
+                'qr.success',
+                now()->addHours(6),
+                ['outlet' => $outlet->code, 'order' => $order->id]
+            ),
             'order_number' => $order->order_number,
             'total' => (float) $order->total_amount,
         ], 201);
     }
 
-    public function success(string $outletCode, int $orderId)
+    public function success(\Illuminate\Http\Request $request, string $outletCode, int $orderId)
     {
+        abort_unless($request->hasValidSignature(), 403, 'Tautan tidak valid atau kedaluwarsa.');
         $outlet = $this->resolveOutlet($outletCode);
         $order = \App\Models\Order::where('id', $orderId)->where('outlet_id', $outlet->id)->first();
         abort_if(! $order, 404);
 
-        return view('qr.success', compact('outlet', 'order'));
+        $statusUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+            'qr.status',
+            now()->addHours(6),
+            ['outlet' => $outlet->code, 'order' => $order->id]
+        );
+
+        return view('qr.success', compact('outlet', 'order', 'statusUrl'));
     }
 
-    public function status(string $outletCode, int $orderId)
+    public function status(\Illuminate\Http\Request $request, string $outletCode, int $orderId)
     {
+        abort_unless($request->hasValidSignature(), 403, 'Tautan tidak valid atau kedaluwarsa.');
         $outlet = $this->resolveOutlet($outletCode);
         $order = \App\Models\Order::with('kitchenTickets')->where('id', $orderId)->where('outlet_id', $outlet->id)->first();
         abort_if(! $order, 404);

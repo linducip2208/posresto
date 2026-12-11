@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Account;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\PaymentMethod;
@@ -222,6 +223,7 @@ class MasterDataController extends Controller
                 ->paginate(20)->withQueryString(),
             'editing' => $request->edit ? PaymentMethod::findOrFail($request->edit) : null,
             'types' => ['offline' => 'Offline (tunai/debit)', 'qris' => 'QRIS', 'ewallet' => 'E-Wallet', 'transfer' => 'Transfer bank', 'gateway' => 'Payment gateway'],
+            'accounts' => Account::where('active', true)->orderBy('code')->get(['id', 'code', 'name']),
         ]);
     }
 
@@ -233,6 +235,7 @@ class MasterDataController extends Controller
             'name' => 'required|string|max:255',
             'code' => 'required|string|max:50|unique:payment_methods,code',
             'type' => 'required|in:offline,qris,ewallet,transfer,gateway',
+            'account_id' => 'nullable|integer|exists:accounts,id',
             'active' => 'nullable|boolean',
         ]);
         PaymentMethod::create($data + ['active' => $request->boolean('active', true)]);
@@ -248,6 +251,7 @@ class MasterDataController extends Controller
             'name' => 'required|string|max:255',
             'code' => 'required|string|max:50|unique:payment_methods,code,' . $method->id,
             'type' => 'required|in:offline,qris,ewallet,transfer,gateway',
+            'account_id' => 'nullable|integer|exists:accounts,id',
             'active' => 'nullable|boolean',
         ]);
         $method->update($data + ['active' => $request->boolean('active')]);

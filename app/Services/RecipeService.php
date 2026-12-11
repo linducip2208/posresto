@@ -421,7 +421,11 @@ class RecipeService
                     ->where(function ($q) {
                         $q->whereNull('expiry_date')->orWhere('expiry_date', '>=', today());
                     })
-                    ->orderByRaw('COALESCE(expiry_date, DATE_ADD(CURDATE(), INTERVAL 10 YEAR)) ASC')
+                    ->orderByRaw(
+                        DB::connection()->getDriverName() === 'sqlite'
+                            ? "COALESCE(expiry_date, date('now', '+10 years')) ASC"
+                            : 'COALESCE(expiry_date, DATE_ADD(CURDATE(), INTERVAL 10 YEAR)) ASC'
+                    )
                     ->orderBy('received_date')
                     ->lockForUpdate()
                     ->get();

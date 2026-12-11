@@ -145,7 +145,7 @@ class OrderController extends Controller
                 'order_notes' => $this->composeOrderNotes($request),
                 'notes' => $request->notes,
                 'voucher_code' => $request->voucher_code ?? null,
-                'use_tax' => false, // API mobile: pajak dihitung di server via setting jika diperlukan
+                // Pajak selalu mengikuti setting outlet di server (bukan payload).
                 'deposit_amount' => (float) ($request->deposit_amount ?? 0),
                 'is_installment' => (bool) ($request->is_installment ?? false),
                 'installment_period' => $request->installment_period,
@@ -418,7 +418,6 @@ class OrderController extends Controller
                     'tip_amount' => (float) ($entry['tip_amount'] ?? 0),
                     'order_notes' => $this->composeOrderNotes($entryReq),
                     'notes' => $entry['notes'] ?? null,
-                    'use_tax' => false,
                 ], (int) $user->id);
                 $results[] = ['client_uuid' => $uuid, 'status' => 'created', 'order_number' => $order->order_number, 'id' => $order->id];
             } catch (ValidationException $e) {
@@ -576,6 +575,44 @@ class OrderController extends Controller
         });
 
         return response()->json(['data' => $this->formatOrder($order->load(['orderItems.product', 'payments']))]);
+    }
+
+    /**
+     * Void / batalkan seluruh order. Stok, tiket dapur, pembayaran, deposit,
+     * dan jurnal dibalik oleh Order::reverseOrderCancel (hook updated).
+     */
+    public function void(Request $request, Order $order): JsonResponse
+    {
+        if ($denied = $this->ensurePosAbility($request)) {
+            return $denied;
+        }
+
+        $user = $request->user();
+        if (! $user->hasPermission('*') && ! in_array((int) $order->outlet_id, $user->getAccessibleOutletIds(), true)) {
+            return response()->json(['message' => 'Tidak ada akses.'], 403);
+        }
+        if (! $user->hasPermission('*') && ! $user->hasPermission('delete-transaksi')) {
+            return response()->json(['message' => 'Butuh izin hapus-transaksi untuk void order.'], 403);
+        }
+        if (in_array($order->order_status, ['cancelled', 'refunded', 'void'], true)) {
+            return response()->json(['message' => 'Order sudah dibatalkan.'], 422);
+        }
+
+        $reason = trim((string) $request->input('reason', ''));
+        $order = \Illuminate\Support\Facades\DB::transaction(function () use ($order, $reason) {
+            $locked = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $locked->update([
+                'order_status' => 'cancelled',
+                'notes' => trim(((string) $locked->notes).' [VOID]'.($reason !== '' ? ' '.$reason : '')),
+            ]);
+
+            return $locked->fresh();
+        });
+
+        return response()->json([
+            'message' => 'Order dibatalkan.',
+            'data' => $this->formatOrder($order->load(['orderItems.product', 'payments'])),
+        ]);
     }
 
     private function formatOrder(Order $order): array

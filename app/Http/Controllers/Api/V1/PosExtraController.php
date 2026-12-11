@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Models\CashDrawerTransaction;
 use App\Models\Customer;
 use App\Models\CustomerDeposit;
 use App\Models\Order;
@@ -64,34 +63,30 @@ class PosExtraController extends Controller
                 'status' => 'pending',
             ]);
 
+            $refundTotal = 0.0;
             foreach ($request->items as $row) {
                 $item = $map->get($row['order_item_id']);
-                if (! $item || (int) $row['quantity'] < 1 || (int) $row['quantity'] > $item->quantity) {
+                $qty = (int) $row['quantity'];
+                if (! $item || $qty < 1 || $qty > $item->quantity) {
                     throw ValidationException::withMessages(['items' => 'Qty refund tidak valid.']);
                 }
+                $amount = Retur::refundableAmount($order, $item, $qty);
+                $refundTotal += $amount;
                 ReturnItem::create([
                     'return_id' => $r->id,
                     'product_id' => $item->product_id,
                     'product_variant_id' => $item->product_variant_id,
                     'order_item_id' => $item->id,
-                    'quantity' => (int) $row['quantity'],
-                    'unit_price' => $item->unit_price,
+                    'quantity' => $qty,
+                    'unit_price' => round($amount / max(1, $qty), 2),
                 ]);
             }
 
-            $r->update(['status' => 'completed']); // trigger applyReturn (restore stok + movement)
+            // Total eksak (anti drift pembulatan), lalu applyReturn menangani
+            // stok, jurnal, dan cash-out tunai sekali.
+            $r->update(['total_amount' => round($refundTotal, 2)]);
+            $r->update(['status' => 'completed']);
             $r->refresh();
-
-            // Tandai payment refund proporsional (sederhana: catat cash_out shift)
-            $activeShift = Shift::where('outlet_id', $order->outlet_id)->where('status', 'open')->latest('started_at')->first();
-            CashDrawerTransaction::create([
-                'shift_id' => $activeShift?->id,
-                'order_id' => $order->id,
-                'type' => 'cash_out',
-                'amount' => $r->total_amount,
-                'payment_method' => null,
-                'notes' => 'Refund parsial '.$r->return_number,
-            ]);
 
             return $r;
         });
@@ -158,7 +153,22 @@ class PosExtraController extends Controller
             // Kembalian tunai sudah keluar laci lagi → kurangi.
             $orderCash = (float) Payment::whereHas('order', fn ($q) => $q->where('outlet_id', $locked->outlet_id)
                 ->whereBetween('created_at', [$locked->started_at, now()]))
-                ->whereHas('paymentMethod', fn ($q) => $q->where('type', 'offline'))
+                // Hanya tunai yang masuk laci. Debit/kartu bertipe 'offline'
+                // tidak boleh ikut; mapping akun Kas (1-1000) jadi acuan utama.
+                ->whereHas('paymentMethod', function ($q) {
+                    $q->where(function ($w) {
+                        $w->whereHas('account', fn ($a) => $a->where('code', '1-1000'))
+                            ->orWhere(function ($x) {
+                                $x->whereNull('account_id')
+                                    ->where(function ($y) {
+                                        $y->where('code', 'like', '%CASH%')
+                                            ->orWhere('code', 'like', '%TUNAI%')
+                                            ->orWhere('name', 'like', '%tunai%')
+                                            ->orWhere('name', 'like', '%cash%');
+                                    });
+                            });
+                    });
+                })
                 ->selectRaw('COALESCE(SUM(amount),0) - COALESCE(SUM(change_amount),0) as net')->value('net');
             $expected = (float) $locked->starting_cash + $cashIn + $orderCash - $cashOut;
 

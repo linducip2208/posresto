@@ -56,4 +56,23 @@ class Payment extends Model
     {
         return $this->belongsTo(PaymentMethod::class);
     }
+
+    /** True bila pembayaran ini benar-benar uang tunai (masuk/keluar laci). */
+    public function isCash(): bool
+    {
+        $method = $this->paymentMethod;
+        if (! $method) {
+            return false;
+        }
+
+        if ($method->account_id) {
+            return $method->account?->code === '1-1000';
+        }
+
+        $code = strtolower((string) $method->code);
+        $name = strtolower((string) $method->name);
+
+        return str_contains($code, 'cash') || str_contains($code, 'tunai')
+            || str_contains($name, 'cash') || str_contains($name, 'tunai');
+    }
 }

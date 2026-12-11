@@ -46,6 +46,7 @@ Route::get('/api/pos/display', [PosController::class, 'display'])->middleware(['
 Route::post('/api/pos/validate-voucher', [PosController::class, 'validateVoucher'])->name('pos.validate-voucher')->middleware('auth');
 Route::post('/pos/checkout', [PosController::class, 'checkout'])->name('pos.checkout')->middleware('auth');
 Route::get('/app/orders/{id}/receipt', [PosController::class, 'receipt'])->name('orders.receipt')->middleware('auth');
+Route::post('/app/orders/{order}/void', [PosController::class, 'voidOrder'])->name('orders.void')->middleware('auth');
 // Kompatibilitas: URL struk lama di bawah /admin dialihkan ke kanonis /app.
 Route::get('/admin/orders/{id}/receipt', function (\Illuminate\Http\Request $request, $id) {
     $qs = $request->getQueryString();
@@ -731,8 +732,8 @@ Route::redirect('/register', '/login')->name('register');
 Route::get('/qr/{outlet}/{table?}', [App\Http\Controllers\QrMenuController::class, 'menu'])->where(['outlet' => '[A-Za-z0-9_-]+', 'table' => '[A-Za-z0-9_-]+'])->middleware('throttle:60,1');
 Route::post('/qr/{outlet}/order', [App\Http\Controllers\QrMenuController::class, 'order'])->where(['outlet' => '[A-Za-z0-9_-]+'])->middleware('throttle:30,1');
 Route::post('/qr/{outlet}/call', [App\Http\Controllers\RestaurantController::class, 'callQr'])->where(['outlet' => '[A-Za-z0-9_-]+'])->middleware('throttle:20,1');
-Route::get('/qr/{outlet}/sukses/{order}', [App\Http\Controllers\QrMenuController::class, 'success'])->where(['outlet' => '[A-Za-z0-9_-]+', 'order' => '[0-9]+'])->middleware('throttle:60,1');
-Route::get('/qr/{outlet}/status/{order}', [App\Http\Controllers\QrMenuController::class, 'status'])->where(['outlet' => '[A-Za-z0-9_-]+', 'order' => '[0-9]+'])->middleware('throttle:60,1');
+Route::get('/qr/{outlet}/sukses/{order}', [App\Http\Controllers\QrMenuController::class, 'success'])->where(['outlet' => '[A-Za-z0-9_-]+', 'order' => '[0-9]+'])->name('qr.success')->middleware('throttle:60,1');
+Route::get('/qr/{outlet}/status/{order}', [App\Http\Controllers\QrMenuController::class, 'status'])->where(['outlet' => '[A-Za-z0-9_-]+', 'order' => '[0-9]+'])->name('qr.status')->middleware('throttle:60,1');
 
 Route::get('/forgot-password', function () {
     return auth()->check() ? redirect('/app') : view('auth.forgot-password');

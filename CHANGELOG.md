@@ -3,6 +3,29 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.33.0] - 2026-12-11
+
+### Audit finansial: kurang bayar, pajak/service, akun bayar, split, refund
+- Kurang bayar tidak lagi ditandai `completed`; POS mewajibkan pembayaran
+  penuh, deposit dibatasi total tagihan.
+- Batal item / ubah qty menghitung ulang diskon header, pajak, dan service
+  charge dari item tersisa.
+- Jurnal pembayaran & refund memakai akun per metode (Kas/Bank/QRIS);
+  migrasi `payment_methods.account_id` + pemetaan di Master Data.
+- Refund/void hanya mengeluarkan kas untuk pembayaran tunai (neto), bukan
+  semua metode; retur parsial mereklasifikasi AR ke akun metode asli.
+- Split bill: anak pending sampai dibayar, split order lunas tidak menagih
+  dua kali, validasi pembayaran anak/induk.
+- Pajak & service charge ditentukan server (override hanya izin
+  `edit-sistem`); API mobile tidak lagi mematikan pajak.
+- Webhook gateway: verifikasi provider + nominal, bug variabel `$current`.
+- Endpoint void order (web & API), tiket dapur `ready` ikut batal, gift card
+  aktif kembali saat saldo dikembalikan.
+- Signed URL untuk halaman QR sukses/status; guard SQL lintas driver;
+  outlet scope untuk 5 model; upgrade Laravel 13.46 + Guzzle 8.7.
+- Retur memakai nilai neto proporsional (diskon/pajak/service), bukan harga
+  bruto. Suite 550/550 hijau (2642 assertions).
+
 ## [2.32.0] - 2026-12-07
 
 ### Re-audit MySQL penuh: provider WA/Email + notifikasi + shift

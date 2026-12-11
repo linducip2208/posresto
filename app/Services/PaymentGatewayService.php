@@ -190,18 +190,37 @@ class PaymentGatewayService
             return ['success' => false, 'message' => 'Order number not found in payload'];
         }
 
+        // Hanya payment dengan metode milik provider ini yang boleh di-settle.
+        // Tanpa filter ini, webhook provider A bisa melunasi payment provider B.
         $payment = Payment::whereHas('order', fn ($q) => $q->where('order_number', $orderNumber))
+            ->whereHas('paymentMethod', fn ($q) => $q->where('provider_id', $this->provider->id))
             ->latest()
             ->first();
 
         if (! $payment) {
-            Log::warning('Payment not found for webhook', ['order_number' => $orderNumber]);
-            return ['success' => false, 'message' => 'Payment not found'];
+            Log::warning('Payment not found for webhook', [
+                'order_number' => $orderNumber,
+                'provider_id' => $this->provider->id,
+            ]);
+            return ['success' => false, 'message' => 'Payment not found for this provider'];
+        }
+
+        // Nominal webhook harus cocok dengan payment yang tercatat.
+        $payloadAmount = $this->extractAmount($payload);
+        if ($payloadAmount !== null && abs($payloadAmount - (float) $payment->amount) > 0.01) {
+            Log::warning('Payment webhook amount mismatch', [
+                'order_number' => $orderNumber,
+                'payment_amount' => (float) $payment->amount,
+                'payload_amount' => $payloadAmount,
+            ]);
+
+            return ['success' => false, 'message' => 'Amount mismatch'];
         }
 
         return \Illuminate\Support\Facades\DB::transaction(function () use ($payment, $status, $orderNumber) {
             // Kunci baris payment (anti double-proses webhook paralel).
             $locked = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+            $current = $locked->status;
 
             $newStatus = match ($status) {
                 'settlement', 'success', 'SUCCESS', 'paid' => 'success',
@@ -223,7 +242,6 @@ class PaymentGatewayService
             // Anti-replay: status terminal tidak boleh turun/menyimpang.
             // Replay webhook lama (mis. 'failure' setelah 'success') diabaikan.
             $terminal = ['success', 'failed', 'refunded'];
-            $current = $locked->status;
             if (in_array($current, $terminal, true) && $current !== $newStatus) {
                 Log::warning('Payment webhook replay ignored', [
                     'order_number' => $orderNumber,
@@ -270,6 +288,17 @@ class PaymentGatewayService
             ?? $payload['status']
             ?? $payload['state']
             ?? null;
+    }
+
+    protected function extractAmount(array $payload): ?float
+    {
+        $amount = $payload['gross_amount']
+            ?? $payload['amount']
+            ?? $payload['transaction_details']['gross_amount']
+            ?? $payload['data']['amount']
+            ?? null;
+
+        return $amount === null ? null : (float) $amount;
     }
 
     protected function logResponse(string $action, Response $response, ?array $payload = null): void
