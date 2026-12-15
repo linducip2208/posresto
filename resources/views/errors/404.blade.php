@@ -7,13 +7,13 @@
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="stylesheet" href="{{ asset('app-assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}">
     <style> /* mandiri: tanpa framework, agar tetap tampil bila aset lain gagal */
-        :root { --app-primary: #4F46E5; --app-navy: #0B1530; }
-        body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #F2F5FB; font-family: Inter, system-ui, sans-serif; color: #172B4D; margin: 0; }
-        .err-card { text-align: center; background: #fff; border-radius: 20px; padding: 3rem 3.5rem; box-shadow: 0 18px 50px -20px rgba(79,70,229,.35); border: 1px solid #E6EAF5; max-width: 480px; }
-        .err-code { font-size: 5rem; font-weight: 800; line-height: 1; background: linear-gradient(135deg, #4F46E5, #06B6D4); -webkit-background-clip: text; background-clip: text; color: transparent; }
-        .btn-primary { background: #4F46E5; border: 0; border-radius: 10px; padding: .65rem 1.5rem; font-weight: 600; color: #fff; text-decoration: none; display: inline-block; }
-        .btn-primary:hover { background: #4338CA; color: #fff; }
-        .btn-lightx { border: 1px solid #E2E8F0; border-radius: 10px; padding: .65rem 1.5rem; font-weight: 600; color: #172B4D; text-decoration: none; display: inline-block; background: #fff; }
+        :root { --app-primary: #1D4ED8; --app-navy: #0B1530; }
+        body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #F4F5F8; font-family: 'Instrument Sans', system-ui, sans-serif; color: #0B1220; margin: 0; }
+        .err-card { text-align: center; background: #fff; border-radius: 22px; padding: 3rem 3.5rem; box-shadow: 0 28px 60px -34px rgba(11,18,32,.35); border: 1px solid #E4E8F0; max-width: 480px; }
+        .err-code { font-size: 5rem; font-weight: 800; line-height: 1; color: #1D4ED8; }
+        .btn-primary { background: #1D4ED8; border: 0; border-radius: 11px; padding: .65rem 1.5rem; font-weight: 600; color: #fff; text-decoration: none; display: inline-block; }
+        .btn-primary:hover { background: #1E40AF; color: #fff; }
+        .btn-lightx { border: 1px solid #E2E8F0; border-radius: 11px; padding: .65rem 1.5rem; font-weight: 600; color: #172B4D; text-decoration: none; display: inline-block; background: #fff; }
     </style>
 </head>
 <body>

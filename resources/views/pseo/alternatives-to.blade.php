@@ -42,44 +42,44 @@
     }
     </script>
 </head>
-<body class="bg-gray-50">
+<body class="bg-ink-50">
     <header class="bg-white border-b sticky top-0 z-50 backdrop-blur-xl bg-white/80">
         <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
-            <a href="/" class="text-xl font-bold text-indigo-600">POS Resto</a>
+            <a href="/" class="text-xl font-bold text-brand-600">POS Resto</a>
             <nav class="space-x-4 text-sm">
-                <a href="/" class="text-gray-600 hover:text-indigo-600">Beranda</a>
-                <a href="/docs" class="text-gray-600 hover:text-indigo-600">Dokumentasi</a>
+                <a href="/" class="text-ink-600 hover:text-brand-600">Beranda</a>
+                <a href="/docs" class="text-ink-600 hover:text-brand-600">Dokumentasi</a>
             </nav>
         </div>
     </header>
 
     <main class="max-w-5xl mx-auto px-4 py-12">
-        <h1 class="text-3xl font-extrabold text-gray-900 mb-2">Alternatif {{ $product->name }}</h1>
-        <p class="text-gray-500 mb-10">Produk serupa dengan {{ $product->name }} yang mungkin lebih cocok dengan budget dan kebutuhan Anda.</p>
+        <h1 class="text-3xl font-extrabold text-ink-900 mb-2">Alternatif {{ $product->name }}</h1>
+        <p class="text-ink-500 mb-10">Produk serupa dengan {{ $product->name }} yang mungkin lebih cocok dengan budget dan kebutuhan Anda.</p>
 
-        <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-6 mb-10">
+        <div class="bg-brand-50 border border-brand-100 rounded-2xl p-6 mb-10">
             <div class="flex items-center gap-3 mb-2">
-                <span class="text-xs font-semibold bg-indigo-600 text-white px-2 py-1 rounded">REFERENSI</span>
-                <span class="text-sm font-mono text-indigo-400">{{ $product->sku }}</span>
+                <span class="text-xs font-semibold bg-brand-600 text-white px-2 py-1 rounded">REFERENSI</span>
+                <span class="text-sm font-mono text-brand-400">{{ $product->sku }}</span>
             </div>
-            <h2 class="text-xl font-bold text-gray-900">{{ $product->name }}</h2>
-            <p class="text-gray-600 text-sm mt-1">{{ Str::limit($product->description, 200) }}</p>
-            <p class="text-lg font-extrabold text-indigo-600 mt-3">Rp {{ number_format($product->selling_price, 0, ',', '.') }}</p>
+            <h2 class="text-xl font-bold text-ink-900">{{ $product->name }}</h2>
+            <p class="text-ink-600 text-sm mt-1">{{ Str::limit($product->description, 200) }}</p>
+            <p class="text-lg font-extrabold text-brand-600 mt-3">Rp {{ number_format($product->selling_price, 0, ',', '.') }}</p>
         </div>
 
         @if($alternatives->isEmpty())
-            <div class="text-center py-20 text-gray-400">
+            <div class="text-center py-20 text-ink-400">
                 <p class="text-lg">Belum ada produk alternatif.</p>
-                <a href="/" class="mt-4 inline-block text-indigo-600 hover:underline">Kembali ke Beranda</a>
+                <a href="/" class="mt-4 inline-block text-brand-600 hover:underline">Kembali ke Beranda</a>
             </div>
         @else
-            <h2 class="text-xl font-bold text-gray-900 mb-6">{{ $alternatives->count() }} Alternatif</h2>
+            <h2 class="text-xl font-bold text-ink-900 mb-6">{{ $alternatives->count() }} Alternatif</h2>
             <div class="grid md:grid-cols-2 gap-6">
                 @foreach($alternatives as $alt)
                 <div class="bg-white rounded-2xl p-6 border hover:shadow-lg transition-shadow">
-                    <h3 class="text-lg font-bold text-gray-900">{{ $alt->name }}</h3>
-                    <p class="text-sm text-gray-500 mt-1 mb-4">{{ Str::limit($alt->description, 100) }}</p>
-                    <p class="text-2xl font-extrabold text-indigo-600">Rp {{ number_format($alt->selling_price, 0, ',', '.') }}</p>
+                    <h3 class="text-lg font-bold text-ink-900">{{ $alt->name }}</h3>
+                    <p class="text-sm text-ink-500 mt-1 mb-4">{{ Str::limit($alt->description, 100) }}</p>
+                    <p class="text-2xl font-extrabold text-brand-600">Rp {{ number_format($alt->selling_price, 0, ',', '.') }}</p>
                     @if($alt->selling_price < $product->selling_price)
                         <span class="inline-block mt-2 text-xs font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-full">Lebih hemat Rp {{ number_format($product->selling_price - $alt->selling_price, 0, ',', '.') }}</span>
                     @endif
@@ -89,7 +89,7 @@
         @endif
     </main>
 
-    <footer class="text-center py-8 text-sm text-gray-400 border-t">
+    <footer class="text-center py-8 text-sm text-ink-400 border-t">
         POS Resto &copy; {{ date('Y') }}.
     </footer>
 </body>

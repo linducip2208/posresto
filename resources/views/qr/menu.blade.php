@@ -5,22 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ $outlet->name }} — Menu</title>
 <style>
-*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#faf7f2;color:#222}
-header{position:sticky;top:0;background:#0f766e;color:#fff;padding:14px 16px}
-header h1{margin:0;font-size:18px}header p{margin:2px 0 0;font-size:13px;opacity:.9}
-main{padding:12px 12px 120px;max-width:640px;margin:0 auto}
-.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+*{box-sizing:border-box}
+body{font-family:'Instrument Sans',system-ui,-apple-system,sans-serif;margin:0;background:#f5f6f8;color:#0b1220}
+header{position:sticky;top:0;background:#0b1220;color:#fff;padding:16px}
+header h1{margin:0;font-size:18px;letter-spacing:-.02em}
+header p{margin:3px 0 0;font-size:12px;color:rgba(255,255,255,.6)}
+main{padding:14px 12px 130px;max-width:640px;margin:0 auto}
+.card{background:#fff;border:1px solid #e4e8f0;border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 16px 34px -30px rgba(11,18,32,.3)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.name{font-weight:700}.price{color:#0f766e;font-weight:700;white-space:nowrap}
-.mods{font-size:12px;color:#666;margin-top:4px}
-.qty{display:flex;align-items:center;gap:8px;margin-top:8px}
-.qty button{width:32px;height:32px;border-radius:8px;border:1px solid #0f766e;background:#fff;color:#0f766e;font-size:18px}
-.qty input{width:44px;text-align:center;border:1px solid #ddd;border-radius:8px;height:32px}
-.note{width:100%;margin-top:6px;border:1px solid #ddd;border-radius:8px;padding:6px;font-size:13px}
-footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;padding:10px 12px}
+.name{font-weight:700}.price{color:#1d4ed8;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mods{font-size:12px;color:#667085;margin-top:6px}
+.qty{display:flex;align-items:center;gap:8px;margin-top:10px}
+.qty button{width:34px;height:34px;border-radius:9px;border:1px solid #d5dce8;background:#fff;color:#0b1220;font-size:18px}
+.qty input{width:46px;text-align:center;border:1px solid #d5dce8;border-radius:9px;height:34px;font-family:inherit}
+.note{width:100%;margin-top:8px;border:1px solid #d5dce8;border-radius:9px;padding:8px;font-size:13px;font-family:inherit}
+.note:focus,.buyer:focus{outline:none;border-color:#1d4ed8;box-shadow:0 0 0 3px rgba(29,78,216,.12)}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e8f0;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
 footer .row{max-width:640px;margin:0 auto}
-#cartBtn{background:#0f766e;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;font-weight:700;width:100%}
-.buyer{width:100%;margin-bottom:8px;border:1px solid #ddd;border-radius:10px;padding:10px;font-size:15px}
+#cartBtn{background:#1d4ed8;color:#fff;border:0;border-radius:11px;padding:13px 18px;font-size:15px;font-weight:700;width:100%;font-family:inherit}
+.buyer{width:100%;margin-bottom:8px;border:1px solid #d5dce8;border-radius:10px;padding:10px;font-size:15px;font-family:inherit}
 </style>
 </head>
 <body>
@@ -48,8 +51,8 @@ footer .row{max-width:640px;margin:0 auto}
     <input class="buyer" id="buyer" placeholder="Nama (opsional)" maxlength="100">
     <button id="cartBtn" onclick="send()">Pesan (0)</button>
     <div style="display:flex;gap:8px;margin-top:8px">
-        <button onclick="call('waiter')" style="flex:1;border:1px solid #0f766e;background:#fff;color:#0f766e;border-radius:10px;padding:10px;font-size:14px;font-weight:700">🔔 Panggil pelayan</button>
-        <button onclick="call('bill')" style="flex:1;border:1px solid #0f766e;background:#fff;color:#0f766e;border-radius:10px;padding:10px;font-size:14px;font-weight:700">🧾 Minta bill</button>
+        <button onclick="call('waiter')" style="flex:1;border:1px solid #d5dce8;background:#fff;color:#0b1220;border-radius:10px;padding:10px;font-size:14px;font-weight:700">🔔 Panggil pelayan</button>
+        <button onclick="call('bill')" style="flex:1;border:1px solid #d5dce8;background:#fff;color:#0b1220;border-radius:10px;padding:10px;font-size:14px;font-weight:700">🧾 Minta bill</button>
     </div>
 </div></footer>
 <script>

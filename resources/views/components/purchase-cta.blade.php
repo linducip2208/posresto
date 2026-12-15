@@ -24,17 +24,16 @@
 }">
 
     {{-- Floating WhatsApp button --}}
-    <a href="{{ $waLink }}" target="_blank" rel="noopener"
-       class="fixed bottom-6 right-6 z-40 group flex items-center gap-2 px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-full font-bold shadow-2xl shadow-emerald-500/40 hover:scale-105 transition">
-        <x-ti name="brand-whatsapp" class="w-6 h-6" />
+    <a href="{{ $waLink }}" target="_blank" rel="noopener" aria-label="Chat WhatsApp"
+       class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 py-3 bg-[#128C4A] hover:bg-[#0f7640] text-white rounded-full font-semibold text-sm shadow-[0_18px_40px_-18px_rgba(18,140,74,0.9)] transition">
+        <x-ti name="brand-whatsapp" class="w-5 h-5" />
         <span class="hidden md:inline">WhatsApp</span>
-        <span class="absolute -top-1 -right-1 w-3 h-3 bg-rose-500 rounded-full ring-2 ring-white animate-pulse"></span>
     </a>
 
     {{-- Backdrop --}}
     <div x-show="showPopup" x-cloak x-transition.opacity
          @click="dismiss"
-         class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm"></div>
+         class="fixed inset-0 z-50 bg-ink-900/60 backdrop-blur-sm"></div>
 
     {{-- Modal --}}
     <div x-show="showPopup" x-cloak
@@ -46,44 +45,44 @@
          x-transition:leave-end="opacity-0 scale-95"
          class="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
 
-        <div class="relative pointer-events-auto w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden">
+        <div class="relative pointer-events-auto w-full max-w-md bg-white rounded-[22px] shadow-[0_32px_80px_-30px_rgba(11,18,32,0.6)] overflow-hidden border border-ink-100">
 
-            <button @click="dismiss" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition">&times;</button>
+            <button @click="dismiss" aria-label="Tutup" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">&times;</button>
 
             {{-- Hero --}}
-            <div class="relative bg-gradient-to-br from-blue-600 via-blue-700 to-slate-900 text-white p-8 overflow-hidden">
-                <div class="absolute top-0 right-0 text-[10rem] opacity-10 leading-none">💻</div>
+            <div class="relative bg-ink-900 text-white p-7 sm:p-8 overflow-hidden">
+                <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(70% 70% at 100% 0%, rgba(29,78,216,.6), transparent 62%), radial-gradient(45% 60% at 0% 100%, rgba(245,158,11,.15), transparent 60%);"></div>
                 <div class="relative">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/20 backdrop-blur rounded-full text-xs font-semibold mb-4">
-                        <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/10 border border-white/10 rounded-full text-[11px] font-semibold text-white/80 mb-4">
+                        <span class="w-1.5 h-1.5 bg-amber-400 rounded-full"></span>
                         Penawaran 2026
                     </div>
-                    <h2 class="text-3xl font-extrabold leading-tight mb-2">Butuh {{ $brandName }}?</h2>
-                    <p class="text-blue-200 text-sm">Beli source code lengkap. 1&times; bayar, lifetime + 6 bulan support.</p>
+                    <h2 class="pf-title text-white text-2xl sm:text-3xl leading-tight">Butuh {{ $brandName }}?</h2>
+                    <p class="text-white/60 text-sm mt-2">Beli source code lengkap. 1&times; bayar, lifetime + 6 bulan support.</p>
                 </div>
             </div>
 
             {{-- Content --}}
             <div class="p-6 space-y-4">
-                <ul class="space-y-2.5 text-sm text-slate-700">
+                <ul class="space-y-2 text-sm text-ink-600">
                     @foreach($posFeatures as $feature)
-                        <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">&check;</span><span>{{ $feature }}</span></li>
+                        <li class="flex items-start gap-2"><span class="text-brand-600 font-bold mt-0.5">&check;</span><span>{{ $feature }}</span></li>
                     @endforeach
                 </ul>
 
-                <div class="bg-slate-100 rounded-2xl p-4">
-                    <div class="text-xs text-slate-500 uppercase tracking-wider mb-1">Hubungi langsung</div>
-                    <div class="font-mono font-bold text-slate-900">+62 {{ substr($waNumber, 2) }}</div>
-                    <div class="text-xs text-slate-500 mt-1">Respon cepat &middot; Demo lengkap &middot; Pricing fleksibel</div>
+                <div class="bg-ink-50 border border-ink-100 rounded-[14px] p-4">
+                    <div class="text-[11px] text-ink-400 uppercase tracking-[0.1em] font-bold mb-1">Hubungi langsung</div>
+                    <div class="font-mono font-bold text-ink-900">+62 {{ substr($waNumber, 2) }}</div>
+                    <div class="text-xs text-ink-400 mt-1">Respon cepat &middot; Demo lengkap &middot; Pricing fleksibel</div>
                 </div>
 
                 <a href="{{ $waLink }}" target="_blank" rel="noopener"
-                   class="block w-full py-4 bg-gradient-to-br from-emerald-500 to-emerald-700 text-white text-center rounded-2xl font-bold shadow-xl shadow-emerald-500/30 hover:shadow-2xl active:scale-[0.98] transition">
-                    Chat WhatsApp Sekarang — {{ $posPrice }}
+                   class="pf-btn pf-btn-primary pf-btn-block min-h-[48px]">
+                    Chat WhatsApp sekarang &mdash; {{ $posPrice }}
                 </a>
 
-                <a href="/docs" class="block w-full py-3 text-center text-sm text-slate-600 hover:text-blue-600 font-semibold transition">
-                    Baca Dokumentasi Dulu &rarr;
+                <a href="/docs" class="block w-full py-2 text-center text-sm text-ink-500 hover:text-brand-600 font-semibold transition">
+                    Baca dokumentasi dulu &rarr;
                 </a>
             </div>
         </div>

@@ -9,7 +9,7 @@
     @vite('resources/css/portal.css')
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: #0f172a; color: white; font-family: 'Inter', sans-serif; overflow: hidden; }
+        body { background: #080F1E; color: white; font-family: 'Instrument Sans', system-ui, sans-serif; overflow: hidden; }
         .item-row { animation: slideIn 0.3s ease; }
         @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
         .pulse { animation: pulse 1.5s ease-in-out infinite; }

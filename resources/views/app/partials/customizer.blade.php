@@ -40,15 +40,15 @@
             <div class="cz-section">
                 <div class="cz-title"><span><i class="bi bi-droplet-half"></i>Accent color</span><small>Buttons, links, charts</small></div>
                 <div class="cz-swatches">
-                    <button type="button" class="cz-swatch" style="--swatch: #4f46e5;" data-cz-preset="#4f46e5" aria-label="Indigo accent" title="Indigo"><span class="visually-hidden">Indigo</span></button>
-                    <button type="button" class="cz-swatch" style="--swatch: #2563eb;" data-cz-preset="#2563eb" aria-label="Royal blue accent" title="Royal blue"><span class="visually-hidden">Royal blue</span></button>
-                    <button type="button" class="cz-swatch" style="--swatch: #0891b2;" data-cz-preset="#0891b2" aria-label="Ocean accent" title="Ocean"><span class="visually-hidden">Ocean</span></button>
-                    <button type="button" class="cz-swatch" style="--swatch: #0d9488;" data-cz-preset="#0d9488" aria-label="Teal accent" title="Teal"><span class="visually-hidden">Teal</span></button>
-                    <button type="button" class="cz-swatch" style="--swatch: #7c3aed;" data-cz-preset="#7c3aed" aria-label="Violet accent" title="Violet"><span class="visually-hidden">Violet</span></button>
-                    <button type="button" class="cz-swatch" style="--swatch: #e11d48;" data-cz-preset="#e11d48" aria-label="Rose accent" title="Rose"><span class="visually-hidden">Rose</span></button>
-                    <button type="button" class="cz-swatch" style="--swatch: #ea580c;" data-cz-preset="#ea580c" aria-label="Amber accent" title="Amber"><span class="visually-hidden">Amber</span></button>
+                    <button type="button" class="cz-swatch" style="--swatch: #1d4ed8;" data-cz-preset="#1d4ed8" aria-label="Cobalt accent" title="Cobalt"><span class="visually-hidden">Cobalt</span></button>
+                    <button type="button" class="cz-swatch" style="--swatch: #1e40af;" data-cz-preset="#1e40af" aria-label="Deep blue accent" title="Deep blue"><span class="visually-hidden">Deep blue</span></button>
+                    <button type="button" class="cz-swatch" style="--swatch: #0f766e;" data-cz-preset="#0f766e" aria-label="Teal accent" title="Teal"><span class="visually-hidden">Teal</span></button>
+                    <button type="button" class="cz-swatch" style="--swatch: #047857;" data-cz-preset="#047857" aria-label="Emerald accent" title="Emerald"><span class="visually-hidden">Emerald</span></button>
+                    <button type="button" class="cz-swatch" style="--swatch: #b45309;" data-cz-preset="#b45309" aria-label="Amber accent" title="Amber"><span class="visually-hidden">Amber</span></button>
+                    <button type="button" class="cz-swatch" style="--swatch: #be123c;" data-cz-preset="#be123c" aria-label="Rose accent" title="Rose"><span class="visually-hidden">Rose</span></button>
+                    <button type="button" class="cz-swatch" style="--swatch: #0b1220;" data-cz-preset="#0b1220" aria-label="Ink accent" title="Ink"><span class="visually-hidden">Ink</span></button>
                     <label class="cz-custom" title="Custom color">
-                        <input type="color" class="cz-color-input" value="#4f46e5" data-cz-custom aria-label="Custom accent color">
+                        <input type="color" class="cz-color-input" value="#1d4ed8" data-cz-custom aria-label="Custom accent color">
                         <span>Custom</span>
                     </label>
                 </div>
@@ -75,9 +75,9 @@
             <div class="cz-section">
                 <div class="cz-title"><span><i class="bi bi-fonts"></i>Typography</span></div>
                 <div class="cz-options cols-2">
-                    <button type="button" class="cz-card cz-font" data-cz-font="inter"><span class="cz-aa" style="font-family: 'Plus Jakarta Sans', sans-serif;">Aa</span><span class="cz-card-label">Jakarta + Inter</span></button>
-                    <button type="button" class="cz-card cz-font" data-cz-font="jakarta"><span class="cz-aa" style="font-family: 'Plus Jakarta Sans', sans-serif;">Ag</span><span class="cz-card-label">Jakarta</span></button>
-                    <button type="button" class="cz-card cz-font" data-cz-font="manrope"><span class="cz-aa" style="font-family: Manrope, sans-serif;">Aa</span><span class="cz-card-label">Manrope</span></button>
+                    <button type="button" class="cz-card cz-font" data-cz-font="instrument"><span class="cz-aa" style="font-family: 'Instrument Sans', sans-serif;">Aa</span><span class="cz-card-label">Instrument Sans</span></button>
+                    <button type="button" class="cz-card cz-font" data-cz-font="inter"><span class="cz-aa" style="font-family: Inter, sans-serif;">Aa</span><span class="cz-card-label">Inter</span></button>
+                    <button type="button" class="cz-card cz-font" data-cz-font="mono"><span class="cz-aa" style="font-family: 'JetBrains Mono', monospace;">Aa</span><span class="cz-card-label">JetBrains Mono</span></button>
                     <button type="button" class="cz-card cz-font" data-cz-font="system"><span class="cz-aa" style="font-family: system-ui, sans-serif;">Aa</span><span class="cz-card-label">System UI</span></button>
                 </div>
             </div>

@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pesanan diterima — {{ $outlet->name }}</title>
-<style>body{font-family:system-ui,sans-serif;background:#faf7f2;color:#222;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}main{background:#fff;border-radius:16px;padding:28px;max-width:420px;margin:16px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.1)}.ok{font-size:48px}h1{font-size:20px;margin:8px 0}code{background:#f1f5f9;padding:4px 10px;border-radius:8px;font-size:18px}a{display:inline-block;margin-top:14px;color:#0f766e}</style>
+<style>
+body{font-family:'Instrument Sans',system-ui,sans-serif;background:#f5f6f8;color:#0b1220;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}
+main{background:#fff;border:1px solid #e4e8f0;border-radius:20px;padding:32px 28px;max-width:420px;margin:16px;text-align:center;box-shadow:0 28px 60px -38px rgba(11,18,32,.4)}
+.ok{width:64px;height:64px;margin:0 auto 14px;border-radius:18px;background:#1d4ed8;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700}
+h1{font-size:21px;letter-spacing:-.02em;margin:8px 0}
+code{background:#f4f5f8;border:1px solid #e4e8f0;padding:4px 10px;border-radius:8px;font-size:16px;font-family:'JetBrains Mono',monospace}
+a{display:inline-block;margin-top:16px;padding:11px 18px;border-radius:10px;background:#0b1220;color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+</style>
 </head>
 <body>
 <main>

@@ -42,46 +42,46 @@
     }
     </script>
 </head>
-<body class="bg-gray-50 min-h-screen">
-    <nav class="bg-blue-600 text-white">
+<body class="bg-ink-50 min-h-screen">
+    <nav class="bg-brand-600 text-white">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
             <a href="/" class="font-bold text-lg">POS Resto</a>
             <div class="flex gap-4 text-sm">
-                <a href="/" class="hover:text-blue-200">Beranda</a>
-                <a href="/kategori" class="hover:text-blue-200">Kategori</a>
-                <a href="/sitemap" class="hover:text-blue-200">Sitemap</a>
+                <a href="/" class="hover:text-brand-200">Beranda</a>
+                <a href="/kategori" class="hover:text-brand-200">Kategori</a>
+                <a href="/sitemap" class="hover:text-brand-200">Sitemap</a>
             </div>
         </div>
     </nav>
     <main class="max-w-6xl mx-auto px-4 py-8">
-        <h1 class="text-3xl font-extrabold text-gray-900 mb-2">Daftar Harga {{ $category->name }}</h1>
-        <p class="text-gray-600 mb-8">Daftar harga {{ $category->name }} terbaru hari ini. Harga eceran, grosir, dan member. Update harga real-time.</p>
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <h1 class="text-3xl font-extrabold text-ink-900 mb-2">Daftar Harga {{ $category->name }}</h1>
+        <p class="text-ink-600 mb-8">Daftar harga {{ $category->name }} terbaru hari ini. Harga eceran, grosir, dan member. Update harga real-time.</p>
+        <div class="bg-white rounded-xl shadow-sm border border-ink-100 overflow-hidden">
             <table class="w-full text-sm">
                 <thead>
-                    <tr class="bg-blue-50 text-left">
-                        <th class="px-6 py-3 font-semibold text-gray-700 uppercase text-xs tracking-wider">Nama Produk</th>
-                        <th class="px-6 py-3 font-semibold text-gray-700 uppercase text-xs tracking-wider text-right">Harga Eceran</th>
-                        <th class="px-6 py-3 font-semibold text-gray-700 uppercase text-xs tracking-wider text-right">Harga Grosir</th>
-                        <th class="px-6 py-3 font-semibold text-gray-700 uppercase text-xs tracking-wider text-right">Harga Member</th>
+                    <tr class="bg-brand-50 text-left">
+                        <th class="px-6 py-3 font-semibold text-ink-700 uppercase text-xs tracking-wider">Nama Produk</th>
+                        <th class="px-6 py-3 font-semibold text-ink-700 uppercase text-xs tracking-wider text-right">Harga Eceran</th>
+                        <th class="px-6 py-3 font-semibold text-ink-700 uppercase text-xs tracking-wider text-right">Harga Grosir</th>
+                        <th class="px-6 py-3 font-semibold text-ink-700 uppercase text-xs tracking-wider text-right">Harga Member</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100">
+                <tbody class="divide-y divide-ink-100">
                     @forelse($products as $product)
-                    <tr class="hover:bg-blue-50/30 transition">
-                        <td class="px-6 py-4 font-medium text-gray-900">{{ $product->name }}</td>
-                        <td class="px-6 py-4 text-right font-mono text-gray-700">Rp {{ number_format($product->selling_price, 0, ',', '.') }}</td>
-                        <td class="px-6 py-4 text-right font-mono text-gray-700">Rp {{ number_format($product->wholesale_price, 0, ',', '.') }}</td>
+                    <tr class="hover:bg-brand-50/30 transition">
+                        <td class="px-6 py-4 font-medium text-ink-900">{{ $product->name }}</td>
+                        <td class="px-6 py-4 text-right font-mono text-ink-700">Rp {{ number_format($product->selling_price, 0, ',', '.') }}</td>
+                        <td class="px-6 py-4 text-right font-mono text-ink-700">Rp {{ number_format($product->wholesale_price, 0, ',', '.') }}</td>
                         <td class="px-6 py-4 text-right font-mono text-green-700">Rp {{ number_format($product->member_price, 0, ',', '.') }}</td>
                     </tr>
                     @empty
-                    <tr><td colspan="4" class="px-6 py-8 text-center text-gray-400">Belum ada produk di kategori ini.</td></tr>
+                    <tr><td colspan="4" class="px-6 py-8 text-center text-ink-400">Belum ada produk di kategori ini.</td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
     </main>
-    <footer class="bg-gray-800 text-gray-400 text-sm py-6 mt-8">
+    <footer class="bg-ink-800 text-ink-400 text-sm py-6 mt-8">
         <div class="max-w-6xl mx-auto px-4 text-center">
             &copy; {{ date('Y') }} POS Resto. Semua harga dapat berubah sewaktu-waktu.
         </div>

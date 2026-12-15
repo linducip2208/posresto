@@ -43,25 +43,25 @@
     }
     </script>
 </head>
-<body class="bg-gray-50">
+<body class="bg-ink-50">
     <header class="bg-white border-b sticky top-0 z-50 backdrop-blur-xl bg-white/80">
         <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
-            <a href="/" class="text-xl font-bold text-indigo-600">POS Resto</a>
+            <a href="/" class="text-xl font-bold text-brand-600">POS Resto</a>
             <nav class="space-x-4 text-sm">
-                <a href="/" class="text-gray-600 hover:text-indigo-600">Beranda</a>
-                <a href="/docs" class="text-gray-600 hover:text-indigo-600">Dokumentasi</a>
+                <a href="/" class="text-ink-600 hover:text-brand-600">Beranda</a>
+                <a href="/docs" class="text-ink-600 hover:text-brand-600">Dokumentasi</a>
             </nav>
         </div>
     </header>
 
     <main class="max-w-5xl mx-auto px-4 py-12">
-        <h1 class="text-3xl font-extrabold text-gray-900 mb-2">{{ $category->name }} Terbaik</h1>
-        <p class="text-gray-500 mb-10">Rekomendasi produk {{ strtolower($category->name) }} berkualitas dengan harga terbaik. Tersedia di outlet kami.</p>
+        <h1 class="text-3xl font-extrabold text-ink-900 mb-2">{{ $category->name }} Terbaik</h1>
+        <p class="text-ink-500 mb-10">Rekomendasi produk {{ strtolower($category->name) }} berkualitas dengan harga terbaik. Tersedia di outlet kami.</p>
 
         @if($products->isEmpty())
-            <div class="text-center py-20 text-gray-400">
+            <div class="text-center py-20 text-ink-400">
                 <p class="text-lg">Belum ada produk di kategori ini.</p>
-                <a href="/" class="mt-4 inline-block text-indigo-600 hover:underline">Kembali ke Beranda</a>
+                <a href="/" class="mt-4 inline-block text-brand-600 hover:underline">Kembali ke Beranda</a>
             </div>
         @else
             <div class="grid md:grid-cols-2 gap-6">
@@ -69,16 +69,16 @@
                 <div class="bg-white rounded-2xl p-6 border hover:shadow-lg transition-shadow">
                     <div class="flex items-start justify-between mb-3">
                         <div>
-                            <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-full">#{{ $loop->iteration }}</span>
-                            <h3 class="text-lg font-bold text-gray-900 mt-2">{{ $product->name }}</h3>
+                            <span class="text-xs font-semibold text-brand-600 bg-brand-50 px-2 py-1 rounded-full">#{{ $loop->iteration }}</span>
+                            <h3 class="text-lg font-bold text-ink-900 mt-2">{{ $product->name }}</h3>
                         </div>
-                        <span class="text-sm font-mono text-gray-400">{{ $product->sku }}</span>
+                        <span class="text-sm font-mono text-ink-400">{{ $product->sku }}</span>
                     </div>
-                    <p class="text-sm text-gray-500 mb-4">{{ Str::limit($product->description, 120) }}</p>
+                    <p class="text-sm text-ink-500 mb-4">{{ Str::limit($product->description, 120) }}</p>
                     <div class="flex items-baseline gap-2">
-                        <span class="text-2xl font-extrabold text-indigo-600">Rp {{ number_format($product->selling_price, 0, ',', '.') }}</span>
+                        <span class="text-2xl font-extrabold text-brand-600">Rp {{ number_format($product->selling_price, 0, ',', '.') }}</span>
                         @if($product->wholesale_price)
-                        <span class="text-sm text-gray-400 line-through">Rp {{ number_format($product->wholesale_price, 0, ',', '.') }}</span>
+                        <span class="text-sm text-ink-400 line-through">Rp {{ number_format($product->wholesale_price, 0, ',', '.') }}</span>
                         @endif
                     </div>
                     @if($product->current_stock <= $product->min_stock)
@@ -90,7 +90,7 @@
         @endif
     </main>
 
-    <footer class="text-center py-8 text-sm text-gray-400 border-t">
+    <footer class="text-center py-8 text-sm text-ink-400 border-t">
         POS Resto &copy; {{ date('Y') }}. Semua harga dapat berubah sewaktu-waktu.
     </footer>
 </body>

@@ -7,15 +7,15 @@
     @fonts
     @vite('resources/css/portal.css')
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        body { font-family: 'Instrument Sans', sans-serif; }
         code, pre { font-family: 'JetBrains Mono', monospace; }
     </style>
 </head>
-<body class="bg-slate-50 min-h-screen">
+<body class="bg-ink-50 min-h-screen">
     <div class="max-w-5xl mx-auto px-4 py-8">
         <div class="text-center mb-10">
-            <h1 class="text-4xl font-extrabold text-slate-900">{{ \App\Services\BrandService::name() }} — API</h1>
-            <p class="text-slate-500 mt-2">Base URL: <code class="bg-slate-200 px-2 py-0.5 rounded text-sm">{{ config('app.url') }}/api/v1</code></p>
+            <h1 class="text-4xl font-extrabold text-ink-900">{{ \App\Services\BrandService::name() }} — API</h1>
+            <p class="text-ink-500 mt-2">Base URL: <code class="bg-ink-200 px-2 py-0.5 rounded text-sm">{{ config('app.url') }}/api/v1</code></p>
         </div>
 
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-5 mb-6">
@@ -26,31 +26,31 @@
 
         <div class="flex flex-wrap gap-3 mb-8">
             <a href="/docs/posresto-postman.json" download class="px-5 py-2.5 bg-[#FF6C37] text-white rounded-xl font-bold text-sm hover:brightness-95">Download Postman Collection</a>
-            <a href="/docs/posresto-openapi.yaml" download class="px-5 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-xl font-bold text-sm hover:border-slate-400">Download OpenAPI YAML</a>
+            <a href="/docs/posresto-openapi.yaml" download class="px-5 py-2.5 bg-white border border-ink-300 text-ink-700 rounded-xl font-bold text-sm hover:border-ink-400">Download OpenAPI YAML</a>
         </div>
 
         @foreach($grouped as $group => $routes)
             @if($routes->isNotEmpty())
             <div class="mb-8">
-                <h2 class="text-xl font-bold text-slate-800 mb-4 border-b-2 border-indigo-500 pb-1 inline-block">{{ $group }}</h2>
+                <h2 class="text-xl font-bold text-ink-800 mb-4 border-b-2 border-brand-500 pb-1 inline-block">{{ $group }}</h2>
                 <div class="space-y-3">
                     @foreach($routes as $route)
-                    <div class="bg-white rounded-lg border border-slate-200 p-4 hover:shadow-md transition">
+                    <div class="bg-white rounded-lg border border-ink-200 p-4 hover:shadow-md transition">
                         <div class="flex items-center gap-3 mb-2">
                             <span class="px-2.5 py-0.5 rounded text-xs font-bold uppercase
                                 @if(str_contains($route['method'], 'GET')) bg-green-100 text-green-700
-                                @elseif(str_contains($route['method'], 'POST')) bg-blue-100 text-blue-700
+                                @elseif(str_contains($route['method'], 'POST')) bg-brand-100 text-brand-700
                                 @elseif(str_contains($route['method'], 'PUT')) bg-amber-100 text-amber-700
                                 @elseif(str_contains($route['method'], 'DELETE')) bg-red-100 text-red-700
-                                @else bg-gray-100 text-gray-700 @endif">
+                                @else bg-ink-100 text-ink-700 @endif">
                                 {{ $route['method'] }}
                             </span>
-                            <code class="text-sm text-slate-800 font-medium">{{ $route['uri'] }}</code>
+                            <code class="text-sm text-ink-800 font-medium">{{ $route['uri'] }}</code>
                         </div>
                         @if(!empty($route['middleware']))
                         <div class="flex gap-1 flex-wrap">
                             @foreach($route['middleware'] as $m)
-                            <span class="text-xs bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded">{{ $m }}</span>
+                            <span class="text-xs bg-ink-100 text-ink-500 px-1.5 py-0.5 rounded">{{ $m }}</span>
                             @endforeach
                         </div>
                         @endif
@@ -61,8 +61,8 @@
             @endif
         @endforeach
 
-        <div class="bg-slate-800 text-white rounded-xl p-6 mt-10 text-center">
-            <p class="text-slate-400 text-sm">Dokumentasi diperbarui otomatis dari routes aplikasi.</p>
+        <div class="bg-ink-800 text-white rounded-xl p-6 mt-10 text-center">
+            <p class="text-ink-400 text-sm">Dokumentasi diperbarui otomatis dari routes aplikasi.</p>
         </div>
     </div>
 </body>

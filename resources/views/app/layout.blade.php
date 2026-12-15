@@ -13,6 +13,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="{{ \App\Services\BrandService::name() }}">
+    @fonts
     <script>
         (function () {
             try {
@@ -177,8 +178,8 @@ document.addEventListener('error', function (e) {
         ['font', 'density', 'width', 'radius', 'header'].forEach(function (k) {
             if (p[k]) root.setAttribute('data-' + k, p[k]); else root.removeAttribute('data-' + k);
         });
-        if (p.font === 'jakarta') document.body.style.fontFamily = "'Plus Jakarta Sans','Inter',system-ui,sans-serif";
-        else if (p.font === 'manrope') document.body.style.fontFamily = "'Manrope','Inter',system-ui,sans-serif";
+        if (p.font === 'inter') document.body.style.fontFamily = "'Inter','Instrument Sans',system-ui,sans-serif";
+        else if (p.font === 'mono') document.body.style.fontFamily = "'JetBrains Mono',ui-monospace,monospace";
         else if (p.font === 'system') document.body.style.fontFamily = "system-ui,-apple-system,'Segoe UI',sans-serif";
         else document.body.style.fontFamily = '';
     }

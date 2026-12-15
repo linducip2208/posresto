@@ -1,108 +1,65 @@
+@php($brandName = \App\Services\BrandService::name())
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar — POS Resto</title>
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#0B1220">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <title>Daftar — {{ $brandName }}</title>
     @fonts
     @vite('resources/css/portal.css')
 </head>
-<body class="bg-gray-50 min-h-screen font-sans antialiased flex items-center justify-center px-4">
-
-    <div class="w-full max-w-md">
+<body class="font-sans antialiased">
+<div class="min-h-[100dvh] flex items-center justify-center px-5 py-12 bg-[#f5f6f8]">
+    <div class="w-full max-w-[440px]">
         <div class="text-center mb-8">
-            <a href="/" class="inline-block text-2xl font-bold text-[#206bc4]">POS Resto</a>
-            <p class="text-sm text-gray-500 mt-2">Buat akun pelanggan baru</p>
+            <a href="/" class="pf-brand justify-center">
+                <span class="pf-brand-mark"><x-ti name="building-store" class="w-[18px] h-[18px]" /></span>
+                <span>{{ $brandName }}</span>
+            </a>
+            <p class="text-sm text-ink-400 mt-2">Buat akun pelanggan baru</p>
         </div>
 
-        @if ($errors->any())
-            <div class="mb-6 p-4 bg-[#d63939]/8 border border-red-200 rounded-xl text-sm text-[#b22b2b]">
-                @foreach ($errors->all() as $error)
-                    <p>{{ $error }}</p>
-                @endforeach
-            </div>
-        @endif
+        <div class="pf-card p-7">
+            @if ($errors->any())
+                <div class="pf-alert pf-alert-danger mb-5">
+                    <div>@foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>
+                </div>
+            @endif
 
-        <form action="{{ route('portal.register') }}" method="POST" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 space-y-5">
-            @csrf
+            <form action="{{ route('portal.register') }}" method="POST" class="space-y-4">
+                @csrf
+                <div>
+                    <label for="name" class="pf-label">Nama Lengkap</label>
+                    <input type="text" name="name" id="name" value="{{ old('name') }}" placeholder="Nama Anda" required autofocus class="pf-input">
+                </div>
+                <div>
+                    <label for="email" class="pf-label">Email</label>
+                    <input type="email" name="email" id="email" value="{{ old('email') }}" placeholder="nama@email.com" required class="pf-input">
+                </div>
+                <div>
+                    <label for="phone" class="pf-label">Nomor Telepon</label>
+                    <input type="text" name="phone" id="phone" value="{{ old('phone') }}" placeholder="081234567890" required class="pf-input">
+                </div>
+                <div>
+                    <label for="password" class="pf-label">Kata Sandi</label>
+                    <input type="password" name="password" id="password" placeholder="Minimal 6 karakter" required class="pf-input">
+                </div>
+                <div>
+                    <label for="password_confirmation" class="pf-label">Konfirmasi Kata Sandi</label>
+                    <input type="password" name="password_confirmation" id="password_confirmation" placeholder="Ulangi kata sandi" required class="pf-input">
+                </div>
+                <button type="submit" class="pf-btn pf-btn-primary pf-btn-block min-h-[48px]">Daftar</button>
+            </form>
+        </div>
 
-            <div>
-                <label for="name" class="block text-sm font-medium text-gray-700 mb-1.5">Nama Lengkap</label>
-                <input
-                    type="text"
-                    name="name"
-                    id="name"
-                    value="{{ old('name') }}"
-                    placeholder="Nama Anda"
-                    required
-                    autofocus
-                    class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#206bc4] focus:border-[#206bc4] outline-none transition"
-                >
-            </div>
-
-            <div>
-                <label for="email" class="block text-sm font-medium text-gray-700 mb-1.5">Email</label>
-                <input
-                    type="email"
-                    name="email"
-                    id="email"
-                    value="{{ old('email') }}"
-                    placeholder="nama@email.com"
-                    required
-                    class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#206bc4] focus:border-[#206bc4] outline-none transition"
-                >
-            </div>
-
-            <div>
-                <label for="phone" class="block text-sm font-medium text-gray-700 mb-1.5">Nomor Telepon</label>
-                <input
-                    type="text"
-                    name="phone"
-                    id="phone"
-                    value="{{ old('phone') }}"
-                    placeholder="081234567890"
-                    required
-                    class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#206bc4] focus:border-[#206bc4] outline-none transition"
-                >
-            </div>
-
-            <div>
-                <label for="password" class="block text-sm font-medium text-gray-700 mb-1.5">Kata Sandi</label>
-                <input
-                    type="password"
-                    name="password"
-                    id="password"
-                    placeholder="Minimal 6 karakter"
-                    required
-                    class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#206bc4] focus:border-[#206bc4] outline-none transition"
-                >
-            </div>
-
-            <div>
-                <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-1.5">Konfirmasi Kata Sandi</label>
-                <input
-                    type="password"
-                    name="password_confirmation"
-                    id="password_confirmation"
-                    placeholder="Ulangi kata sandi"
-                    required
-                    class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#206bc4] focus:border-[#206bc4] outline-none transition"
-                >
-            </div>
-
-            <button
-                type="submit"
-                class="w-full py-2.5 px-4 bg-[#206bc4] text-white text-sm font-semibold rounded-xl hover:bg-[#1a569d] active:scale-[0.98] transition shadow-sm"
-            >
-                Daftar
-            </button>
-        </form>
-
-        <p class="mt-6 text-center text-sm text-gray-500">
+        <p class="mt-6 text-center text-sm text-ink-400">
             Sudah punya akun?
-            <a href="{{ route('portal.login') }}" class="text-[#206bc4] font-medium hover:text-[#1a569d]">Masuk di sini</a>
+            <a href="{{ route('portal.login') }}" class="text-brand-600 font-semibold hover:text-brand-700">Masuk di sini</a>
         </p>
     </div>
-
+</div>
 </body>
 </html>

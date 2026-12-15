@@ -7,7 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png">
-    <meta name="theme-color" content="#4f46e5">
+    <meta name="theme-color" content="#1D4ED8">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <title>POS — Point of Sale</title>
     @fonts
@@ -47,10 +47,10 @@
     <input type="text" id="barcodeInput" autocomplete="off">
 
     {{-- TOP BAR — navy khas Tillora --}}
-    <header id="topbar" class="px-3 sm:px-4 py-2 flex items-center flex-wrap gap-2 sm:gap-3 border-b shadow-sm z-10" style="flex-shrink:0;padding-top:max(0.5rem, env(safe-area-inset-top));background:#0B1530;border-color:#0B1530;color:#fff">
+    <header id="topbar" class="px-3 sm:px-4 py-2 flex items-center flex-wrap gap-2 sm:gap-3 border-b shadow-sm z-10" style="flex-shrink:0;padding-top:max(0.5rem, env(safe-area-inset-top));background:#080F1E;border-color:#080F1E;color:#fff">
         <div class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-lg bg-[#4F46E5] text-white flex items-center justify-center font-extrabold">P</span>
-            <div class="font-extrabold text-lg tracking-tight text-white">POS <span class="text-[10px] font-semibold align-middle rounded px-1.5 py-0.5" style="background:rgba(255,255,255,.12);color:#C7D2FE;letter-spacing:.08em">RESTO OS</span></div>
+            <span class="w-8 h-8 rounded-lg bg-[#1D4ED8] text-white flex items-center justify-center font-extrabold">P</span>
+            <div class="font-extrabold text-lg tracking-tight text-white">POS <span class="text-[10px] font-semibold align-middle rounded px-1.5 py-0.5" style="background:rgba(255,255,255,.12);color:#DCE7FF;letter-spacing:.08em">RESTO OS</span></div>
         </div>
         <div class="flex items-center gap-2 text-sm">
             <select id="orderType" class="rounded-lg px-2 py-1.5 text-sm border outline-none" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.14)">
@@ -86,14 +86,14 @@
             <x-ti name="printer" class="w-4 h-4" />
             <span class="btn-text">Print</span>
         </button>
-        <a href="/app" class="bg-[#4F46E5] hover:bg-[#4338CA] text-white px-3 py-1.5 rounded-lg text-sm font-semibold">Dashboard</a>
+        <a href="/app" class="bg-[#1D4ED8] hover:bg-[#1E40AF] text-white px-3 py-1.5 rounded-lg text-sm font-semibold">Dashboard</a>
     </header>
 
     {{-- MAIN LAYOUT --}}
     <div id="mainLayout" style="display:flex;flex:1;min-height:0;overflow:hidden">
         {{-- CATEGORY RAIL (LEFT) --}}
         <aside id="categoryRail" class="hidden md:flex flex-col bg-white border-r border-slate-200 py-2 px-2 gap-1 overflow-y-auto" style="flex-shrink:0;width:11rem" aria-label="Kategori produk">
-            <button onclick="filterCategory('')" data-cat="" class="cat-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-[13px] font-semibold text-left bg-[#EEF2FF] text-[#4F46E5]">
+            <button onclick="filterCategory('')" data-cat="" class="cat-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-[13px] font-semibold text-left bg-[#EEF4FF] text-[#1D4ED8]">
                 <x-ti name="layout-grid" class="w-4 h-4 shrink-0" />Semua
             </button>
             @foreach($categories as $c)
@@ -108,9 +108,9 @@
                 <div class="flex gap-2">
                     <div class="relative flex-1">
                         <x-ti name="search" class="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                        <input type="text" id="searchInput" placeholder="Cari produk atau scan barcode... (F1)" aria-label="Cari produk" class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#4F46E5]/30 focus:border-[#4F46E5] outline-none text-sm bg-white">
+                        <input type="text" id="searchInput" placeholder="Cari produk atau scan barcode... (F1)" aria-label="Cari produk" class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#1D4ED8]/30 focus:border-[#1D4ED8] outline-none text-sm bg-white">
                     </div>
-                    <select id="categoryFilter" aria-label="Filter kategori" onchange="syncCategoryRail(this.value);loadProducts(1)" class="md:hidden border border-slate-200 rounded-lg px-3 py-2.5 text-sm bg-white text-slate-700 outline-none focus:border-[#4F46E5] max-w-[10rem]">
+                    <select id="categoryFilter" aria-label="Filter kategori" onchange="syncCategoryRail(this.value);loadProducts(1)" class="md:hidden border border-slate-200 rounded-lg px-3 py-2.5 text-sm bg-white text-slate-700 outline-none focus:border-[#1D4ED8] max-w-[10rem]">
                         <option value="">Semua Kategori</option>
                         @foreach($categories as $c)
                         <option value="{{ $c->id }}">{{ $c->name }}</option>
@@ -145,7 +145,7 @@
                 <div class="flex items-center justify-between">
                     <h2 class="font-bold text-lg">Keranjang</h2>
                     <div class="flex items-center gap-2">
-                        <span id="cartCount" class="bg-[#4F46E5]/10 text-[#4F46E5] px-2 py-0.5 rounded-full text-xs font-bold">0</span>
+                        <span id="cartCount" class="bg-[#1D4ED8]/10 text-[#1D4ED8] px-2 py-0.5 rounded-full text-xs font-bold">0</span>
                         <button onclick="closeCart()" class="md:hidden text-gray-400 hover:text-[#d63939] text-2xl leading-none">&times;</button>
                     </div>
                 </div>
@@ -173,27 +173,27 @@
                     <div class="flex justify-between"><span>Diskon</span><span id="discount" class="font-mono text-[#d63939]">Rp 0</span></div>
                     <div class="flex justify-between items-center">
                         <span class="flex items-center gap-2">
-                            <input type="checkbox" id="useTax" checked onchange="updateSummary()" @disabled(!($canOverridePricing ?? false)) title="{{ ($canOverridePricing ?? false) ? 'Pajak dapat diubah' : 'Pajak ditentukan oleh pengaturan outlet' }}" class="w-4 h-4 rounded border-gray-300 text-[#4F46E5] focus:ring-[#4F46E5] disabled:opacity-60">
+                            <input type="checkbox" id="useTax" checked onchange="updateSummary()" @disabled(!($canOverridePricing ?? false)) title="{{ ($canOverridePricing ?? false) ? 'Pajak dapat diubah' : 'Pajak ditentukan oleh pengaturan outlet' }}" class="w-4 h-4 rounded border-gray-300 text-[#1D4ED8] focus:ring-[#1D4ED8] disabled:opacity-60">
                             <span>Pajak (<span id="taxRateLabel">{{ $taxPercent }}</span>%)</span>
                         </span>
                         <span id="tax" class="font-mono">Rp 0</span>
                     </div>
-                    <div class="flex justify-between items-center font-bold text-lg border-t-2 border-[#4F46E5] bg-[#4F46E5]/5 -mx-4 px-4 pt-2 pb-1 mt-2"><span>TOTAL</span><span id="total" class="font-mono text-[#4338CA] text-xl">Rp 0</span></div>
+                    <div class="flex justify-between items-center font-bold text-lg border-t-2 border-[#1D4ED8] bg-[#1D4ED8]/5 -mx-4 px-4 pt-2 pb-1 mt-2"><span>TOTAL</span><span id="total" class="font-mono text-[#1E40AF] text-xl">Rp 0</span></div>
                 </div>
                 <div class="flex gap-2 mt-3">
-                    <button onclick="showPayment()" id="payBtn" class="flex-1 bg-[#4F46E5] text-white py-3 rounded-lg font-bold hover:bg-[#4338CA] active:scale-[0.98] transition-all shadow-sm">Bayar</button>
+                    <button onclick="showPayment()" id="payBtn" class="flex-1 bg-[#1D4ED8] text-white py-3 rounded-lg font-bold hover:bg-[#1E40AF] active:scale-[0.98] transition-all shadow-sm">Bayar</button>
                     <button onclick="holdCart()" class="bg-[#f59f00] text-white px-4 py-3 rounded-lg font-bold hover:bg-[#e89400] active:scale-[0.98] transition-all text-sm shadow-sm" title="Tahan Transaksi">Hold</button>
                 </div>
-                <button onclick="showHeldCarts()" id="heldBadge" class="w-full mt-1.5 text-xs text-[#4F46E5] hover:text-[#4338CA] py-1 hidden">0 transaksi ditahan</button>
+                <button onclick="showHeldCarts()" id="heldBadge" class="w-full mt-1.5 text-xs text-[#1D4ED8] hover:text-[#1E40AF] py-1 hidden">0 transaksi ditahan</button>
                 <button onclick="clearCart()" class="w-full mt-1.5 text-xs text-gray-500 hover:text-[#d63939] py-1">Kosongkan Keranjang</button>
             </div>
         </div>
     </div>
 
     {{-- MOBILE CART FAB --}}
-    <button id="cartFab" onclick="openCart()" style="bottom:calc(1rem + env(safe-area-inset-bottom))" class="md:hidden fixed right-4 z-30 bg-[#4F46E5] text-white rounded-full shadow-xl px-5 py-3 flex items-center gap-2 font-bold hover:bg-[#4338CA] active:scale-95 transition">
+    <button id="cartFab" onclick="openCart()" style="bottom:calc(1rem + env(safe-area-inset-bottom))" class="md:hidden fixed right-4 z-30 bg-[#1D4ED8] text-white rounded-full shadow-xl px-5 py-3 flex items-center gap-2 font-bold hover:bg-[#1E40AF] active:scale-95 transition">
         <x-ti name="shopping-cart" class="w-6 h-6" />
-        <span id="cartFabCount" class="bg-white text-[#4338CA] rounded-full w-6 h-6 flex items-center justify-center text-xs">0</span>
+        <span id="cartFabCount" class="bg-white text-[#1E40AF] rounded-full w-6 h-6 flex items-center justify-center text-xs">0</span>
         <span id="cartFabTotal" class="font-mono text-sm">Rp 0</span>
     </button>
     <div id="scannerOverlay" class="fixed inset-0 bg-black/70 z-50 flex flex-col items-center justify-center hidden">
@@ -214,7 +214,7 @@
     <div id="paymentModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden modal-overlay" onclick="hidePayment()">
         <div class="bg-white rounded-2xl p-6 max-w-sm w-full mx-4" onclick="event.stopPropagation()">
             <h3 class="font-bold text-xl mb-4">Pembayaran</h3>
-            <div id="paymentTotal" class="text-3xl font-extrabold text-[#4338CA] mb-4 font-mono">Rp 0</div>
+            <div id="paymentTotal" class="text-3xl font-extrabold text-[#1E40AF] mb-4 font-mono">Rp 0</div>
 
             <label class="block text-sm font-semibold text-gray-700 mb-1">Metode Bayar</label>
             <select id="paymentMethod" class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-4 text-sm">
@@ -229,7 +229,7 @@
 
             <div class="flex gap-2">
                 <button onclick="hidePayment()" class="flex-1 border border-gray-300 py-2.5 rounded-lg font-semibold hover:bg-gray-50">Batal</button>
-                <button onclick="processPayment()" id="processPayBtn" class="flex-1 bg-[#4F46E5] text-white py-2.5 rounded-lg font-bold hover:bg-[#4338CA] disabled:opacity-60">Proses</button>
+                <button onclick="processPayment()" id="processPayBtn" class="flex-1 bg-[#1D4ED8] text-white py-2.5 rounded-lg font-bold hover:bg-[#1E40AF] disabled:opacity-60">Proses</button>
             </div>
         </div>
     </div>
@@ -260,7 +260,7 @@
             <div class="flex gap-2">
                 <button onclick="cancelSerials()" class="flex-1 border border-gray-300 py-2.5 rounded-lg font-semibold hover:bg-gray-50">Batal</button>
                 <button id="serialSkip" onclick="skipSerials()" class="border border-gray-300 py-2.5 px-3 rounded-lg font-semibold hover:bg-gray-50 text-gray-600" style="display:none">Lewati</button>
-                <button onclick="confirmSerials()" class="flex-1 bg-[#4F46E5] text-white py-2.5 rounded-lg font-bold hover:bg-[#4338CA]">Simpan</button>
+                <button onclick="confirmSerials()" class="flex-1 bg-[#1D4ED8] text-white py-2.5 rounded-lg font-bold hover:bg-[#1E40AF]">Simpan</button>
             </div>
         </div>
     </div>
@@ -339,7 +339,7 @@
             document.querySelectorAll('#categoryRail .cat-btn').forEach(b => {
                 const on = (b.dataset.cat || '') === String(id || '');
                 b.className = 'cat-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-[13px] text-left min-h-[42px] ' +
-                    (on ? 'font-semibold bg-[#EEF2FF] text-[#4F46E5]' : 'font-medium text-slate-600 hover:bg-slate-100');
+                    (on ? 'font-semibold bg-[#EEF4FF] text-[#1D4ED8]' : 'font-medium text-slate-600 hover:bg-slate-100');
             });
         }
         function filterCategory(id) {
@@ -379,7 +379,7 @@
                 renderPagination(data);
                 currentPage = page;
             } catch (e) {
-                grid.innerHTML = '<div class="col-span-full text-center py-16 px-4"><div class="mx-auto w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M2 9a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16a5 5 0 0 1 6 0"/><path d="M12 19.5h.01"/></svg></div><div class="font-bold text-slate-700 mb-1">Gagal memuat produk</div><div class="text-sm text-slate-500 mb-4">Periksa koneksi lalu coba lagi.</div><button onclick="loadProducts(' + page + ')" class="bg-[#4F46E5] hover:bg-[#4338CA] text-white font-semibold text-sm px-5 py-2.5 rounded-lg min-h-[42px]">Coba Lagi</button></div>';
+                grid.innerHTML = '<div class="col-span-full text-center py-16 px-4"><div class="mx-auto w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M2 9a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16a5 5 0 0 1 6 0"/><path d="M12 19.5h.01"/></svg></div><div class="font-bold text-slate-700 mb-1">Gagal memuat produk</div><div class="text-sm text-slate-500 mb-4">Periksa koneksi lalu coba lagi.</div><button onclick="loadProducts(' + page + ')" class="bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-sm px-5 py-2.5 rounded-lg min-h-[42px]">Coba Lagi</button></div>';
             }
         }
 
@@ -396,12 +396,12 @@
                 const stockLabel = out ? 'Stok 0' : p.current_stock;
                 const cardClass = out
                     ? 'bg-white rounded-lg border border-slate-200 overflow-hidden relative opacity-60 grayscale'
-                    : 'product-card bg-white rounded-lg border border-slate-200 overflow-hidden hover:border-[#4F46E5] hover:shadow-md relative';
+                    : 'product-card bg-white rounded-lg border border-slate-200 overflow-hidden hover:border-[#1D4ED8] hover:shadow-md relative';
                 const clickAttr = out
                     ? 'style="cursor:not-allowed" onclick="alert(\'Stok habis — tidak bisa ditambahkan\')"'
                     : `onclick="addToCart(${p.id}, '${escapeHtml(p.name)}', ${p.selling_price}, '${p.serial_tracking || 'none'}')"`;
                 const badge = out ? '<div class="absolute top-1 right-1 bg-[#d63939] text-white text-[9px] font-bold px-1.5 py-0.5 rounded z-10">HABIS</div>'
-                    : ((p.variants && p.variants.length > 0) ? '<div class="absolute top-1 right-1 bg-[#4F46E5] text-white text-[9px] font-bold px-1.5 py-0.5 rounded z-10">' + p.variants.length + ' VARIAN</div>' : '');
+                    : ((p.variants && p.variants.length > 0) ? '<div class="absolute top-1 right-1 bg-[#1D4ED8] text-white text-[9px] font-bold px-1.5 py-0.5 rounded z-10">' + p.variants.length + ' VARIAN</div>' : '');
                 return `
                 <div class="${cardClass}" ${clickAttr}>
                     ${badge}
@@ -410,7 +410,7 @@
                     </div>
                     <div class="p-2">
                         <div class="text-xs font-semibold text-gray-800 line-clamp-2 leading-tight">${escapeHtml(p.name)}</div>
-                        <div class="text-[#4338CA] font-bold text-xs font-mono mt-1">${formatRupiah(p.selling_price)}</div>
+                        <div class="text-[#1E40AF] font-bold text-xs font-mono mt-1">${formatRupiah(p.selling_price)}</div>
                         <div class="flex items-center justify-between mt-1">
                             <span class="text-[10px] text-gray-400 truncate max-w-[60px]">${p.sku || '-'}</span>
                             <span class="text-[10px] ${stockClass} font-semibold">${stockLabel}</span>
@@ -428,7 +428,7 @@
             }
             let html = '';
             for (let i = 1; i <= data.last_page; i++) {
-                html += `<button onclick="loadProducts(${i})" class="px-3 py-1 rounded-md text-sm font-medium ${i === currentPage ? 'bg-[#4F46E5] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${i}</button>`;
+                html += `<button onclick="loadProducts(${i})" class="px-3 py-1 rounded-md text-sm font-medium ${i === currentPage ? 'bg-[#1D4ED8] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${i}</button>`;
             }
             container.innerHTML = html;
         }
@@ -639,12 +639,12 @@
                             <span class="w-8 text-center font-mono text-sm">${item.qty}</span>
                             <button onclick="updateQty(${i}, 1)" class="w-6 h-6 rounded bg-gray-200 hover:bg-gray-300 flex items-center justify-center text-sm font-bold">+</button>
                         </div>
-                        <span class="font-mono font-bold text-sm text-[#4338CA]">${formatRupiah(item.price * item.qty)}</span>
+                        <span class="font-mono font-bold text-sm text-[#1E40AF]">${formatRupiah(item.price * item.qty)}</span>
                     </div>
                     ${(item.serials && item.serials.length)
                         ? `<div class="mt-1 text-[10px] text-gray-500 font-mono truncate">IMEI: ${item.serials.map(s => escapeHtml(s)).join(', ')}</div>`
                         : (item.serialTracking === 'optional'
-                            ? `<div class="mt-1"><button onclick="addImeiToItem(${i})" class="text-[10px] text-[#4F46E5] hover:text-[#4338CA] font-semibold">+ Tambah IMEI</button></div>`
+                            ? `<div class="mt-1"><button onclick="addImeiToItem(${i})" class="text-[10px] text-[#1D4ED8] hover:text-[#1E40AF] font-semibold">+ Tambah IMEI</button></div>`
                             : '')}
                 </div>
             `).join('');
@@ -1007,9 +1007,9 @@
                             <span class="text-xs text-gray-400">${h.time}</span>
                         </div>
                         <div class="text-sm text-gray-500 mb-2">${h.items.length} item &bull; ${h.items.map(i=>i.qty).reduce((a,b)=>a+b,0)} pcs</div>
-                        <div class="font-mono font-bold text-[#4F46E5] mb-3">${formatRupiah(total)}</div>
+                        <div class="font-mono font-bold text-[#1D4ED8] mb-3">${formatRupiah(total)}</div>
                         <div class="flex gap-2">
-                            <button onclick="recallHeld(${h.id})" class="bg-[#4F46E5] text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-[#4338CA]">Lanjutkan</button>
+                            <button onclick="recallHeld(${h.id})" class="bg-[#1D4ED8] text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-[#1E40AF]">Lanjutkan</button>
                             <button onclick="removeHeld(${h.id})" class="border border-[#e8a3a3] text-[#d63939] px-4 py-1.5 rounded-lg text-sm hover:bg-[#d63939]/8">Hapus</button>
                         </div>
                     </div>`;
@@ -1148,9 +1148,9 @@
                 var items = (data && data.items) || [];
                 if (!items.length || typeof addToCart !== 'function') return;
                 var bar = document.createElement('div');
-                bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9999;background:#0B1530;color:#fff;border:1px solid #26355c;border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:13px;';
+                bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9999;background:#080F1E;color:#fff;border:1px solid #26355c;border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:13px;';
                 bar.innerHTML = '<span><strong>' + items.length + ' item</strong> dari Katalog siap dimuat ke keranjang.</span>' +
-                    '<button id="tilloraLoadCart" style="background:#4F46E5;border:0;color:#fff;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer;">Muat</button>' +
+                    '<button id="tilloraLoadCart" style="background:#1D4ED8;border:0;color:#fff;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer;">Muat</button>' +
                     '<button id="tilloraDropCart" style="background:transparent;border:1px solid #3b4a73;color:#cbd5e1;border-radius:8px;padding:6px 12px;cursor:pointer;">Abaikan</button>';
                 document.body.appendChild(bar);
                 document.getElementById('tilloraDropCart').onclick = function () { try { localStorage.removeItem(KEY); } catch (e) {} bar.remove(); };

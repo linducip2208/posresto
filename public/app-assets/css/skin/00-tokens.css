@@ -1,65 +1,84 @@
 /* ==========================================================================
    00 TOKENS & BASE — kontrak desain untuk semua file skin-*.css
-   Semua agen WAJIB memakai variabel di bawah ini. Jangan hardcode warna
-   di luar daftar ini kecuali rgba() dari *-rgb yang tersedia.
+   Arah revamp: "Ink & Cobalt" — permukaan porselen sejuk, chrome ink,
+   satu aksen kobalt, amber sebagai aksen hangat tipis. Semua komponen
+   memakai variabel --app-* di bawah ini.
    ========================================================================== */
 :root {
-  --app-primary: #4F46E5;
-  --app-primary-rgb: 79, 70, 229;
-  --app-primary-hover: #4338CA;
-  --app-primary-soft: #EEF0FF;
-  --app-accent: #06B6D4;
-  --app-accent-rgb: 6, 182, 216;
-  --app-teal: #0D9488;
-  --app-teal-rgb: 13, 148, 133;
-  --app-navy: #0B1530;
-  --app-navy-2: #111D3D;
-  --app-navy-3: #1B2A52;
+  --app-primary: #1D4ED8;
+  --app-primary-rgb: 29, 78, 216;
+  --app-primary-hover: #1E40AF;
+  --app-primary-soft: #EEF4FF;
+  --app-accent: #D97706;
+  --app-accent-rgb: 217, 119, 6;
+  --app-teal: #0F766E;
+  --app-teal-rgb: 15, 118, 110;
+  --app-navy: #080F1E;
+  --app-navy-2: #0C162B;
+  --app-navy-3: #12213E;
   --app-success: #059669;
   --app-success-rgb: 5, 150, 105;
   --app-warning: #D97706;
-  --app-warning-rgb: 245, 158, 11;
-  --app-danger: #E11D48;
-  --app-danger-rgb: 225, 17, 72;
-  --app-info: #0284C7;
-  --app-violet: #7C3AED;
-  --app-heading: #0F1E3D;
-  --app-body: #334155;
-  --app-muted: #64748B;
-  --app-subtle: #94A3B8;
+  --app-warning-rgb: 217, 119, 6;
+  --app-danger: #DC2626;
+  --app-danger-rgb: 220, 38, 38;
+  --app-info: #0369A1;
+  --app-violet: #6D28D9;
+  --app-heading: #0B1220;
+  --app-body: #3F4A5C;
+  --app-muted: #667085;
+  --app-subtle: #98A2B3;
   --app-surface: #FFFFFF;
-  --app-bg: #F2F5FB;
-  --app-border: #E6EAF4;
-  --app-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --app-font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
-  --app-radius-xs: 7px;
+  --app-bg: #F4F5F8;
+  --app-border: #E4E8F0;
+  --app-font: "Instrument Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --app-font-display: "Instrument Sans", "Inter", system-ui, sans-serif;
+  --app-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --app-radius-xs: 8px;
   --app-radius-sm: 10px;
   --app-radius: 14px;
-  --app-radius-lg: 20px;
+  --app-radius-lg: 18px;
   --app-radius-pill: 999px;
-  --app-shadow-card: 0 1px 2px rgba(16, 24, 64, 0.05), 0 8px 24px -18px rgba(16, 24, 64, 0.25);
-  --app-shadow-pop: 0 12px 32px -8px rgba(16, 24, 64, 0.22);
+  --app-shadow-card: 0 1px 2px rgba(11, 18, 32, 0.04), 0 16px 36px -30px rgba(11, 18, 32, 0.28);
+  --app-shadow-pop: 0 20px 44px -18px rgba(11, 18, 32, 0.28), 0 2px 6px rgba(11, 18, 32, 0.06);
 }
 
 /* Base: font & latar. Tabler menangani reset lainnya. */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
 body {
   font-family: var(--app-font);
   color: var(--app-body);
   background: var(--app-bg);
+  font-feature-settings: "ss01" 1, "cv11" 1;
 }
-h1, h2, h3, .card-title, .page-title {
+h1, h2, h3, h4, .card-title, .page-title {
   font-family: var(--app-font-display);
   color: var(--app-heading);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+::selection {
+  background: var(--app-primary);
+  color: #fff;
 }
 
 /* Dark mode: ganti surface/bg saja, komponen menyesuaikan via var. */
 [data-bs-theme="dark"] {
+  --app-primary: #4F8DF7;
+  --app-primary-rgb: 79, 141, 247;
+  --app-primary-hover: #6BA0FF;
+  --app-primary-soft: rgba(79, 141, 247, 0.14);
   --app-heading: #F1F5F9;
   --app-body: #CBD5E1;
   --app-muted: #94A3B8;
-  --app-surface: #141D33;
-  --app-bg: #0B1226;
-  --app-border: #26314d;
-  --app-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --app-subtle: #64748B;
+  --app-surface: #101827;
+  --app-bg: #080E1A;
+  --app-border: #1F2A40;
+  --app-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 36px -30px rgba(0, 0, 0, 0.7);
+  --app-shadow-pop: 0 20px 44px -18px rgba(0, 0, 0, 0.65);
 }

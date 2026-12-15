@@ -3,6 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#0B1220">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <title>FAQ — {{ \App\Services\BrandService::name() }}</title>
     <meta name="description" content="Pertanyaan yang sering diajukan tentang aplikasi POS Resto.">
     <link rel="canonical" href="{{ config('app.url') }}/faq">
@@ -18,27 +21,34 @@
     @fonts
     @vite('resources/css/portal.css')
 </head>
-<body class="font-sans bg-stone-50 text-slate-800 antialiased">
-    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-slate-200">
-        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-            <a href="{{ route('home') }}" class="flex items-center gap-2 font-bold text-xl text-slate-900"><span><x-ti name="building-store" class="w-6 h-6" /></span> {{ \App\Services\BrandService::name() }}</a>
-            <div class="flex items-center gap-4">
-                <a href="{{ route('home') }}" class="text-sm text-slate-600 hover:text-blue-600 transition">Beranda</a>
-                <a href="{{ route('blog.index') }}" class="text-sm text-slate-600 hover:text-blue-600 transition">Blog</a>
-                <a href="/docs" class="text-sm text-slate-600 hover:text-blue-600 transition">Dokumentasi</a>
-                <a href="{{ route('login') }}" class="text-sm px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Masuk</a>
+<body class="font-sans bg-ink-50 text-ink-600 antialiased">
+    <nav class="pf-nav">
+        <div class="pf-shell">
+            <div class="pf-nav-inner">
+                <a href="{{ route('home') }}" class="pf-brand">
+                    <span class="pf-brand-mark"><x-ti name="building-store" class="w-[18px] h-[18px]" /></span>
+                    <span>{{ \App\Services\BrandService::name() }}</span>
+                </a>
+                <div class="pf-nav-links hidden md:flex">
+                    <a href="{{ route('home') }}">Beranda</a>
+                    <a href="{{ route('blog.index') }}">Blog</a>
+                    <a href="/docs">Dokumentasi</a>
+                    <a href="{{ route('faq') }}" class="is-active">FAQ</a>
+                </div>
+                <a href="{{ route('login') }}" class="pf-btn pf-btn-primary pf-btn-sm">Masuk</a>
             </div>
         </div>
     </nav>
 
-    <section class="bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900 text-white py-16">
-        <div class="max-w-3xl mx-auto px-4 text-center">
-            <h1 class="text-4xl font-extrabold mb-4">FAQ</h1>
-            <p class="text-blue-200 text-lg">Pertanyaan yang sering diajukan tentang aplikasi POS Resto.</p>
+    <section class="pf-public-hero py-14 sm:py-20">
+        <div class="pf-shell max-w-3xl text-center">
+            <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-white/50">Pusat bantuan</div>
+            <h1 class="pf-title text-white text-4xl sm:text-5xl mt-3">Pertanyaan umum</h1>
+            <p class="text-white/60 text-base sm:text-lg mt-4 max-w-xl mx-auto">Jawaban singkat untuk hal yang paling sering ditanyakan tentang POS Resto.</p>
         </div>
     </section>
 
-    <div class="max-w-3xl mx-auto px-4 py-16">
+    <div class="pf-shell max-w-3xl py-12 sm:py-16">
         @php
         $faqs = [
             ['q' => 'Apa itu POS Resto?', 'a' => 'POS Resto adalah aplikasi Point of Sale lengkap untuk restoran, kafe, dan rumah makan di Indonesia. Mencakup manajemen meja, waiter & kasir, dapur (KDS), QR ordering, resep & food cost, inventori bahan, delivery, laporan resto, dan program loyalitas pelanggan.'],
@@ -51,31 +61,34 @@
             ['q' => 'Apakah bisa custom/modifikasi?', 'a' => 'Source code POS Resto bisa dibeli untuk dimodifikasi sesuai kebutuhan bisnis Anda. Hubungi kami via WhatsApp untuk informasi lebih lanjut.'],
         ];
         @endphp
-        <div class="space-y-4">
+        <div class="space-y-3">
             @foreach($faqs as $faq)
-                <details class="group bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                    <summary class="flex items-center justify-between px-6 py-5 cursor-pointer hover:bg-slate-50 transition">
-                        <span class="font-semibold text-slate-800">{{ $faq['q'] }}</span>
-                        <x-ti name="chevron-down" class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" />
+                <details class="group pf-card px-5 sm:px-6 py-1">
+                    <summary class="flex items-center justify-between gap-4 py-5 cursor-pointer list-none">
+                        <span class="font-semibold text-ink-900">{{ $faq['q'] }}</span>
+                        <span class="flex-shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full border border-ink-100 text-ink-400 transition-transform duration-200 group-open:rotate-180">
+                            <x-ti name="chevron-down" class="w-4 h-4" />
+                        </span>
                     </summary>
-                    <div class="px-6 pb-5 text-slate-600 leading-relaxed">{{ $faq['a'] }}</div>
+                    <div class="pb-5 pr-8 text-sm leading-relaxed text-ink-400">{{ $faq['a'] }}</div>
                 </details>
             @endforeach
         </div>
+        <div class="mt-10 text-center">
+            <p class="text-sm text-ink-400 mb-4">Masih ada pertanyaan?</p>
+            <a href="{{ route('contact') }}" class="pf-btn pf-btn-primary">Hubungi kami</a>
+        </div>
     </div>
 
-    <footer class="bg-slate-900 text-slate-400 py-10 text-sm">
-        <div class="max-w-6xl mx-auto px-4 text-center">
-            <p class="mb-3">
-                <a href="/privacy" class="hover:text-white transition">Kebijakan Privasi</a>
-                <span class="mx-2">&middot;</span>
-                <a href="/terms" class="hover:text-white transition">Syarat &amp; Ketentuan</a>
-                <span class="mx-2">&middot;</span>
-                <a href="/contact" class="hover:text-white transition">Kontak</a>
-                <span class="mx-2">&middot;</span>
-                <a href="/faq" class="hover:text-white transition">FAQ</a>
-            </p>
-            <p>&copy; {{ date('Y') }} {{ \App\Services\BrandService::name() }} &middot; Powered by Laravel</p>
+    <footer class="pf-footer">
+        <div class="pf-shell py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-400">
+            <span>&copy; {{ date('Y') }} {{ \App\Services\BrandService::name() }} · Powered by Laravel</span>
+            <span class="flex gap-5">
+                <a href="/privacy" class="hover:text-brand-600">Kebijakan Privasi</a>
+                <a href="/terms" class="hover:text-brand-600">Syarat &amp; Ketentuan</a>
+                <a href="/contact" class="hover:text-brand-600">Kontak</a>
+                <a href="/faq" class="hover:text-brand-600">FAQ</a>
+            </span>
         </div>
     </footer>
 </body>

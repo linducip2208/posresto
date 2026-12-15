@@ -3,6 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#0B1220">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <title>{{ $seoTitle ?? $post->title . ' — ' . \App\Services\BrandService::name() }}</title>
     <meta name="description" content="{{ $seoDescription ?? $post->excerpt }}">
     <link rel="canonical" href="{{ route('blog.show', $post->slug) }}">
@@ -19,32 +22,36 @@
     @fonts
     @vite('resources/css/portal.css')
 </head>
-<body class="font-sans bg-stone-50 text-slate-800 antialiased">
-    {{-- Navbar --}}
-    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-slate-200">
-        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-            <a href="{{ route('home') }}" class="flex items-center gap-2 font-bold text-xl text-slate-900">
-                <span><x-ti name="building-store" class="w-6 h-6" /></span> {{ \App\Services\BrandService::name() }}
-            </a>
-            <div class="flex items-center gap-4">
-                <x-cms-menu location="header" class="contents" link-class="text-sm text-slate-600 hover:text-blue-600 transition">
-                <a href="{{ route('home') }}" class="text-sm text-slate-600 hover:text-blue-600 transition">Beranda</a>
-                <a href="{{ route('blog.index') }}" class="text-sm text-blue-600 font-semibold">Blog</a>
-                <a href="/docs" class="text-sm text-slate-600 hover:text-blue-600 transition">Dokumentasi</a>
-                </x-cms-menu>
-                <a href="{{ route('login') }}" class="text-sm px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Masuk</a>
+<body class="font-sans bg-ink-50 text-ink-600 antialiased">
+    <nav class="pf-nav">
+        <div class="pf-shell">
+            <div class="pf-nav-inner">
+                <a href="{{ route('home') }}" class="pf-brand">
+                    <span class="pf-brand-mark"><x-ti name="building-store" class="w-[18px] h-[18px]" /></span>
+                    <span>{{ \App\Services\BrandService::name() }}</span>
+                </a>
+                <div class="hidden md:flex items-center gap-7">
+                    <div class="pf-nav-links">
+                        <x-cms-menu location="header" class="contents" link-class="hover:text-brand-600">
+                        <a href="{{ route('home') }}">Beranda</a>
+                        <a href="{{ route('blog.index') }}" class="is-active">Blog</a>
+                        <a href="/docs">Dokumentasi</a>
+                        </x-cms-menu>
+                    </div>
+                    <a href="{{ route('login') }}" class="pf-btn pf-btn-primary pf-btn-sm">Masuk</a>
+                </div>
+                <a href="{{ route('login') }}" class="pf-btn pf-btn-primary pf-btn-sm md:hidden">Masuk</a>
             </div>
         </div>
     </nav>
 
-    {{-- Article Header --}}
-    <section class="bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900 text-white py-16">
-        <div class="max-w-3xl mx-auto px-4 text-center">
-            <a href="{{ route('blog.category', $post->category?->slug ?? '#') }}" class="inline-block text-xs bg-white/20 backdrop-blur text-white px-3 py-1 rounded-full font-semibold uppercase tracking-wider mb-4">
+    <section class="pf-public-hero py-12 sm:py-16">
+        <div class="pf-shell max-w-3xl text-center">
+            <a href="{{ route('blog.category', $post->category?->slug ?? '#') }}" class="inline-flex pf-badge bg-white/10 text-white border border-white/10 mb-4">
                 {{ $post->category?->name ?? 'Umum' }}
             </a>
-            <h1 class="text-3xl lg:text-4xl font-extrabold mb-4 leading-tight">{{ $post->title }}</h1>
-            <div class="flex items-center justify-center gap-3 text-blue-200 text-sm">
+            <h1 class="pf-title text-white text-3xl sm:text-4xl lg:text-[2.7rem] leading-tight">{{ $post->title }}</h1>
+            <div class="flex items-center justify-center gap-3 text-white/55 text-sm mt-5">
                 <span>{{ $post->author?->name ?? \App\Services\BrandService::name() }}</span>
                 <span>&middot;</span>
                 <span>{{ $post->published_at?->format('d M Y') }}</span>
@@ -52,28 +59,26 @@
         </div>
     </section>
 
-    {{-- Article Content --}}
-    <div class="max-w-6xl mx-auto px-4 py-12">
+    <div class="pf-shell max-w-6xl py-10 sm:py-14">
         <div class="grid lg:grid-cols-4 gap-8">
             <div class="lg:col-span-3">
                 @if($post->featured_image)
-                    <img src="{{ asset($post->featured_image) }}" alt="{{ $post->title }}" class="w-full rounded-2xl mb-8 shadow-lg">
+                    <img src="{{ asset($post->featured_image) }}" alt="{{ $post->title }}" class="w-full rounded-[18px] mb-7 border border-ink-100">
                 @endif
-                <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 lg:p-12">
-                    <div class="prose max-w-none text-slate-700 leading-relaxed text-[15px]">
+                <article class="pf-card p-6 sm:p-9 lg:p-11">
+                    <div class="pf-prose max-w-none">
                         {!! strip_tags($post->content, '<p><br><b><strong><i><em><u><ul><ol><li><h1><h2><h3><h4><blockquote><a><img><table><thead><tbody><tr><th><td><pre><code><hr>') !!}
                     </div>
                 </article>
 
-                {{-- Related Posts --}}
                 @if($relatedPosts->count())
                     <div class="mt-10">
-                        <h3 class="text-xl font-bold text-slate-900 mb-6">Artikel Terkait</h3>
+                        <h2 class="pf-title text-xl mb-5">Artikel terkait</h2>
                         <div class="grid md:grid-cols-3 gap-4">
                             @foreach($relatedPosts as $rp)
-                                <a href="{{ route('blog.show', $rp->slug) }}" class="group bg-white rounded-xl shadow-sm border border-slate-200 p-4 hover:shadow-md hover:-translate-y-1 transition">
-                                    <h4 class="font-semibold text-sm group-hover:text-blue-600 transition line-clamp-2">{{ $rp->title }}</h4>
-                                    <span class="text-xs text-slate-400 mt-2 block">{{ $rp->published_at?->format('d M Y') }}</span>
+                                <a href="{{ route('blog.show', $rp->slug) }}" class="group pf-card p-4 hover:border-brand-200 transition">
+                                    <h3 class="font-semibold text-sm text-ink-800 group-hover:text-brand-600 transition line-clamp-2">{{ $rp->title }}</h3>
+                                    <span class="text-xs text-ink-400 mt-2 block">{{ $rp->published_at?->format('d M Y') }}</span>
                                 </a>
                             @endforeach
                         </div>
@@ -81,49 +86,53 @@
                 @endif
             </div>
 
-            {{-- Sidebar --}}
-            <div class="space-y-6">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-                    <h4 class="font-bold text-sm uppercase tracking-wider text-slate-500 mb-4">Kategori</h4>
+            <aside class="space-y-5">
+                <div class="pf-card p-5">
+                    <h2 class="text-xs font-bold uppercase tracking-[0.1em] text-ink-400 mb-3.5">Kategori</h2>
                     <div class="space-y-1">
                         @foreach($categories as $cat)
                             <a href="{{ route('blog.category', $cat->slug) }}"
-                               class="flex items-center justify-between px-3 py-2 rounded-lg text-sm hover:bg-blue-50 hover:text-blue-600 transition {{ $post->category_id == $cat->id ? 'bg-blue-50 text-blue-600 font-semibold' : 'text-slate-600' }}">
+                               class="flex items-center justify-between px-3 py-2 rounded-[9px] text-sm hover:bg-brand-50 hover:text-brand-600 transition {{ $post->category_id == $cat->id ? 'bg-brand-50 text-brand-600 font-semibold' : 'text-ink-500' }}">
                                 <span>{{ $cat->name }}</span>
-                                <span class="text-xs bg-slate-100 px-2 py-0.5 rounded-full">{{ $cat->posts_count }}</span>
+                                <span class="text-xs bg-ink-100 px-2 py-0.5 rounded-full">{{ $cat->posts_count }}</span>
                             </a>
                         @endforeach
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-                    <h4 class="font-bold text-sm uppercase tracking-wider text-slate-500 mb-4">Terbaru</h4>
-                    <div class="space-y-3">
+                <div class="pf-card p-5">
+                    <h2 class="text-xs font-bold uppercase tracking-[0.1em] text-ink-400 mb-3.5">Terbaru</h2>
+                    <div class="space-y-3.5">
                         @foreach($recentPosts as $rp)
                             <a href="{{ route('blog.show', $rp->slug) }}" class="block group">
-                                <h5 class="text-sm font-semibold text-slate-700 group-hover:text-blue-600 transition line-clamp-2">{{ $rp->title }}</h5>
-                                <span class="text-xs text-slate-400">{{ $rp->published_at?->format('d M Y') }}</span>
+                                <h3 class="text-sm font-semibold text-ink-700 group-hover:text-brand-600 transition line-clamp-2">{{ $rp->title }}</h3>
+                                <span class="text-xs text-ink-400">{{ $rp->published_at?->format('d M Y') }}</span>
                             </a>
                         @endforeach
                     </div>
                 </div>
 
-                <div class="bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl shadow-lg p-6 text-white text-center">
-                    <div class="text-4xl mb-3">💻</div>
-                    <h4 class="font-bold mb-2">Butuh Aplikasi POS?</h4>
-                    <p class="text-sm text-blue-100 mb-4">{{ \App\Services\BrandService::name() }} siap pakai. Integrasi payment gateway, inventori, laporan lengkap.</p>
-                    <a href="https://wa.me/{{ \App\Services\BrandService::get('whatsapp') }}" target="_blank" class="inline-block w-full py-2.5 bg-white text-blue-700 rounded-xl font-semibold text-sm hover:bg-blue-50 transition">
-                        Chat WhatsApp
-                    </a>
+                <div class="rounded-[18px] bg-ink-900 text-white p-6 overflow-hidden relative">
+                    <div class="absolute inset-0 opacity-70 pointer-events-none" style="background: radial-gradient(70% 60% at 100% 0%, rgba(29,78,216,.55), transparent 60%);"></div>
+                    <div class="relative">
+                        <span class="inline-flex items-center justify-center w-10 h-10 rounded-[12px] bg-white/10 border border-white/10"><x-ti name="device-desktop" class="w-5 h-5" /></span>
+                        <h2 class="font-bold mt-4">Butuh aplikasi POS?</h2>
+                        <p class="text-sm text-white/60 mt-1.5 leading-relaxed">{{ \App\Services\BrandService::name() }} siap pakai. Integrasi payment gateway, inventori, laporan lengkap.</p>
+                        <a href="https://wa.me/{{ \App\Services\BrandService::get('whatsapp') }}" target="_blank" rel="noopener" class="pf-btn pf-btn-light pf-btn-block pf-btn-sm mt-5">Chat WhatsApp</a>
+                    </div>
                 </div>
-            </div>
+            </aside>
         </div>
     </div>
 
-    {{-- Footer --}}
-    <footer class="bg-slate-900 text-slate-400 py-10 text-sm">
-        <div class="max-w-6xl mx-auto px-4 text-center">
-            <p>&copy; {{ date('Y') }} {{ \App\Services\BrandService::name() }} &middot; Powered by Laravel</p>
+    <footer class="pf-footer">
+        <div class="pf-shell py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-400">
+            <span>&copy; {{ date('Y') }} {{ \App\Services\BrandService::name() }} · Powered by Laravel</span>
+            <span class="flex gap-5">
+                <a href="/privacy" class="hover:text-brand-600">Privasi</a>
+                <a href="/terms" class="hover:text-brand-600">Ketentuan</a>
+                <a href="/contact" class="hover:text-brand-600">Kontak</a>
+            </span>
         </div>
     </footer>
 </body>

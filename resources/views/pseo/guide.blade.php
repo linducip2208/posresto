@@ -28,24 +28,24 @@
     }
     </script>
 </head>
-<body class="bg-gray-50 min-h-screen">
-    <nav class="bg-blue-600 text-white">
+<body class="bg-ink-50 min-h-screen">
+    <nav class="bg-brand-600 text-white">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
             <a href="/" class="font-bold text-lg">POS Resto</a>
             <div class="flex gap-4 text-sm">
-                <a href="/" class="hover:text-blue-200">Beranda</a>
-                <a href="/kategori" class="hover:text-blue-200">Kategori</a>
-                <a href="/sitemap" class="hover:text-blue-200">Sitemap</a>
+                <a href="/" class="hover:text-brand-200">Beranda</a>
+                <a href="/kategori" class="hover:text-brand-200">Kategori</a>
+                <a href="/sitemap" class="hover:text-brand-200">Sitemap</a>
             </div>
         </div>
     </nav>
     <main class="max-w-4xl mx-auto px-4 py-8">
-        <h1 class="text-3xl font-extrabold text-gray-900 mb-2">{{ $label }} {{ $category->name }}</h1>
-        <p class="text-gray-600 mb-8">{{ $label }} {{ $category->name }} terlengkap. Panduan memilih produk terbaik sesuai budget dan kebutuhan Anda.</p>
+        <h1 class="text-3xl font-extrabold text-ink-900 mb-2">{{ $label }} {{ $category->name }}</h1>
+        <p class="text-ink-600 mb-8">{{ $label }} {{ $category->name }} terlengkap. Panduan memilih produk terbaik sesuai budget dan kebutuhan Anda.</p>
 
-        <div class="prose max-w-none bg-white rounded-xl shadow-sm border border-gray-100 p-8 mb-8">
-            <h2 class="text-xl font-bold text-gray-800 mb-4">Panduan {{ $label }} {{ $category->name }}</h2>
-            <p class="text-gray-600 leading-relaxed mb-4">
+        <div class="prose max-w-none bg-white rounded-xl shadow-sm border border-ink-100 p-8 mb-8">
+            <h2 class="text-xl font-bold text-ink-800 mb-4">Panduan {{ $label }} {{ $category->name }}</h2>
+            <p class="text-ink-600 leading-relaxed mb-4">
                 Kategori {{ $category->name }} memiliki banyak pilihan produk dengan variasi harga dan kualitas.
                 {{ $label === 'Tips Memilih' ? 'Berikut tips memilih produk terbaik berdasarkan kebutuhan Anda.' : '' }}
                 {{ $label === 'Cara Merawat' ? 'Perawatan yang tepat akan membuat produk lebih awet dan tahan lama.' : '' }}
@@ -55,24 +55,24 @@
             </p>
 
             @if($products->isNotEmpty())
-            <h3 class="text-lg font-bold text-gray-800 mb-3 mt-6">Produk {{ $category->name }} Populer</h3>
+            <h3 class="text-lg font-bold text-ink-800 mb-3 mt-6">Produk {{ $category->name }} Populer</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 @foreach($products as $product)
-                <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition">
-                    <h4 class="font-semibold text-gray-900">{{ $product->name }}</h4>
-                    <p class="text-sm text-gray-500 mt-1">Rp {{ number_format($product->selling_price, 0, ',', '.') }}</p>
+                <div class="border border-ink-200 rounded-lg p-4 hover:shadow-md transition">
+                    <h4 class="font-semibold text-ink-900">{{ $product->name }}</h4>
+                    <p class="text-sm text-ink-500 mt-1">Rp {{ number_format($product->selling_price, 0, ',', '.') }}</p>
                 </div>
                 @endforeach
             </div>
             @endif
         </div>
 
-        <div class="bg-blue-50 border border-blue-200 rounded-xl p-6">
-            <h3 class="font-bold text-blue-900 mb-2">Butuh Bantuan Memilih?</h3>
-            <p class="text-blue-700 text-sm">Hubungi tim kami untuk konsultasi produk terbaik sesuai kebutuhan Anda.</p>
+        <div class="bg-brand-50 border border-brand-200 rounded-xl p-6">
+            <h3 class="font-bold text-brand-900 mb-2">Butuh Bantuan Memilih?</h3>
+            <p class="text-brand-700 text-sm">Hubungi tim kami untuk konsultasi produk terbaik sesuai kebutuhan Anda.</p>
         </div>
     </main>
-    <footer class="bg-gray-800 text-gray-400 text-sm py-6 mt-8">
+    <footer class="bg-ink-800 text-ink-400 text-sm py-6 mt-8">
         <div class="max-w-6xl mx-auto px-4 text-center">
             &copy; {{ date('Y') }} POS Resto. Semua harga dapat berubah sewaktu-waktu.
         </div>

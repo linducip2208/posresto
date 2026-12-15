@@ -12,12 +12,12 @@
   body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial }
 </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center px-4 py-10">
+<body class="min-h-screen bg-gradient-to-br from-slate-900 via-ink-900 to-slate-900 flex items-center justify-center px-4 py-10">
 
 <div class="w-full max-w-xl">
   <div class="text-center mb-6">
-    <div class="inline-flex items-center justify-center w-16 h-16 bg-[#206bc4]/10 rounded-2xl border border-[#5b9bd9]/30 mb-4 pulse-ring">
-      <x-ti name="lock" class="w-8 h-8 text-[#8fb6e4]" />
+    <div class="inline-flex items-center justify-center w-16 h-16 bg-[#1D4ED8]/10 rounded-2xl border border-[#8DB2FF]/30 mb-4 pulse-ring">
+      <x-ti name="lock" class="w-8 h-8 text-[#B9D0FF]" />
     </div>
     <h1 class="text-3xl font-bold text-white">Aktivasi Aplikasi</h1>
     <p class="text-slate-400 mt-2">Aplikasi ini perlu di-aktivasi sebelum bisa digunakan.</p>
@@ -54,7 +54,7 @@
           placeholder="XXXXX-XXXXX-XXXXX-XXXXX"
           autocomplete="off"
           autofocus
-          class="block w-full px-4 py-3.5 bg-white border border-slate-300 rounded-lg font-mono uppercase tracking-wider text-center text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-[#206bc4] focus:border-[#206bc4]"
+          class="block w-full px-4 py-3.5 bg-white border border-slate-300 rounded-lg font-mono uppercase tracking-wider text-center text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-[#1D4ED8]"
           oninput="this.value = this.value.toUpperCase()"
         >
         <p class="text-xs text-slate-500 mt-1.5">Format: 4 grup × 5 karakter, dipisahkan tanda hubung.</p>
@@ -63,7 +63,7 @@
       <button
         type="submit"
         id="submitBtn"
-        class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 bg-[#206bc4] hover:bg-[#1a569d] text-white font-semibold rounded-lg transition shadow-lg shadow-[#206bc4]/30 disabled:opacity-50 disabled:cursor-not-allowed"
+        class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 bg-[#1D4ED8] hover:bg-[#1a569d] text-white font-semibold rounded-lg transition shadow-lg shadow-[#1D4ED8]/30 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <span id="submitText">Aktivasi</span>
         <x-ti name="arrow-right" class="w-5 h-5" />
@@ -73,7 +73,7 @@
     <div class="border-t border-slate-100 bg-slate-50 px-7 py-5">
       <p class="text-xs text-slate-500 text-center leading-relaxed">
         Belum punya activation key?
-        <a href="{{ $marketplace_url }}/user/licenses" target="_blank" class="text-[#206bc4] hover:text-[#1a569d] font-medium">
+        <a href="{{ $marketplace_url }}/user/licenses" target="_blank" class="text-[#1D4ED8] hover:text-[#1a569d] font-medium">
           Buka marketplace ↗
         </a>
         — login → /user/licenses → copy key dari kartu lisensimu.

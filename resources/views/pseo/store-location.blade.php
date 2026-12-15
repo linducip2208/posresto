@@ -32,49 +32,49 @@
     }
     </script>
 </head>
-<body class="bg-gray-50 min-h-screen">
-    <nav class="bg-blue-600 text-white">
+<body class="bg-ink-50 min-h-screen">
+    <nav class="bg-brand-600 text-white">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
             <a href="/" class="font-bold text-lg">POS Resto</a>
             <div class="flex gap-4 text-sm">
-                <a href="/" class="hover:text-blue-200">Beranda</a>
-                <a href="/kategori" class="hover:text-blue-200">Kategori</a>
-                <a href="/sitemap" class="hover:text-blue-200">Sitemap</a>
+                <a href="/" class="hover:text-brand-200">Beranda</a>
+                <a href="/kategori" class="hover:text-brand-200">Kategori</a>
+                <a href="/sitemap" class="hover:text-brand-200">Sitemap</a>
             </div>
         </div>
     </nav>
     <main class="max-w-6xl mx-auto px-4 py-8">
-        <h1 class="text-3xl font-extrabold text-gray-900 mb-2">Restoran di {{ $cityName }}</h1>
-        <p class="text-gray-600 mb-8">Kunjungi outlet kami di {{ $cityName }}. Menu lengkap, harga terbaik, bisa dine-in, takeaway, dan delivery.</p>
+        <h1 class="text-3xl font-extrabold text-ink-900 mb-2">Restoran di {{ $cityName }}</h1>
+        <p class="text-ink-600 mb-8">Kunjungi outlet kami di {{ $cityName }}. Menu lengkap, harga terbaik, bisa dine-in, takeaway, dan delivery.</p>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @forelse($outlets as $outlet)
-            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition">
-                <h3 class="font-bold text-gray-900 text-lg mb-2">{{ $outlet->name }}</h3>
-                <div class="space-y-2 text-sm text-gray-600">
+            <div class="bg-white rounded-xl shadow-sm border border-ink-100 p-6 hover:shadow-md transition">
+                <h3 class="font-bold text-ink-900 text-lg mb-2">{{ $outlet->name }}</h3>
+                <div class="space-y-2 text-sm text-ink-600">
                     <div class="flex items-start gap-2">
-                        <x-ti name="map-pin" class="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
+                        <x-ti name="map-pin" class="w-4 h-4 text-brand-500 mt-0.5 flex-shrink-0" />
                         <span>{{ $outlet->address }}</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <x-ti name="phone" class="w-4 h-4 text-blue-500 flex-shrink-0" />
+                        <x-ti name="phone" class="w-4 h-4 text-brand-500 flex-shrink-0" />
                         <span>{{ $outlet->phone }}</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <x-ti name="clock" class="w-4 h-4 text-blue-500 flex-shrink-0" />
+                        <x-ti name="clock" class="w-4 h-4 text-brand-500 flex-shrink-0" />
                         <span>{{ $outlet->active ? 'Buka' : 'Tutup' }}</span>
                     </div>
                 </div>
             </div>
             @empty
-            <div class="col-span-full text-center py-12 text-gray-400">
+            <div class="col-span-full text-center py-12 text-ink-400">
                 <p>Belum ada outlet di {{ $cityName }}.</p>
-                <a href="/" class="text-blue-600 hover:underline mt-2 inline-block">Lihat Semua Outlet</a>
+                <a href="/" class="text-brand-600 hover:underline mt-2 inline-block">Lihat Semua Outlet</a>
             </div>
             @endforelse
         </div>
     </main>
-    <footer class="bg-gray-800 text-gray-400 text-sm py-6 mt-8">
+    <footer class="bg-ink-800 text-ink-400 text-sm py-6 mt-8">
         <div class="max-w-6xl mx-auto px-4 text-center">
             &copy; {{ date('Y') }} POS Resto. Semua harga dapat berubah sewaktu-waktu.
         </div>

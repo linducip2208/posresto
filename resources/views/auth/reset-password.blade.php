@@ -6,52 +6,54 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#0B1220">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <title>Password baru — {{ $brandName }}</title>
+    @fonts
     @vite('resources/css/portal.css')
 </head>
-<body class="font-sans bg-slate-50 antialiased">
-    <div class="min-h-screen flex items-center justify-center p-8">
-        <div class="w-full max-w-md">
-            <a href="{{ route('home') }}" class="flex items-center gap-3 mb-8">
-                @if($logoUrl)
-                    <img src="{{ $logoUrl }}" alt="{{ $brandName }}" class="h-9 w-auto">
-                @else
-                    <div class="w-10 h-10 bg-[#206bc4] rounded-xl flex items-center justify-center"><x-ti name="building-store" class="w-6 h-6 text-white" /></div>
-                @endif
-                <span class="font-semibold text-xl tracking-tight text-slate-900">{{ $brandName }}</span>
-            </a>
-            <h1 class="text-4xl font-extrabold text-slate-900 mb-2">Password baru</h1>
-            <p class="text-slate-500 mb-8">Minimal 8 karakter.</p>
+<body class="font-sans antialiased">
+<div class="min-h-[100dvh] flex items-center justify-center px-5 py-12 bg-[#f5f6f8]">
+    <div class="w-full max-w-[430px]">
+        <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 mb-8">
+            @if($logoUrl)
+                <img src="{{ $logoUrl }}" alt="{{ $brandName }}" class="h-9 w-auto">
+            @else
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-[10px] bg-brand-600 text-white"><x-ti name="building-store" class="w-5 h-5" /></span>
+                <span class="font-bold text-lg text-ink-900">{{ $brandName }}</span>
+            @endif
+        </a>
+        <div class="pf-card p-7 sm:p-8">
+            <span class="pf-eyebrow">Keamanan akun</span>
+            <h1 class="pf-title text-[1.9rem] mt-4">Password baru</h1>
+            <p class="mt-2 text-sm text-ink-400">Minimal 8 karakter.</p>
 
             @if ($errors->any())
-                <div class="mb-6 p-4 bg-[#d63939]/8 border border-red-200 rounded-xl text-sm text-[#b22b2b]">
-                    @foreach ($errors->all() as $err)<div>{{ $err }}</div>@endforeach
+                <div class="pf-alert pf-alert-danger mt-6">
+                    <div>@foreach ($errors->all() as $err)<div>{{ $err }}</div>@endforeach</div>
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('password.update') }}" class="space-y-4">
+            <form method="POST" action="{{ route('password.update') }}" class="mt-6 space-y-4">
                 @csrf
                 <input type="hidden" name="token" value="{{ $token }}">
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Email</label>
-                    <input type="email" name="email" value="{{ old('email', $email ?? '') }}" required autofocus placeholder="email@example.com"
-                           class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl focus:ring-4 focus:ring-[#206bc4]/10 focus:border-[#206bc4] transition outline-none">
+                    <label for="email" class="pf-label">Email</label>
+                    <input id="email" type="email" name="email" value="{{ old('email', $email ?? '') }}" required autofocus placeholder="email@example.com" class="pf-input">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Password baru</label>
-                    <input type="password" name="password" required placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
-                           class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl focus:ring-4 focus:ring-[#206bc4]/10 focus:border-[#206bc4] transition outline-none">
+                    <label for="password" class="pf-label">Password baru</label>
+                    <input id="password" type="password" name="password" required placeholder="••••••••" class="pf-input">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Ulangi password baru</label>
-                    <input type="password" name="password_confirmation" required placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
-                           class="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl focus:ring-4 focus:ring-[#206bc4]/10 focus:border-[#206bc4] transition outline-none">
+                    <label for="password_confirmation" class="pf-label">Ulangi password baru</label>
+                    <input id="password_confirmation" type="password" name="password_confirmation" required placeholder="••••••••" class="pf-input">
                 </div>
-                <button type="submit" class="w-full py-3.5 bg-[#206bc4] hover:bg-[#1a569d] text-white font-semibold rounded-lg shadow-sm active:scale-[0.98] transition min-h-[48px]">
-                    Simpan password &rarr;
-                </button>
+                <button type="submit" class="pf-btn pf-btn-primary pf-btn-block min-h-[48px]">Simpan password <span aria-hidden="true">&rarr;</span></button>
             </form>
         </div>
     </div>
+</div>
 </body>
 </html>

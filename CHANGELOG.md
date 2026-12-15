@@ -3,6 +3,25 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.34.0] - 2026-12-15
+
+### Revamp UI web — arah "Ink & Cobalt" premium modern
+- Design system baru: tipografi Instrument Sans + JetBrains Mono, palet
+  ink/cobalt/amber, permukaan porselen, radius & shadow konsisten.
+- Dashboard admin (`public/app-assets/css`): token, topbar/nav, tombol,
+  form, tabel, kartu KPI, hero banner, dropdown, offcanvas, footer, dan
+  customizer dirapikan; font kini benar-benar dimuat via `@fonts`.
+- Landing page publik ditulis ulang: hero asimetris, bento visual, solusi
+  kuliner, daftar kapabilitas, FAQ `<details>`, demo, pricing, CTA, footer,
+  dan animasi reveal yang menghormati `prefers-reduced-motion`.
+- Auth & portal pelanggan: halaman masuk/lupa/reset password, layout portal,
+  dashboard pelanggan, daftar/detail pesanan memakai komponen `pf-*`.
+- Halaman publik (blog, FAQ, kontak, privasi, ketentuan, CMS, PSEO, error)
+  diselaraskan ke palet dan komponen yang sama; POS/QR/license ikut
+  diperbarui warnanya.
+- Aset Vite dibangun ulang (`npm run build`); CSS dashboard dirakit ulang
+  lewat `scripts/build_skin.py` (file `skin/21-premium.css`).
+
 ## [2.33.0] - 2026-12-11
 
 ### Audit finansial: kurang bayar, pajak/service, akun bayar, split, refund

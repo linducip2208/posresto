@@ -27,20 +27,20 @@ $typeLabels = [
 </head>
 <body class="p-6 max-w-5xl mx-auto">
     <div class="mb-8">
-        <a href="/" class="text-blue-600 hover:text-blue-800 text-sm">&larr; Kembali ke Beranda</a>
-        <h1 class="text-3xl font-extrabold text-gray-900 mt-2">Sitemap</h1>
-        <p class="text-gray-500 mt-1">{{ $totalPages }}+ halaman terindeks untuk SEO</p>
+        <a href="/" class="text-brand-600 hover:text-brand-800 text-sm">&larr; Kembali ke Beranda</a>
+        <h1 class="text-3xl font-extrabold text-ink-900 mt-2">Sitemap</h1>
+        <p class="text-ink-500 mt-1">{{ $totalPages }}+ halaman terindeks untuk SEO</p>
     </div>
 
     @foreach($grouped as $type => $pages)
     <div class="mb-8">
-        <h2 class="text-lg font-bold text-gray-800 mb-3 flex items-center gap-2">
-            <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-lg text-xs font-semibold uppercase">{{ $typeLabels[$type] ?? $type }}</span>
-            <span class="text-sm text-gray-400 font-normal">{{ count($pages) }} halaman</span>
+        <h2 class="text-lg font-bold text-ink-800 mb-3 flex items-center gap-2">
+            <span class="bg-brand-100 text-brand-700 px-3 py-1 rounded-lg text-xs font-semibold uppercase">{{ $typeLabels[$type] ?? $type }}</span>
+            <span class="text-sm text-ink-400 font-normal">{{ count($pages) }} halaman</span>
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             @foreach($pages as $page)
-            <a href="{{ $page['url'] }}" class="block bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 hover:border-blue-300 hover:text-blue-700 hover:shadow-sm transition-all truncate" title="{{ $page['title'] }}">
+            <a href="{{ $page['url'] }}" class="block bg-white border border-ink-200 rounded-lg px-3 py-2 text-sm text-ink-700 hover:border-brand-300 hover:text-brand-700 hover:shadow-sm transition-all truncate" title="{{ $page['title'] }}">
                 {{ Str::limit($page['title'], 60) }}
             </a>
             @endforeach
@@ -48,7 +48,7 @@ $typeLabels = [
     </div>
     @endforeach
 
-    <div class="text-center text-sm text-gray-400 py-8 border-t mt-8">
+    <div class="text-center text-sm text-ink-400 py-8 border-t mt-8">
         Sitemap ini di-generate otomatis setiap 24 jam. Terakhir update: {{ now()->format('d M Y H:i') }} WIB
     </div>
 </body>

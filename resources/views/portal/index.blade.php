@@ -2,85 +2,68 @@
 
 @section('title', 'Dashboard')
 
-@push('styles')
-<style>
-    .status-pending { background: #fef3c7; color: #92400e; }
-    .status-processed { background: #dbeafe; color: #1e40af; }
-    .status-completed { background: #d1fae5; color: #065f46; }
-    .status-cancelled { background: #fee2e2; color: #991b1b; }
-    .payment-paid { background: #d1fae5; color: #065f46; }
-    .payment-partial { background: #fef3c7; color: #92400e; }
-    .payment-unpaid { background: #fee2e2; color: #991b1b; }
-</style>
-@endpush
-
 @section('content')
-<div class="max-w-3xl mx-auto px-4 py-8">
+<div class="max-w-3xl mx-auto px-4 py-8 sm:py-12">
 
     @if (session('success'))
-        <div class="mb-6 p-4 bg-[#2fb344]/8 border border-green-200 rounded-xl text-sm text-[#268f36]">
-            {{ session('success') }}
-        </div>
+        <div class="pf-alert pf-alert-success mb-6">{{ session('success') }}</div>
     @endif
-
     @if (session('error'))
-        <div class="mb-6 p-4 bg-[#d63939]/8 border border-red-200 rounded-xl text-sm text-[#b22b2b]">
-            {{ session('error') }}
-        </div>
+        <div class="pf-alert pf-alert-danger mb-6">{{ session('error') }}</div>
     @endif
 
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-6">
-        <h1 class="text-xl font-bold text-gray-900">Selamat datang, {{ $customer->name }}!</h1>
-        <p class="text-sm text-gray-500 mt-1">{{ $customer->email }}</p>
-        @if ($customer->phone)
-            <p class="text-sm text-gray-400">{{ $customer->phone }}</p>
-        @endif
+    <div class="pf-card p-6 sm:p-8 mb-6">
+        <span class="pf-eyebrow">Portal pelanggan</span>
+        <h1 class="pf-title text-2xl sm:text-3xl mt-4">Selamat datang, {{ $customer->name }}</h1>
+        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-400">
+            <span>{{ $customer->email }}</span>
+            @if ($customer->phone)<span>{{ $customer->phone }}</span>@endif
+        </div>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
-            <p class="text-xs text-gray-400 uppercase tracking-wider font-semibold mb-1">Total Pesanan</p>
-            <p class="text-2xl font-bold text-gray-900">{{ $customer->orders_count }}</p>
+        <div class="pf-card p-5">
+            <p class="text-[11px] text-ink-400 uppercase tracking-[0.1em] font-bold mb-1.5">Total Pesanan</p>
+            <p class="pf-title text-2xl">{{ $customer->orders_count }}</p>
         </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
-            <p class="text-xs text-gray-400 uppercase tracking-wider font-semibold mb-1">Total Belanja</p>
-            <p class="text-2xl font-bold text-gray-900">Rp {{ number_format($customer->orders_sum_total_amount ?? 0, 0, ',', '.') }}</p>
+        <div class="pf-card p-5">
+            <p class="text-[11px] text-ink-400 uppercase tracking-[0.1em] font-bold mb-1.5">Total Belanja</p>
+            <p class="pf-title text-2xl">Rp {{ number_format($customer->orders_sum_total_amount ?? 0, 0, ',', '.') }}</p>
         </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
-            <p class="text-xs text-gray-400 uppercase tracking-wider font-semibold mb-1">Poin Loyalitas</p>
-            <p class="text-2xl font-bold text-[#206bc4]">{{ number_format($customer->total_points, 0, ',', '.') }}</p>
+        <div class="pf-card p-5">
+            <p class="text-[11px] text-ink-400 uppercase tracking-[0.1em] font-bold mb-1.5">Poin Loyalitas</p>
+            <p class="pf-title text-2xl text-brand-600">{{ number_format($customer->total_points, 0, ',', '.') }}</p>
         </div>
     </div>
 
     <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-semibold text-gray-900">Pesanan Terbaru</h2>
+        <h2 class="pf-title text-xl">Pesanan terbaru</h2>
     </div>
 
     @if ($recentOrders->isEmpty())
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 text-center">
-            <div class="inline-flex items-center justify-center w-14 h-14 bg-gray-100 rounded-full mb-4">
-                <x-ti name="receipt" class="w-7 h-7 text-gray-400" />
+        <div class="pf-card p-10 text-center">
+            <div class="inline-flex items-center justify-center w-14 h-14 bg-ink-50 rounded-[16px] mb-4 text-ink-300">
+                <x-ti name="receipt" class="w-7 h-7" />
             </div>
-            <p class="text-sm text-gray-500">Belum ada pesanan.</p>
+            <p class="text-sm text-ink-400">Belum ada pesanan.</p>
         </div>
     @else
-        <div class="space-y-4">
+        <div class="space-y-3.5">
             @foreach ($recentOrders as $order)
-                <a href="{{ route('portal.order', $order->id) }}" class="block bg-white rounded-2xl shadow-sm border border-gray-200 p-5 hover:border-[#8fb6e4] hover:shadow transition group">
-                    <div class="flex items-start justify-between mb-3">
+                <a href="{{ route('portal.order', $order->id) }}" class="group block pf-card p-5 hover:border-brand-200 transition">
+                    <div class="flex items-start justify-between gap-3 mb-3">
                         <div>
-                            <p class="text-sm font-semibold text-gray-900">{{ $order->order_number }}</p>
-                            <p class="text-xs text-gray-400 mt-0.5">{{ $order->created_at->format('d M Y, H:i') }}</p>
+                            <p class="text-sm font-bold text-ink-900 font-mono">{{ $order->order_number }}</p>
+                            <p class="text-xs text-ink-400 mt-1">{{ $order->created_at->format('d M Y, H:i') }}</p>
                         </div>
-                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold
+                        <span class="pf-badge
                             @switch($order->order_status)
-                                @case('pending') status-pending @break
-                                @case('processed') status-processed @break
-                                @case('completed') status-completed @break
-                                @case('cancelled') status-cancelled @break
-                                @default bg-gray-100 text-gray-600
-                            @endswitch
-                        ">
+                                @case('pending') pf-badge-warning @break
+                                @case('processed') pf-badge-info @break
+                                @case('completed') pf-badge-success @break
+                                @case('cancelled') pf-badge-danger @break
+                                @default pf-badge-neutral
+                            @endswitch">
                             @switch($order->order_status)
                                 @case('pending') Pending @break
                                 @case('processed') Diproses @break
@@ -90,36 +73,30 @@
                             @endswitch
                         </span>
                     </div>
-                    <div class="flex items-end justify-between">
+                    <div class="flex items-end justify-between gap-3">
                         <div>
-                            <p class="text-xs text-gray-400">
+                            <p class="text-xs text-ink-400">
                                 {{ $order->orderItems->count() }} item
-                                @if ($order->outlet)
-                                    &middot; {{ $order->outlet->name }}
-                                @endif
+                                @if ($order->outlet) &middot; {{ $order->outlet->name }} @endif
                             </p>
-                            <p class="text-sm text-gray-500 mt-1">
-                                <span class="
-                                    @switch($order->payment_status)
-                                        @case('paid') payment-paid @break
-                                        @case('partial') payment-partial @break
-                                        @case('unpaid') payment-unpaid @break
-                                        @default bg-gray-100 text-gray-600
-                                    @endswitch
-                                    inline-block px-2 py-0.5 rounded-full text-xs font-medium
-                                ">
-                                    @switch($order->payment_status)
-                                        @case('paid') Lunas @break
-                                        @case('partial') DP @break
-                                        @case('unpaid') Belum Bayar @break
-                                        @default {{ $order->payment_status }}
-                                    @endswitch
-                                </span>
-                            </p>
+                            <span class="mt-1.5 inline-flex pf-badge
+                                @switch($order->payment_status)
+                                    @case('paid') pf-badge-success @break
+                                    @case('partial') pf-badge-warning @break
+                                    @case('unpaid') pf-badge-danger @break
+                                    @default pf-badge-neutral
+                                @endswitch">
+                                @switch($order->payment_status)
+                                    @case('paid') Lunas @break
+                                    @case('partial') DP @break
+                                    @case('unpaid') Belum Bayar @break
+                                    @default {{ $order->payment_status }}
+                                @endswitch
+                            </span>
                         </div>
                         <div class="text-right">
-                            <p class="text-lg font-bold text-gray-900">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</p>
-                            <x-ti name="chevron-right" class="w-4 h-4 text-gray-300 group-hover:text-[#206bc4] ml-auto mt-0.5 transition" />
+                            <p class="text-lg font-bold text-ink-900 tabular-nums">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</p>
+                            <x-ti name="chevron-right" class="w-4 h-4 text-ink-300 group-hover:text-brand-600 ml-auto mt-0.5 transition" />
                         </div>
                     </div>
                 </a>
