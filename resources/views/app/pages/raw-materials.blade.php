@@ -46,7 +46,7 @@
                 <canvas id="materialChart" height="200"></canvas>
                 <ul class="legend-list mt-3">
                     @forelse($lowStock as $m)
-                    <li><span class="legend-dot" style="background:#ef4444"></span><span>{{ $m->name }} ({{ number_format($m->current_stock) }} {{ $m->unit->symbol ?? $m->unit->name ?? '' }})</span><strong class="ms-auto">min {{ number_format($m->min_stock) }}</strong></li>
+                    <li><span class="legend-dot" style="background:#DC2626"></span><span>{{ $m->name }} ({{ number_format($m->current_stock) }} {{ $m->unit->symbol ?? $m->unit->name ?? '' }})</span><strong class="ms-auto">min {{ number_format($m->min_stock) }}</strong></li>
                     @empty
                     <li><span>Semua stok bahan baku aman.</span></li>
                     @endforelse
@@ -102,7 +102,7 @@
 (function(){
     if(!window.Chart) return;
     new Chart(document.getElementById('materialChart'), {type:'bar',
-        data:{labels:@json($chartLabels), datasets:[{data:@json($chartValues), backgroundColor:'#06b6d4'}]},
+        data:{labels:@json($chartLabels), datasets:[{data:@json($chartValues), backgroundColor:'#D97706'}]},
         options:{indexAxis:'y', plugins:{legend:{display:false}}}});
 })();
 </script>

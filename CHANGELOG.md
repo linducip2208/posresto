@@ -3,6 +3,25 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.36.0] - 2026-12-15
+
+### Revamp seluruh halaman admin /app — premium modern
+- Stylesheet baru `skin/22-admin-pages.css` (dirakit ke `app.css`) menyelaraskan
+  seluruh 160+ halaman admin: latar ambient, kartu, tabel, form, tombol,
+  badge Bootstrap, alert, modal, offcanvas, pagination, list group, tab,
+  accordion, toast, theme preview, dan interpolasi halaman.
+- Varian tombol & badge (outline/, success/danger/warning/info/secondary)
+  diubah ke token Ink & Cobalt dengan gaya pill lembut; form control/select,
+  switch, file input, input-group, dan form-section dipoles konsisten.
+- Seluruh warna hex lama di 37 halaman admin (chart, legend, dot, status)
+  diseragamkan ke palet baru; halaman Settings → Appearance ikut memakai
+  swatch & opsi tipografi terbaru.
+- KPI card mendapat hover elevation dan dukungan varian lavender/emerald;
+  seluruh halaman admin diberi animasi masuk halus yang menghormati
+  `prefers-reduced-motion`.
+- Verifikasi: 557/557 test hijau (2691 assertions); smoke test 12 halaman
+  admin utama 200 tanpa error.
+
 ## [2.35.0] - 2026-12-15
 
 ### Auto FIFO/FEFO batch bahan baku + valuasi biaya aktual

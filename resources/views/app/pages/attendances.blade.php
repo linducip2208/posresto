@@ -138,7 +138,7 @@
   if (!window.Chart) return;
   Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
   new Chart(document.getElementById('attStatus'), {type:'doughnut',
-    data:{labels:@json($statusLabels),datasets:[{data:@json($statusCounts),backgroundColor:['#22C55E','#F59E0B','#EF4444','#6366F1','#06B6D4','#94A3B8']}]},
+    data:{labels:@json($statusLabels),datasets:[{data:@json($statusCounts),backgroundColor:['#059669','#D97706','#DC2626','#6366F1','#D97706','#94A3B8']}]},
     options:{plugins:{legend:{position:'bottom'}}}});
 })();
 </script>

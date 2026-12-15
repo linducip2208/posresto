@@ -41,7 +41,7 @@
     <div class="card-header"><div><h2 class="card-title">Revenue &amp; AOV harian</h2><p class="card-subtitle">30 hari terakhir · data asli</p></div></div>
     <div class="card-body">
         <div class="chart-box chart-lg"><canvas id="srDaily"></canvas></div>
-        <div class="chart-legend"><span><i class="legend-dot" style="background: var(--app-primary);"></i>Revenue</span><span><i class="legend-dot" style="background: #06B6D4;"></i>AOV</span></div>
+        <div class="chart-legend"><span><i class="legend-dot" style="background: var(--app-primary);"></i>Revenue</span><span><i class="legend-dot" style="background: #D97706;"></i>AOV</span></div>
     </div>
 </div>
 
@@ -97,8 +97,8 @@
   const fmtRp = v => 'Rp ' + Number(v||0).toLocaleString('id-ID');
   new Chart(document.getElementById('srDaily'), {type:'line',
     data:{labels:@json(array_map(fn($d) => \Carbon\Carbon::parse($d)->format('d M'), $labels)),datasets:[
-      {label:'Revenue',data:@json($revDaily),borderColor:'#4F46E5',backgroundColor:'rgba(79,70,229,.12)',fill:true,tension:.4,cubicInterpolationMode:'monotone',pointRadius:0,yAxisID:'y'},
-      {label:'AOV',data:@json($aovDaily),borderColor:'#06B6D4',borderDash:[5,5],fill:false,tension:.4,cubicInterpolationMode:'monotone',pointRadius:0,yAxisID:'y1'}]},
+      {label:'Revenue',data:@json($revDaily),borderColor:'#1D4ED8',backgroundColor:'rgba(79,70,229,.12)',fill:true,tension:.4,cubicInterpolationMode:'monotone',pointRadius:0,yAxisID:'y'},
+      {label:'AOV',data:@json($aovDaily),borderColor:'#D97706',borderDash:[5,5],fill:false,tension:.4,cubicInterpolationMode:'monotone',pointRadius:0,yAxisID:'y1'}]},
     options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+fmtRp(c.parsed.y)}}},
       scales:{y:{ticks:{callback:v=>v>=1e6?(v/1e6)+'jt':v>=1e3?(v/1e3)+'rb':v}},y1:{position:'right',grid:{drawOnChartArea:false},ticks:{callback:v=>v>=1e6?(v/1e6)+'jt':v>=1e3?(v/1e3)+'rb':v}}}}});
 })();

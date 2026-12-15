@@ -53,7 +53,7 @@
                 <canvas id="ratingChart" height="200"></canvas>
                 <ul class="legend-list mt-3">
                     @forelse($topSuppliers as $t)
-                    <li><span class="legend-dot" style="background:#f59e0b"></span><span>{{ $t['name'] }} ({{ number_format($t['count']) }}×)</span><strong class="ms-auto">{{ number_format($t['avg'], 1) }} / 5</strong></li>
+                    <li><span class="legend-dot" style="background:#D97706"></span><span>{{ $t['name'] }} ({{ number_format($t['count']) }}×)</span><strong class="ms-auto">{{ number_format($t['avg'], 1) }} / 5</strong></li>
                     @empty
                     <li><span>Belum ada penilaian supplier.</span></li>
                     @endforelse
@@ -112,7 +112,7 @@
 (function(){
     if(!window.Chart) return;
     new Chart(document.getElementById('ratingChart'), {type:'bar',
-        data:{labels:@json($chartLabels), datasets:[{data:@json($chartValues), backgroundColor:'#f59e0b'}]},
+        data:{labels:@json($chartLabels), datasets:[{data:@json($chartValues), backgroundColor:'#D97706'}]},
         options:{indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true, max:5}}}});
 })();
 </script>

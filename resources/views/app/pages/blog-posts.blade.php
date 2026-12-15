@@ -145,7 +145,7 @@
   if (!window.Chart) return;
   Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
   new Chart(document.getElementById('blogCat'), {type:'doughnut',
-    data:{labels:@json($catLabels),datasets:[{data:@json($catCounts),backgroundColor:['#4F46E5','#06B6D4','#22C55E','#F59E0B','#EF4444','#94A3B8']}]},
+    data:{labels:@json($catLabels),datasets:[{data:@json($catCounts),backgroundColor:['#1D4ED8','#D97706','#059669','#D97706','#DC2626','#94A3B8']}]},
     options:{plugins:{legend:{display:false}}}});
 })();
 </script>

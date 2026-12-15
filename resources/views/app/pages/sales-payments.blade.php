@@ -94,7 +94,7 @@
   if (!window.Chart) return;
   const fmtRp = v => 'Rp ' + Number(v||0).toLocaleString('id-ID');
   new Chart(document.getElementById('payDist'), {type:'doughnut',
-    data:{labels:@json($methodLabels),datasets:[{data:@json($methodTotals),backgroundColor:['#4F46E5','#06B6D4','#F59E0B','#F43F5E','#10B981','#8B5CF6']}]},
+    data:{labels:@json($methodLabels),datasets:[{data:@json($methodTotals),backgroundColor:['#1D4ED8','#D97706','#D97706','#F43F5E','#059669','#0369A1']}]},
     options:{plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>' '+c.label+': '+fmtRp(c.parsed)}}}}});
 })();
 </script>

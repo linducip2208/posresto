@@ -114,11 +114,11 @@
             <div class="card-header"><div><h2 class="card-title">Target harian bulan berjalan</h2><p class="card-subtitle">Hari operasional aktual: {{ $target['sales_days'] }} hari ada penjualan</p></div></div>
             <div class="card-body">
                 <ul class="legend-list">
-                    <li><span class="legend-dot" style="background:#6366f1"></span><span>Terkumpul (MTD)</span><strong class="ms-auto">Rp {{ number_format($target['mtd_revenue'],0,',','.') }}</strong></li>
-                    <li><span class="legend-dot" style="background:#ef4444"></span><span>Sisa ke BEP</span><strong class="ms-auto">{{ $target['remaining'] === null ? '-' : 'Rp '.number_format($target['remaining'],0,',','.') }}</strong></li>
-                    <li><span class="legend-dot" style="background:#f59e0b"></span><span>Wajib/hari (sisa bulan)</span><strong class="ms-auto">{{ $target['required_per_day'] === null ? '-' : 'Rp '.number_format($target['required_per_day'],0,',','.') }}</strong></li>
-                    <li><span class="legend-dot" style="background:#10b981"></span><span>Hari ini</span><strong class="ms-auto">Rp {{ number_format($target['today_revenue'],0,',','.') }}</strong></li>
-                    <li><span class="legend-dot" style="background:#06b6d1"></span><span>Proyeksi akhir bulan</span><strong class="ms-auto">Rp {{ number_format($target['projected_eom'],0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="background:#1D4ED8"></span><span>Terkumpul (MTD)</span><strong class="ms-auto">Rp {{ number_format($target['mtd_revenue'],0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="background:#DC2626"></span><span>Sisa ke BEP</span><strong class="ms-auto">{{ $target['remaining'] === null ? '-' : 'Rp '.number_format($target['remaining'],0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="background:#D97706"></span><span>Wajib/hari (sisa bulan)</span><strong class="ms-auto">{{ $target['required_per_day'] === null ? '-' : 'Rp '.number_format($target['required_per_day'],0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="background:#059669"></span><span>Hari ini</span><strong class="ms-auto">Rp {{ number_format($target['today_revenue'],0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="background:#D97706"></span><span>Proyeksi akhir bulan</span><strong class="ms-auto">Rp {{ number_format($target['projected_eom'],0,',','.') }}</strong></li>
                 </ul>
                 <div class="progress mt-3" style="height:22px">
                     <div class="progress-bar {{ $bep['achieved'] ? 'bg-success' : 'bg-warning' }}" style="width:{{ min(100, $bep['progress']) }}%">{{ $bep['progress'] }}%</div>
@@ -130,14 +130,14 @@
             <div class="card-header"><div><h2 class="card-title">Laba rugi periode</h2><p class="card-subtitle">Operasional vs jurnal (rekonsiliasi)</p></div></div>
             <div class="card-body">
                 <ul class="legend-list">
-                    <li><span class="legend-dot" style="background:#6366f1"></span><span>Gross (subtotal)</span><strong class="ms-auto">Rp {{ number_format($summary['gross_sales'],0,',','.') }}</strong></li>
-                    <li><span class="legend-dot" style="background:#f59e0b"></span><span>Diskon</span><strong class="ms-auto">− Rp {{ number_format($summary['discount_total'],0,',','.') }}</strong></li>
-                    <li><span class="legend-dot" style="background:#ef4444"></span><span>Refund/retur</span><strong class="ms-auto">− Rp {{ number_format($summary['refund_total'],0,',','.') }}</strong></li>
-                    <li><span class="legend-dot" style="background:#10b981"></span><span>Net sales</span><strong class="ms-auto">Rp {{ number_format($summary['net_sales'],0,',','.') }}</strong></li>
-                    <li><span class="legend-dot" style="background:#8b5cf6"></span><span>Pendapatan jurnal</span><strong class="ms-auto">Rp {{ number_format($summary['revenue_journal'],0,',','.') }}</strong></li>
-                    <li><span class="legend-dot" style="background:#ef4444"></span><span>HPP terjual</span><strong class="ms-auto">− Rp {{ number_format($summary['cogs'],0,',','.') }}</strong></li>
-                    <li><span class="legend-dot" style="background:#f59e0b"></span><span>Beban operasional</span><strong class="ms-auto">− Rp {{ number_format($summary['opex_total'],0,',','.') }}</strong></li>
-                    <li><span class="legend-dot" style="{{ $summary['net_profit'] >= 0 ? 'background:#10b981' : 'background:#ef4444' }}"></span><span>Laba bersih</span><strong class="ms-auto">Rp {{ number_format($summary['net_profit'],0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="background:#1D4ED8"></span><span>Gross (subtotal)</span><strong class="ms-auto">Rp {{ number_format($summary['gross_sales'],0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="background:#D97706"></span><span>Diskon</span><strong class="ms-auto">− Rp {{ number_format($summary['discount_total'],0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="background:#DC2626"></span><span>Refund/retur</span><strong class="ms-auto">− Rp {{ number_format($summary['refund_total'],0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="background:#059669"></span><span>Net sales</span><strong class="ms-auto">Rp {{ number_format($summary['net_sales'],0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="background:#0369A1"></span><span>Pendapatan jurnal</span><strong class="ms-auto">Rp {{ number_format($summary['revenue_journal'],0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="background:#DC2626"></span><span>HPP terjual</span><strong class="ms-auto">− Rp {{ number_format($summary['cogs'],0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="background:#D97706"></span><span>Beban operasional</span><strong class="ms-auto">− Rp {{ number_format($summary['opex_total'],0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="{{ $summary['net_profit'] >= 0 ? 'background:#059669' : 'background:#DC2626' }}"></span><span>Laba bersih</span><strong class="ms-auto">Rp {{ number_format($summary['net_profit'],0,',','.') }}</strong></li>
                 </ul>
                 <p class="small text-muted mt-2 mb-0">Pajak Rp {{ number_format($summary['tax_total'],0,',','.') }} · Service Rp {{ number_format($summary['service_total'],0,',','.') }} · Kembalian Rp {{ number_format($summary['change_given'],0,',','.') }} (tak masuk kas) · Tip titipan Rp {{ number_format($summary['tip_total'],0,',','.') }}.</p>
             </div>
@@ -178,13 +178,13 @@ $histJson = json_encode(array_map(function ($h) { return ['p' => $h['period'], '
     var c1 = document.getElementById('fiHistory');
     if (c1 && window.Chart) {
         new Chart(c1, {type:'line', data:{labels: hist.map(h=>h.p), datasets:[
-            {label:'Omzet', data: hist.map(h=>h.rev), borderColor:'#6366f1', backgroundColor:'rgba(99,102,241,.15)', fill:true, tension:.3},
-            {label:'BEP', data: hist.map(h=>h.bep), borderColor:'#ef4444', borderDash:[6,4], fill:false, tension:.3, spanGaps:true}
+            {label:'Omzet', data: hist.map(h=>h.rev), borderColor:'#1D4ED8', backgroundColor:'rgba(99,102,241,.15)', fill:true, tension:.3},
+            {label:'BEP', data: hist.map(h=>h.bep), borderColor:'#DC2626', borderDash:[6,4], fill:false, tension:.3, spanGaps:true}
         ]}, options:{responsive:true, plugins:{legend:{position:'bottom'}}}});
     }
     var c2 = document.getElementById('fiCash');
     if (c2 && window.Chart) {
-        new Chart(c2, {type:'bar', data:{labels:['Kas masuk','Kas keluar'], datasets:[{data:[{{ $summary['cash_in'] }}, {{ $summary['cash_out'] }}], backgroundColor:['#10b981','#ef4444']}]}, options:{responsive:true, plugins:{legend:{display:false}}}});
+        new Chart(c2, {type:'bar', data:{labels:['Kas masuk','Kas keluar'], datasets:[{data:[{{ $summary['cash_in'] }}, {{ $summary['cash_out'] }}], backgroundColor:['#059669','#DC2626']}]}, options:{responsive:true, plugins:{legend:{display:false}}}});
     }
 })();
 </script>

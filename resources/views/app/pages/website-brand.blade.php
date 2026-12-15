@@ -35,12 +35,12 @@
                 @endif
                 <ul class="legend-list">
                     <li><span><i class="legend-dot" style="background: var(--app-primary);"></i>Nama bisnis</span><strong>{{ $brand['business_name'] }}</strong></li>
-                    <li><span><i class="legend-dot" style="background: #06B6D4;"></i>Badan hukum</span><strong>{{ $brand['legal_name'] ?: '—' }}</strong></li>
+                    <li><span><i class="legend-dot" style="background: #D97706;"></i>Badan hukum</span><strong>{{ $brand['legal_name'] ?: '—' }}</strong></li>
                     <li><span><i class="legend-dot" style="background: {{ $brand['primary_color'] }};"></i>Warna primer</span><strong>{{ $brand['primary_color'] }}</strong></li>
                     <li><span><i class="legend-dot" style="background: {{ $brand['secondary_color'] }};"></i>Warna sekunder</span><strong>{{ $brand['secondary_color'] }}</strong></li>
                     <li><span><i class="legend-dot" style="background: {{ $brand['accent_color'] }};"></i>Aksen</span><strong>{{ $brand['accent_color'] }}</strong></li>
-                    <li><span><i class="legend-dot" style="background: #10B981;"></i>Email</span><strong>{{ $brand['contact_email'] }}</strong></li>
-                    <li><span><i class="legend-dot" style="background: #F59E0B;"></i>WhatsApp</span><strong>{{ $brand['whatsapp'] }}</strong></li>
+                    <li><span><i class="legend-dot" style="background: #059669;"></i>Email</span><strong>{{ $brand['contact_email'] }}</strong></li>
+                    <li><span><i class="legend-dot" style="background: #D97706;"></i>WhatsApp</span><strong>{{ $brand['whatsapp'] }}</strong></li>
                 </ul>
             </div>
         </div>

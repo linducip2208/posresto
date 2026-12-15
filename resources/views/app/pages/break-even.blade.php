@@ -90,13 +90,13 @@
                     <div class="progress-bar bg-success" style="width:{{ $data['progress'] }}%">{{ $data['progress'] }}%</div>
                 </div>
                 <ul class="legend-list">
-                    <li><span class="legend-dot" style="background:#6366f1"></span><span>Omzet</span><strong class="ms-auto">Rp {{ number_format($data['revenue'],0,',','.') }}</strong></li>
-                    <li><span class="legend-dot" style="background:#ef4444"></span><span>HPP (bahan baku dari BOM)</span><strong class="ms-auto">Rp {{ number_format($data['cogs'],0,',','.') }}</strong></li>
-                    <li><span class="legend-dot" style="background:#f59e0b"></span><span>Biaya variabel lain</span><strong class="ms-auto">Rp {{ number_format($data['variable_expenses'],0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="background:#1D4ED8"></span><span>Omzet</span><strong class="ms-auto">Rp {{ number_format($data['revenue'],0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="background:#DC2626"></span><span>HPP (bahan baku dari BOM)</span><strong class="ms-auto">Rp {{ number_format($data['cogs'],0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="background:#D97706"></span><span>Biaya variabel lain</span><strong class="ms-auto">Rp {{ number_format($data['variable_expenses'],0,',','.') }}</strong></li>
                     @foreach($data['fixed_detail'] as $cat => $tot)
-                    <li><span class="legend-dot" style="background:#10b981"></span><span> Tetap: {{ $cat }}</span><strong class="ms-auto">Rp {{ number_format($tot,0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="background:#059669"></span><span> Tetap: {{ $cat }}</span><strong class="ms-auto">Rp {{ number_format($tot,0,',','.') }}</strong></li>
                     @endforeach
-                    <li><span class="legend-dot" style="background:#06b6d1"></span><span>Margin kontribusi ({{ $data['cm_ratio'] }}%)</span><strong class="ms-auto">Rp {{ number_format($data['contribution'],0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="background:#D97706"></span><span>Margin kontribusi ({{ $data['cm_ratio'] }}%)</span><strong class="ms-auto">Rp {{ number_format($data['contribution'],0,',','.') }}</strong></li>
                 </ul>
             </div>
         </div>

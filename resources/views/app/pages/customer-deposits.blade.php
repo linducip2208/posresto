@@ -153,7 +153,7 @@
   Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
   const fmtRp = v => 'Rp ' + Number(v||0).toLocaleString('id-ID');
   new Chart(document.getElementById('depType'), {type:'bar',
-    data:{labels:@json($typeLabels),datasets:[{label:'Transaksi',data:@json($typeCounts),backgroundColor:'#06B6D4',borderRadius:5}]},
+    data:{labels:@json($typeLabels),datasets:[{label:'Transaksi',data:@json($typeCounts),backgroundColor:'#D97706',borderRadius:5}]},
     options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.y+' transaksi'}}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
 })();
 </script>

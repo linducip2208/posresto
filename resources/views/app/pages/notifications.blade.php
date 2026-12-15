@@ -121,7 +121,7 @@
   if (!window.Chart) return;
   Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
   new Chart(document.getElementById('notifType'), {type:'bar',
-    data:{labels:@json($typeLabels),datasets:[{label:'Notifikasi',data:@json($typeCounts),backgroundColor:'#4F46E5',borderRadius:5}]},
+    data:{labels:@json($typeLabels),datasets:[{label:'Notifikasi',data:@json($typeCounts),backgroundColor:'#1D4ED8',borderRadius:5}]},
     options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{precision:0}}}}});
 })();
 </script>

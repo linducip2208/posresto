@@ -46,7 +46,7 @@
                 <canvas id="assemblyChart" height="200"></canvas>
                 <ul class="legend-list mt-3">
                     @forelse($statusSummary as $status => $count)
-                    <li><span class="legend-dot" style="background:#6366f1"></span><span>{{ ucfirst($status) }}</span><strong class="ms-auto">{{ number_format($count) }}</strong></li>
+                    <li><span class="legend-dot" style="background:#1D4ED8"></span><span>{{ ucfirst($status) }}</span><strong class="ms-auto">{{ number_format($count) }}</strong></li>
                     @empty
                     <li><span>Belum ada data assembly order.</span></li>
                     @endforelse
@@ -97,7 +97,7 @@
 (function(){
     if(!window.Chart) return;
     new Chart(document.getElementById('assemblyChart'), {type:'doughnut',
-        data:{labels:@json($chartLabels), datasets:[{data:@json($chartValues), backgroundColor:['#6366f1','#06b6d4','#10b981','#f59e0b','#ef4444']}]},
+        data:{labels:@json($chartLabels), datasets:[{data:@json($chartValues), backgroundColor:['#1D4ED8','#D97706','#059669','#D97706','#DC2626']}]},
         options:{plugins:{legend:{display:false}}}});
 })();
 </script>

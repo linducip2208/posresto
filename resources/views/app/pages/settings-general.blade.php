@@ -31,11 +31,11 @@
                 @endif
                 <ul class="legend-list">
                     <li><span><i class="legend-dot" style="background: var(--app-primary);"></i>Nama aplikasi</span><strong>{{ $appName }}</strong></li>
-                    <li><span><i class="legend-dot" style="background: #06B6D4;"></i>Tipe order</span><strong>{{ collect($orderTypes)->pluck('label')->join(', ') }}</strong></li>
-                    <li><span><i class="legend-dot" style="background: #10B981;"></i>Serial tracking default</span><strong>{{ $serialDefault }}</strong></li>
-                    <li><span><i class="legend-dot" style="background: #F59E0B;"></i>Pajak (%)</span><strong>{{ $taxPercent }}</strong></li>
-                    <li><span><i class="legend-dot" style="background: #EF4444;"></i>Service charge (%)</span><strong>{{ $serviceChargePercent }}</strong></li>
-                    <li><span><i class="legend-dot" style="background: #8B5CF6;"></i>Ongkir flat (Rp)</span><strong>{{ number_format($deliveryFlatFee, 0, ',', '.') }}</strong></li>
+                    <li><span><i class="legend-dot" style="background: #D97706;"></i>Tipe order</span><strong>{{ collect($orderTypes)->pluck('label')->join(', ') }}</strong></li>
+                    <li><span><i class="legend-dot" style="background: #059669;"></i>Serial tracking default</span><strong>{{ $serialDefault }}</strong></li>
+                    <li><span><i class="legend-dot" style="background: #D97706;"></i>Pajak (%)</span><strong>{{ $taxPercent }}</strong></li>
+                    <li><span><i class="legend-dot" style="background: #DC2626;"></i>Service charge (%)</span><strong>{{ $serviceChargePercent }}</strong></li>
+                    <li><span><i class="legend-dot" style="background: #0369A1;"></i>Ongkir flat (Rp)</span><strong>{{ number_format($deliveryFlatFee, 0, ',', '.') }}</strong></li>
                 </ul>
             </div>
         </div>

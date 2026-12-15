@@ -72,7 +72,7 @@
                                 <canvas id="catChart" height="220"></canvas>
                                 <ul class="legend-list mt-3">
                                     @foreach($categories->sortByDesc('stock_value')->take(8) as $c)
-                                    <li><span class="legend-dot" style="background:#6366f1"></span><span>{{ $c->name }}</span><strong class="ms-auto">{{ tillora_rp($c->stock_value) }}</strong></li>
+                                    <li><span class="legend-dot" style="background:#1D4ED8"></span><span>{{ $c->name }}</span><strong class="ms-auto">{{ tillora_rp($c->stock_value) }}</strong></li>
                                     @endforeach
                                 </ul>
                             </div>
@@ -84,7 +84,7 @@
 (function(){
     if(!window.Chart) return;
     new Chart(document.getElementById('catChart'), {type:'doughnut',
-        data:{labels:@json($categories->pluck('name')), datasets:[{data:@json($categories->pluck('stock_value')->map(fn($v)=>(float)$v)), backgroundColor:['#6366f1','#06b6d4','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6']}]},
+        data:{labels:@json($categories->pluck('name')), datasets:[{data:@json($categories->pluck('stock_value')->map(fn($v)=>(float)$v)), backgroundColor:['#1D4ED8','#D97706','#059669','#D97706','#DC2626','#0369A1','#ec4899','#14b8a6']}]},
         options:{plugins:{legend:{display:false}}}});
 })();
 </script>

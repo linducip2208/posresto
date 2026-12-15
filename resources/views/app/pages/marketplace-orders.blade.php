@@ -161,7 +161,7 @@
   if (!window.Chart) return;
   Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
   new Chart(document.getElementById('mpCount'), {type:'bar',
-    data:{labels:@json($platLabels),datasets:[{label:'Pesanan',data:@json($platCounts),backgroundColor:'#4F46E5',borderRadius:5}]},
+    data:{labels:@json($platLabels),datasets:[{label:'Pesanan',data:@json($platCounts),backgroundColor:'#1D4ED8',borderRadius:5}]},
     options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
 })();
 </script>

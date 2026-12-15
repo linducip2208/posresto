@@ -47,7 +47,7 @@
                 <div class="chart-box"><canvas id="accTypeChart"></canvas></div>
                 <ul class="legend-list mt-3">
                     @forelse($typeRows as $t)
-                    <li><span class="legend-dot" style="background:#6366f1"></span><span>{{ $t['type'] }}</span><strong class="ms-auto">{{ number_format($t['count'],0,',','.') }}</strong></li>
+                    <li><span class="legend-dot" style="background:#1D4ED8"></span><span>{{ $t['type'] }}</span><strong class="ms-auto">{{ number_format($t['count'],0,',','.') }}</strong></li>
                     @empty
                     <li class="text-muted">Belum ada akun.</li>
                     @endforelse
@@ -108,7 +108,7 @@
 (function(){
   if (!window.Chart) return;
   new Chart(document.getElementById('accTypeChart'), {type:'doughnut',
-    data:{labels:@json($typeLabels), datasets:[{data:@json($typeValues), backgroundColor:['#6366f1','#06b6d4','#10b981','#f59e0b','#ef4444','#8b5cf6']}]},
+    data:{labels:@json($typeLabels), datasets:[{data:@json($typeValues), backgroundColor:['#1D4ED8','#D97706','#059669','#D97706','#DC2626','#0369A1']}]},
     options:{plugins:{legend:{display:false}}}});
 })();
 </script>

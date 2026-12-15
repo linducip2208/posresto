@@ -115,7 +115,7 @@
         type: 'bar',
         data: {
             labels: @json($tiers->pluck('name')),
-            datasets: [{ label: 'Members', data: @json($tiers->pluck('customers_count')), backgroundColor: '#6366f1' }]
+            datasets: [{ label: 'Members', data: @json($tiers->pluck('customers_count')), backgroundColor: '#1D4ED8' }]
         },
         options: { responsive: true, plugins: { legend: { display: false } } }
     });

@@ -15,14 +15,14 @@
             <strong style="display:block;font-size:13px;font-weight:700">Pasang {{ \App\Services\BrandService::name() }}</strong>
             <span style="display:block;font-size:11.5px;opacity:.75">Akses lebih cepat, bisa dipakai offline.</span>
         </div>
-        <button type="button" id="pwaInstallBtn" style="flex-shrink:0;border:0;border-radius:9px;padding:8px 12px;background:#4F46E5;color:#fff;font:700 12px system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer">Install</button>
+        <button type="button" id="pwaInstallBtn" style="flex-shrink:0;border:0;border-radius:9px;padding:8px 12px;background:#1D4ED8;color:#fff;font:700 12px system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer">Install</button>
         <button type="button" id="pwaInstallDismiss" aria-label="Tutup ajakan install" style="flex-shrink:0;border:0;background:transparent;color:#fff;opacity:.55;font-size:20px;line-height:1;cursor:pointer;padding:0 2px">&times;</button>
     </div>
 </div>
 
 <div id="pwaUpdateToast" role="status" aria-live="polite" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:2147483000;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;background:#0B1530;border:1px solid #26355c;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.35);font:400 13px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;max-width:calc(100vw - 24px)">
     <i style="font-style:normal">Versi baru tersedia.</i>
-    <button type="button" id="pwaUpdateBtn" style="border:0;border-radius:8px;padding:7px 11px;background:#4F46E5;color:#fff;font:700 12px system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer">Muat ulang</button>
+    <button type="button" id="pwaUpdateBtn" style="border:0;border-radius:8px;padding:7px 11px;background:#1D4ED8;color:#fff;font:700 12px system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer">Muat ulang</button>
 </div>
 
 <script>
@@ -177,7 +177,7 @@
         } else if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(accent)) {
             themeMeta.setAttribute('content', accent);
         } else {
-            themeMeta.setAttribute('content', '#4f46e5');
+            themeMeta.setAttribute('content', '#1D4ED8');
         }
     }
 

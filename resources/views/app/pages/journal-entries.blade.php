@@ -49,7 +49,7 @@
     <div class="card-header"><div><h2 class="card-title">Arus debit &amp; kredit harian</h2><p class="card-subtitle">14 hari terakhir · data asli</p></div></div>
     <div class="card-body">
         <div class="chart-box chart-lg"><canvas id="jeTrend"></canvas></div>
-        <div class="chart-legend"><span><i class="legend-dot" style="background: var(--app-primary);"></i>Debit</span><span><i class="legend-dot" style="background: #06B6D4;"></i>Kredit</span></div>
+        <div class="chart-legend"><span><i class="legend-dot" style="background: var(--app-primary);"></i>Debit</span><span><i class="legend-dot" style="background: #D97706;"></i>Kredit</span></div>
     </div>
 </div>
 
@@ -119,8 +119,8 @@
   if (!window.Chart) return;
   new Chart(document.getElementById('jeTrend'), {type:'bar',
     data:{labels:@json($trendLabels), datasets:[
-      {label:'Debit',data:@json($trendDebit),backgroundColor:'#4F46E5'},
-      {label:'Kredit',data:@json($trendCredit),backgroundColor:'#06B6D4'}]},
+      {label:'Debit',data:@json($trendDebit),backgroundColor:'#1D4ED8'},
+      {label:'Kredit',data:@json($trendCredit),backgroundColor:'#D97706'}]},
     options:{plugins:{legend:{display:false}}}});
 })();
 </script>

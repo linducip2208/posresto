@@ -116,7 +116,7 @@
 (function(){
   if (!window.Chart) return;
   new Chart(document.getElementById('couponUsage'), {type:'bar',
-    data:{labels:@json($usageLabels),datasets:[{label:'Pemakaian',data:@json($usageData),backgroundColor:'#4F46E5',borderRadius:4}]},
+    data:{labels:@json($usageLabels),datasets:[{label:'Pemakaian',data:@json($usageData),backgroundColor:'#1D4ED8',borderRadius:4}]},
     options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
 })();
 </script>

@@ -51,9 +51,9 @@
                 <div class="cell-user mb-4"><span class="avatar tone-primary" style="width:52px;height:52px;font-size:1.1rem;">{{ strtoupper(substr($user->name ?? '?',0,2)) }}</span><div><span class="cell-title" style="font-size:1.05rem;">{{ $user->name }}</span><span class="cell-sub">{{ $user->email }}</span></div></div>
                 <ul class="legend-list">
                     <li><span><i class="legend-dot" style="background: var(--app-primary);"></i>Peran</span><strong>{{ $roleLabel }}</strong></li>
-                    <li><span><i class="legend-dot" style="background: #06B6D4;"></i>Status</span><strong>{{ $user->active ? 'Aktif' : 'Nonaktif' }}</strong></li>
-                    <li><span><i class="legend-dot" style="background: #10B981;"></i>Outlet</span><strong>{{ $outletNames ? implode(', ', $outletNames) : '—' }}</strong></li>
-                    <li><span><i class="legend-dot" style="background: #F59E0B;"></i>Penjualan MTD</span><strong>{{ tillora_rp($mtdSales) }} ({{ number_format($mtdCount,0,',','.') }})</strong></li>
+                    <li><span><i class="legend-dot" style="background: #D97706;"></i>Status</span><strong>{{ $user->active ? 'Aktif' : 'Nonaktif' }}</strong></li>
+                    <li><span><i class="legend-dot" style="background: #059669;"></i>Outlet</span><strong>{{ $outletNames ? implode(', ', $outletNames) : '—' }}</strong></li>
+                    <li><span><i class="legend-dot" style="background: #D97706;"></i>Penjualan MTD</span><strong>{{ tillora_rp($mtdSales) }} ({{ number_format($mtdCount,0,',','.') }})</strong></li>
                 </ul>
             </div>
         </div>

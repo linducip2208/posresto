@@ -94,8 +94,8 @@
     if(!el) return;
     new Chart(el, {type:'bar',
         data:{labels:@json($valuation->pluck('name')), datasets:[
-            {label:'Cost', data:@json($valuation->pluck('cost')->map(fn($v)=>(float)$v)), backgroundColor:'#6366f1'},
-            {label:'Retail', data:@json($valuation->pluck('retail')->map(fn($v)=>(float)$v)), backgroundColor:'#06b6d4'}]},
+            {label:'Cost', data:@json($valuation->pluck('cost')->map(fn($v)=>(float)$v)), backgroundColor:'#1D4ED8'},
+            {label:'Retail', data:@json($valuation->pluck('retail')->map(fn($v)=>(float)$v)), backgroundColor:'#D97706'}]},
         options:{plugins:{legend:{position:'bottom'}}, scales:{y:{ticks:{callback:function(v){return 'Rp '+(v/1000000)+' jt';}}}}}});
 })();
 </script>

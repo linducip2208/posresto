@@ -98,8 +98,8 @@
   if (!window.Chart) return;
   new Chart(document.getElementById('budChart'), {type:'bar',
     data:{labels:@json($periodLabels), datasets:[
-      {label:'Target',data:@json($revTargets),backgroundColor:'#4F46E5'},
-      {label:'Aktual',data:@json($revActuals),backgroundColor:'#06B6D4'}]},
+      {label:'Target',data:@json($revTargets),backgroundColor:'#1D4ED8'},
+      {label:'Aktual',data:@json($revActuals),backgroundColor:'#D97706'}]},
     options:{plugins:{legend:{display:false}}}});
 })();
 </script>

@@ -59,7 +59,7 @@ $fmtDelta = fn($v, $suffix='') => ($v >= 0 ? '+' : '').number_format($v,1).'%'.$
         </div>
         <div class="card-body">
             <div class="chart-box chart-lg"><canvas id="soDaily"></canvas></div>
-            <div class="chart-legend"><span><i class="legend-dot" style="background: var(--app-primary);"></i>Revenue</span><span><i class="legend-dot" style="background: #06B6D4;"></i>Gross profit</span></div>
+            <div class="chart-legend"><span><i class="legend-dot" style="background: var(--app-primary);"></i>Revenue</span><span><i class="legend-dot" style="background: #D97706;"></i>Gross profit</span></div>
         </div>
     </div>
 </div>
@@ -72,7 +72,7 @@ $fmtDelta = fn($v, $suffix='') => ($v >= 0 ? '+' : '').number_format($v,1).'%'.$
                 <div class="chart-box chart-donut"><canvas id="soPay"></canvas></div>
                 <ul class="legend-list mt-3">
                     @forelse($payNames as $i => $nm)
-                    <li><span><i class="legend-dot" style="background: {{ ['#4F46E5','#06B6D4','#10B981','#F59E0B','#8b5cf6','#E11D48'][$i % 6] }};"></i>{{ $nm }}</span><strong>{{ tillora_rp($payTotals[$i]) }}</strong></li>
+                    <li><span><i class="legend-dot" style="background: {{ ['#1D4ED8','#D97706','#059669','#D97706','#0369A1','#DC2626'][$i % 6] }};"></i>{{ $nm }}</span><strong>{{ tillora_rp($payTotals[$i]) }}</strong></li>
                     @empty
                     <li class="text-muted">Belum ada pembayaran di periode ini.</li>
                     @endforelse
@@ -87,7 +87,7 @@ $fmtDelta = fn($v, $suffix='') => ($v >= 0 ? '+' : '').number_format($v,1).'%'.$
                 <div class="chart-box chart-donut"><canvas id="soCat"></canvas></div>
                 <ul class="legend-list mt-3">
                     @forelse($catNames as $i => $nm)
-                    <li><span><i class="legend-dot" style="background: {{ ['#4F46E5','#06B6D4','#10B981','#F59E0B','#8b5cf6','#E11D48','#0ea5e9','#84cc16'][$i % 8] }};"></i>{{ $nm }}</span><strong>{{ tillora_rp($catTotals[$i]) }}</strong></li>
+                    <li><span><i class="legend-dot" style="background: {{ ['#1D4ED8','#D97706','#059669','#D97706','#0369A1','#DC2626','#0369A1','#059669'][$i % 8] }};"></i>{{ $nm }}</span><strong>{{ tillora_rp($catTotals[$i]) }}</strong></li>
                     @empty
                     <li class="text-muted">Belum ada penjualan di periode ini.</li>
                     @endforelse
@@ -100,7 +100,7 @@ $fmtDelta = fn($v, $suffix='') => ($v >= 0 ? '+' : '').number_format($v,1).'%'.$
             <div class="card-header"><div><h2 class="card-title">Basket size</h2><p class="card-subtitle">12-month trend</p></div></div>
             <div class="card-body">
                 <div class="chart-box chart-sm"><canvas id="soBasket"></canvas></div>
-                <div class="chart-legend"><span><i class="legend-dot" style="background: var(--app-primary);"></i>Avg basket value</span><span><i class="legend-dot" style="background: #06B6D4;"></i>Items per basket</span></div>
+                <div class="chart-legend"><span><i class="legend-dot" style="background: var(--app-primary);"></i>Avg basket value</span><span><i class="legend-dot" style="background: #D97706;"></i>Items per basket</span></div>
             </div>
         </div>
     </div>
@@ -163,17 +163,17 @@ $fmtDelta = fn($v, $suffix='') => ($v >= 0 ? '+' : '').number_format($v,1).'%'.$
   const short = v => v>=1e9 ? (v/1e9).toFixed(1)+'M' : v>=1e6 ? (v/1e6).toFixed(1)+'jt' : v>=1e3 ? (v/1e3).toFixed(0)+'rb' : v;
   new Chart(document.getElementById('soDaily'), {type:'line',
     data:{labels:@json($labels),datasets:[
-      {label:'Revenue',data:@json($revDaily),borderColor:'#4F46E5',backgroundColor:'rgba(79,70,229,.12)',fill:true,tension:.4,cubicInterpolationMode:'monotone',pointRadius:0},
-      {label:'Gross profit',data:@json($profitDaily),borderColor:'#06B6D4',borderDash:[5,5],fill:false,tension:.4,cubicInterpolationMode:'monotone',pointRadius:0}]},
+      {label:'Revenue',data:@json($revDaily),borderColor:'#1D4ED8',backgroundColor:'rgba(79,70,229,.12)',fill:true,tension:.4,cubicInterpolationMode:'monotone',pointRadius:0},
+      {label:'Gross profit',data:@json($profitDaily),borderColor:'#D97706',borderDash:[5,5],fill:false,tension:.4,cubicInterpolationMode:'monotone',pointRadius:0}]},
     options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+fmtRp(c.parsed.y)}}},scales:{y:{ticks:{callback:short}}}}});
   const donut = (id, labels, data, colors) => { const el=document.getElementById(id); if(!el) return;
     new Chart(el,{type:'doughnut',data:{labels:labels.length?labels:['Belum ada data'],datasets:[{data:data.length?data:[1],backgroundColor:colors,borderWidth:0}]},options:{cutout:'68%',plugins:{legend:{display:false}}}}); };
-  donut('soPay', @json($payNames), @json($payTotals), ['#4F46E5','#06B6D4','#10B981','#F59E0B','#8b5cf6','#E11D48']);
-  donut('soCat', @json($catNames), @json($catTotals), ['#4F46E5','#06B6D4','#10B981','#F59E0B','#8b5cf6','#E11D48','#0ea5e9','#84cc16']);
+  donut('soPay', @json($payNames), @json($payTotals), ['#1D4ED8','#D97706','#059669','#D97706','#0369A1','#DC2626']);
+  donut('soCat', @json($catNames), @json($catTotals), ['#1D4ED8','#D97706','#059669','#D97706','#0369A1','#DC2626','#0369A1','#059669']);
   new Chart(document.getElementById('soBasket'), {type:'bar',
     data:{labels:@json($basketLabels),datasets:[
-      {label:'Avg basket value',data:@json($basketValue),backgroundColor:'#4F46E5',borderRadius:4},
-      {label:'Items per basket',data:@json($basketItems),backgroundColor:'#06B6D4',borderRadius:4}]},
+      {label:'Avg basket value',data:@json($basketValue),backgroundColor:'#1D4ED8',borderRadius:4},
+      {label:'Items per basket',data:@json($basketItems),backgroundColor:'#D97706',borderRadius:4}]},
     options:{plugins:{legend:{display:false}},scales:{y:{ticks:{callback:short}}}}});
 })();
 </script>

@@ -142,7 +142,7 @@
   Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
   const fmtRp = v => 'Rp ' + Number(v||0).toLocaleString('id-ID');
   new Chart(document.getElementById('salesDaily'), {type:'bar',
-    data:{labels:@json($labels),datasets:[{label:'Revenue',data:@json($daily),backgroundColor:'#4F46E5',borderRadius:5}]},
+    data:{labels:@json($labels),datasets:[{label:'Revenue',data:@json($daily),backgroundColor:'#1D4ED8',borderRadius:5}]},
     options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmtRp(c.parsed.y)}}},scales:{y:{ticks:{callback:v=>'Rp '+(v>=1e6?(v/1e6)+'jt':v>=1e3?(v/1e3)+'rb':v)}}}}});
 })();
 </script>

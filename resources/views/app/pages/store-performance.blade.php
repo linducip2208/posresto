@@ -106,11 +106,11 @@
   if (!window.Chart) return;
   Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
   const short = v => v>=1e6 ? (v/1e6).toFixed(1)+'jt' : v>=1e3 ? (v/1e3).toFixed(0)+'rb' : v;
-  const colors = ['#4F46E5','#06B6D4','#10B981','#F59E0B','#8b5cf6'];
+  const colors = ['#1D4ED8','#D97706','#059669','#D97706','#0369A1'];
   const names = @json($stores->map(fn($s) => $s['outlet']->name)->values());
   new Chart(document.getElementById('spTarget'), {type:'bar',
     data:{labels:names,datasets:[
-      {label:'Revenue',data:@json($stores->map(fn($s) => round($s['mtd']))->values()),backgroundColor:'#4F46E5',borderRadius:6},
+      {label:'Revenue',data:@json($stores->map(fn($s) => round($s['mtd']))->values()),backgroundColor:'#1D4ED8',borderRadius:6},
       {label:'Target',data:@json($stores->map(fn($s) => round($s['target']))->values()),backgroundColor:'#C9D2FE',borderRadius:6}]},
     options:{plugins:{legend:{display:false}},scales:{y:{ticks:{callback:short}}}}});
   const storeIds = @json($stores->map(fn($s) => $s['outlet']->id)->values());

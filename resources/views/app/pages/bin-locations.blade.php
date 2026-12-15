@@ -94,7 +94,7 @@
 (function(){
     if(!window.Chart) return;
     new Chart(document.getElementById('binChart'), {type:'bar',
-        data:{labels:@json($chartLabels), datasets:[{data:@json($chartValues), backgroundColor:'#6366f1'}]},
+        data:{labels:@json($chartLabels), datasets:[{data:@json($chartValues), backgroundColor:'#1D4ED8'}]},
         options:{indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true}}}});
 })();
 </script>

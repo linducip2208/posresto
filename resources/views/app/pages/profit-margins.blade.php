@@ -102,8 +102,8 @@
   if (!window.Chart) return;
   new Chart(document.getElementById('pmCat'), {type:'bar',
     data:{labels:@json($catNames),datasets:[
-      {label:'Laba',data:@json($catProfits),backgroundColor:'#10B981',borderRadius:4},
-      {label:'Margin %',data:@json($catMargins),backgroundColor:'#4F46E5',borderRadius:4}]},
+      {label:'Laba',data:@json($catProfits),backgroundColor:'#059669',borderRadius:4},
+      {label:'Margin %',data:@json($catMargins),backgroundColor:'#1D4ED8',borderRadius:4}]},
     options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>v>=1e6?(v/1e6)+'jt':v>=1e3?(v/1e3)+'rb':v}}}}});
 })();
 </script>

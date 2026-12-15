@@ -51,7 +51,7 @@
                 <canvas id="prChart" height="200"></canvas>
                 <ul class="legend-list mt-3">
                     @forelse($statusSummary as $status => $count)
-                    <li><span class="legend-dot" style="background:#06b6d4"></span><span>{{ ucfirst($status) }}</span><strong class="ms-auto">{{ number_format($count) }}</strong></li>
+                    <li><span class="legend-dot" style="background:#D97706"></span><span>{{ ucfirst($status) }}</span><strong class="ms-auto">{{ number_format($count) }}</strong></li>
                     @empty
                     <li><span>Belum ada data permintaan pembelian.</span></li>
                     @endforelse
@@ -105,7 +105,7 @@
 (function(){
     if(!window.Chart) return;
     new Chart(document.getElementById('prChart'), {type:'bar',
-        data:{labels:@json($chartLabels), datasets:[{data:@json($chartValues), backgroundColor:'#06b6d4'}]},
+        data:{labels:@json($chartLabels), datasets:[{data:@json($chartValues), backgroundColor:'#D97706'}]},
         options:{plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}}}});
 })();
 </script>

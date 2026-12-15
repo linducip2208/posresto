@@ -47,7 +47,7 @@
                 <div class="chart-box"><canvas id="fxChart"></canvas></div>
                 <ul class="legend-list mt-3">
                     @forelse($latestList as $l)
-                    <li><span class="legend-dot" style="background:#6366f1"></span><span>{{ $l['currency'] }} · {{ $l['date'] }}</span><strong class="ms-auto">{{ tillora_rp($l['rate']) }}</strong></li>
+                    <li><span class="legend-dot" style="background:#1D4ED8"></span><span>{{ $l['currency'] }} · {{ $l['date'] }}</span><strong class="ms-auto">{{ tillora_rp($l['rate']) }}</strong></li>
                     @empty
                     <li class="text-muted">Belum ada data kurs.</li>
                     @endforelse
@@ -90,7 +90,7 @@
 (function(){
   if (!window.Chart) return;
   new Chart(document.getElementById('fxChart'), {type:'bar',
-    data:{labels:@json($curLabels), datasets:[{data:@json($curValues),backgroundColor:'#6366f1'}]},
+    data:{labels:@json($curLabels), datasets:[{data:@json($curValues),backgroundColor:'#1D4ED8'}]},
     options:{plugins:{legend:{display:false}}}});
 })();
 </script>

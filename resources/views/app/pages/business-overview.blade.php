@@ -56,7 +56,7 @@
         <div class="card h-100">
             <div class="card-header"><div><h2 class="card-title">Monthly revenue & gross profit</h2><p class="card-subtitle">Last 12 months · data asli</p></div></div>
             <div class="card-body"><div class="chart-box chart-lg"><canvas id="boMonthly"></canvas></div>
-            <div class="chart-legend"><span><i class="legend-dot" style="background: var(--app-primary);"></i>Revenue</span><span><i class="legend-dot" style="background: #06B6D4;"></i>Gross profit</span></div></div>
+            <div class="chart-legend"><span><i class="legend-dot" style="background: var(--app-primary);"></i>Revenue</span><span><i class="legend-dot" style="background: #D97706;"></i>Gross profit</span></div></div>
         </div>
     </div>
     <div class="col-xl-4">
@@ -122,8 +122,8 @@
   const fmtRp = v => 'Rp ' + Number(v||0).toLocaleString('id-ID');
   new Chart(document.getElementById('boMonthly'), {type:'bar',
     data:{labels:@json($mLabels),datasets:[
-      {label:'Revenue',data:@json($mRev),backgroundColor:'#4F46E5',borderRadius:5},
-      {label:'Gross profit',data:@json($mProfit),backgroundColor:'#06B6D4',borderRadius:5}]},
+      {label:'Revenue',data:@json($mRev),backgroundColor:'#1D4ED8',borderRadius:5},
+      {label:'Gross profit',data:@json($mProfit),backgroundColor:'#D97706',borderRadius:5}]},
     options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+fmtRp(c.parsed.y)}}},scales:{y:{ticks:{callback:short}}}}});
   const spark = (id, data) => { const el=document.getElementById(id); if(!el) return;
     new Chart(el,{type:'line',data:{labels:data.map((_,i)=>i),datasets:[{data,borderColor:'#fff',fill:false,tension:0,pointRadius:0}]},options:{plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false}},animation:false}}); };
