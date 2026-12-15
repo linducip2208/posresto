@@ -3,6 +3,16 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.36.1] - 2026-12-15
+
+### Perbaikan hasil pemeriksaan error
+- Product model tidak lagi mencatat warning palsu untuk gambar bawaan yang
+  memang tersimpan di `public/products/` (tetap cek storage public juga).
+- Migrasi `enable_auto_fifo_batches` diterapkan ke database lokal; link
+  `public/storage` dibuat ulang sehingga media upload tidak 403.
+- Verifikasi penuh: 557/557 test hijau, browser QA desktop + mobile 9/9
+  tanpa JS error, lint PHP & `node --check public/sw.js` bersih.
+
 ## [2.36.0] - 2026-12-15
 
 ### Revamp seluruh halaman admin /app — premium modern

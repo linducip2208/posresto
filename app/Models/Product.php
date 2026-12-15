@@ -97,7 +97,7 @@ class Product extends Model
                 && ! str_starts_with($image, 'http://')
                 && ! str_starts_with($image, 'https://')) {
                 $path = ltrim(preg_replace('#^(/?storage/|/)+#', '', $image) ?? '', '/');
-                if ($path !== '' && ! Storage::disk('public')->exists($path)) {
+                if ($path !== '' && ! Storage::disk('public')->exists($path) && ! file_exists(public_path($path))) {
                     Log::warning('Product image menunjuk file yang tidak ada di disk public', [
                         'product_id' => $product->id,
                         'slug' => $product->slug,
