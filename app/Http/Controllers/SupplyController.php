@@ -339,9 +339,17 @@ class SupplyController extends Controller
             'current_stock' => 'required|numeric|min:0',
             'min_stock' => 'nullable|numeric|min:0',
             'active' => 'nullable|boolean',
+            'track_batch' => 'nullable|boolean',
+            'track_expiry' => 'nullable|boolean',
+            'allow_negative' => 'nullable|boolean',
+            'valuation_method' => 'nullable|in:fifo,average,latest',
         ]);
         $data['min_stock'] = $data['min_stock'] ?? 0;
         $data['active'] = $request->boolean('active', true);
+        $data['track_batch'] = $request->has('track_batch') ? $request->boolean('track_batch') : true;
+        $data['track_expiry'] = $request->has('track_expiry') ? $request->boolean('track_expiry') : true;
+        $data['allow_negative'] = $request->has('allow_negative') ? $request->boolean('allow_negative') : false;
+        $data['valuation_method'] = $data['valuation_method'] ?? 'fifo';
         $this->authorizeOutlet($data['outlet_id'] ?? null);
 
         return $data;
@@ -371,7 +379,28 @@ class SupplyController extends Controller
     {
         $this->need('edit-inventori');
 
-        $material->update($this->materialData($request, $material->id));
+        $data = $this->materialData($request, $material->id);
+        $oldStock = (float) $material->current_stock;
+        $newStock = (float) $data['current_stock'];
+        unset($data['current_stock']);
+
+        DB::transaction(function () use ($material, $data, $oldStock, $newStock) {
+            $material->update($data);
+            if (abs($newStock - $oldStock) > 0.00001) {
+                \App\Services\InventoryBatchService::adjustTo(
+                    $material->fresh(),
+                    $newStock,
+                    'manual_adjust',
+                    null,
+                    'Penyesuaian stok manual bahan '.$material->name,
+                    [
+                        'created_by' => auth()->id(),
+                        'unit_cost' => (float) $material->cost_per_unit,
+                        'received_date' => today(),
+                    ]
+                );
+            }
+        });
 
         return redirect('/app/raw-materials')->with('success', 'Bahan baku disimpan.');
     }

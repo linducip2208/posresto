@@ -75,6 +75,10 @@ class InventoryReadController extends Controller
             'cost_per_unit' => 'nullable|numeric|min:0',
             'current_stock' => 'nullable|numeric|min:0',
             'min_stock' => 'nullable|numeric|min:0',
+            'track_batch' => 'nullable|boolean',
+            'track_expiry' => 'nullable|boolean',
+            'allow_negative' => 'nullable|boolean',
+            'valuation_method' => 'nullable|in:fifo,average,latest',
         ]);
 
         if (! in_array((int) $data['outlet_id'], $this->outletIds($request), true)) {
@@ -117,6 +121,10 @@ class InventoryReadController extends Controller
             'current_stock' => 'nullable|numeric|min:0',
             'min_stock' => 'nullable|numeric|min:0',
             'active' => 'nullable|boolean',
+            'track_batch' => 'nullable|boolean',
+            'track_expiry' => 'nullable|boolean',
+            'allow_negative' => 'nullable|boolean',
+            'valuation_method' => 'nullable|in:fifo,average,latest',
         ]);
 
         if (array_key_exists('outlet_id', $data) && filled($data['outlet_id'] ?? null)
@@ -128,7 +136,29 @@ class InventoryReadController extends Controller
             return response()->json(['message' => 'Anda tidak memiliki akses ke data ini.'], 403);
         }
 
-        $rawMaterial->update($data);
+        $oldStock = (float) $rawMaterial->current_stock;
+        $newStock = array_key_exists('current_stock', $data) && $data['current_stock'] !== null
+            ? (float) $data['current_stock']
+            : null;
+        unset($data['current_stock']);
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($rawMaterial, $data, $oldStock, $newStock) {
+            $rawMaterial->update($data);
+            if ($newStock !== null && abs($newStock - $oldStock) > 0.00001) {
+                \App\Services\InventoryBatchService::adjustTo(
+                    $rawMaterial->fresh(),
+                    $newStock,
+                    'manual_adjust',
+                    null,
+                    'Penyesuaian stok manual via API',
+                    [
+                        'created_by' => auth()->id(),
+                        'unit_cost' => (float) $rawMaterial->cost_per_unit,
+                        'received_date' => today(),
+                    ]
+                );
+            }
+        });
 
         return response()->json(['data' => $rawMaterial->fresh()->load(['outlet', 'unit'])]);
     }

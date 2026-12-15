@@ -53,20 +53,22 @@ class StockOpname extends Model
                     continue;
                 }
                 if ($item->raw_material_id) {
-                    $material = \App\Models\RawMaterial::whereKey($item->raw_material_id)->lockForUpdate()->first();
+                    $material = \App\Models\RawMaterial::withoutGlobalScopes()
+                        ->whereKey($item->raw_material_id)
+                        ->lockForUpdate()
+                        ->first();
                     if ($material) {
-                        $material->update(['current_stock' => $item->actual_stock]);
-                        \App\Models\IngredientMovement::create([
-                            'raw_material_id' => $material->id,
-                            'outlet_id' => $opname->outlet_id,
-                            'type' => 'adjustment',
-                            'quantity' => abs((float) $item->difference),
-                            'balance_after' => (float) $material->fresh()->current_stock,
-                            'reference_type' => 'opname',
-                            'reference_id' => $opname->id,
-                            'notes' => 'Koreksi opname #' . $opname->opname_number,
-                            'created_by' => $opname->user_id,
-                        ]);
+                        \App\Services\InventoryBatchService::adjustTo(
+                            $material,
+                            (float) $item->actual_stock,
+                            'opname',
+                            (int) $opname->id,
+                            'Koreksi opname #' . $opname->opname_number,
+                            [
+                                'created_by' => $opname->user_id,
+                                'received_date' => today(),
+                            ]
+                        );
                     }
                 } else {
                     \App\Models\Product::whereKey($item->product_id)->lockForUpdate()->update(['current_stock' => $item->actual_stock]);

@@ -697,42 +697,60 @@ class RestaurantController extends Controller
 
         \Illuminate\Support\Facades\DB::transaction(function () use ($material, $data) {
             $transferNo = 'TRM-' . now()->format('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
-            \App\Services\RecipeService::deductMaterial(
-                $material->outlet_id, $material->id, (float) $data['quantity'],
-                'transfer_out', null, 'Transfer ke outlet #' . $data['to_outlet_id'] . " [{$transferNo}]"
+            $deducted = \App\Services\InventoryBatchService::deduct(
+                $material,
+                (int) $material->outlet_id,
+                (float) $data['quantity'],
+                'transfer_out',
+                null,
+                'Transfer ke outlet #' . $data['to_outlet_id'] . " [{$transferNo}]",
+                [
+                    'reference_number' => $transferNo,
+                    'created_by' => auth()->id(),
+                ]
             );
-            \App\Models\IngredientMovement::where('raw_material_id', $material->id)
-                ->where('outlet_id', $material->outlet_id)
-                ->where('reference_type', 'transfer_out')
-                ->whereNull('reference_id')
-                ->latest('id')->limit(1)
-                ->update(['reference_number' => $transferNo]);
-            $dest = \App\Models\RawMaterial::where('outlet_id', $data['to_outlet_id'])
-                ->where('code', $material->code)->first();
+
+            $dest = \App\Models\RawMaterial::withoutGlobalScopes()
+                ->where('outlet_id', $data['to_outlet_id'])
+                ->where('code', $material->code)
+                ->first();
             if (! $dest) {
                 $dest = $material->replicate(['current_stock']);
                 $dest->outlet_id = $data['to_outlet_id'];
                 $dest->current_stock = 0;
                 $dest->save();
             }
-            $dest->increment('current_stock', (float) $data['quantity']);
-            \App\Models\IngredientMovement::create([
-                'raw_material_id' => $dest->id,
-                'outlet_id' => $dest->outlet_id,
-                'type' => 'transfer_in',
-                'quantity' => (float) $data['quantity'],
-                'balance_after' => (float) $dest->fresh()->current_stock,
-                'reference_type' => 'transfer',
-                'reference_number' => $transferNo,
-                'notes' => 'Transfer dari outlet #'.$material->outlet_id.' ('.$material->code.')',
-                'created_by' => auth()->id(),
-            ]);
+
+            foreach ($deducted['layers'] as $layer) {
+                $qty = (float) ($layer['quantity'] ?? 0);
+                if ($qty <= 0) {
+                    continue;
+                }
+                \App\Services\InventoryBatchService::receive(
+                    $dest->fresh(),
+                    $qty,
+                    (float) ($layer['unit_cost'] ?? $material->cost_per_unit),
+                    [
+                        'type' => 'transfer_in',
+                        'reference_type' => 'transfer',
+                        'reference_number' => $transferNo,
+                        'notes' => 'Transfer dari outlet #'.$material->outlet_id.' ('.$material->code.')'
+                            . (! empty($layer['batch_number']) ? ' batch '.$layer['batch_number'] : ''),
+                        'received_date' => today(),
+                        'expiry_date' => $layer['expiry_date'] ?? null,
+                        'created_by' => auth()->id(),
+                        'force_track' => (bool) $material->track_batch,
+                        'sync_cost' => true,
+                    ]
+                );
+            }
         });
 
         return back()->with('success', 'Transfer bahan dicatat.');
     }
 
-    public function storeBatch(Request $request)    {
+    public function storeBatch(Request $request)
+    {
         $data = $request->validate([
             'raw_material_id' => 'required|integer|exists:raw_materials,id',
             'quantity' => 'required|numeric|min:0.01|max:1000000000',
@@ -746,32 +764,23 @@ class RestaurantController extends Controller
         $this->authorizeOutlet($material->outlet_id);
 
         $batch = \Illuminate\Support\Facades\DB::transaction(function () use ($material, $data) {
-            $batch = \App\Models\IngredientBatch::create([
-                'raw_material_id' => $material->id,
-                'outlet_id' => $material->outlet_id,
-                'batch_number' => $data['batch_number'] ?? ('B-'.now()->format('Ymd').'-'.strtoupper(substr(uniqid(), -4))),
-                'quantity_received' => $data['quantity'],
-                'quantity_remaining' => $data['quantity'],
-                'unit_cost' => $data['unit_cost'],
-                'received_date' => $data['received_date'] ?? today(),
-                'expiry_date' => $data['expiry_date'] ?? null,
-                'status' => 'available',
-            ]);
-            $material->increment('current_stock', $data['quantity']);
-            // Harga beli terakhir menjadi acuan food cost berikutnya.
-            $material->update(['cost_per_unit' => $data['unit_cost']]);
-            \App\Models\IngredientMovement::create([
-                'raw_material_id' => $material->id,
-                'outlet_id' => $material->outlet_id,
-                'ingredient_batch_id' => $batch->id,
-                'type' => 'purchase',
-                'quantity' => $data['quantity'],
-                'balance_after' => (float) $material->fresh()->current_stock,
-                'notes' => 'Penerimaan batch '.$batch->batch_number.(($data['notes'] ?? null) ? ' — '.$data['notes'] : ''),
-                'created_by' => auth()->id(),
-            ]);
-
-            return $batch;
+            return \App\Services\InventoryBatchService::receive(
+                $material,
+                (float) $data['quantity'],
+                (float) $data['unit_cost'],
+                [
+                    'type' => 'purchase',
+                    'reference_type' => 'purchase',
+                    'notes' => 'Penerimaan batch'
+                        . (($data['notes'] ?? null) ? ' - '.$data['notes'] : ''),
+                    'received_date' => $data['received_date'] ?? today(),
+                    'expiry_date' => $data['expiry_date'] ?? null,
+                    'batch_number' => $data['batch_number'] ?? null,
+                    'created_by' => auth()->id(),
+                    'force_track' => true,
+                    'sync_cost' => true,
+                ]
+            );
         });
 
         return back()->with('success', 'Batch '.$batch->batch_number.' disimpan.');
@@ -790,34 +799,42 @@ class RestaurantController extends Controller
         $this->authorizeOutlet($material->outlet_id);
 
         \Illuminate\Support\Facades\DB::transaction(function () use ($material, $data) {
-            $cost = round((float) $data['quantity'] * (float) $material->cost_per_unit, 2);
             $wastage = \App\Models\FoodWastage::create([
                 'outlet_id' => $material->outlet_id,
                 'recorded_by' => auth()->id(),
                 'waste_date' => $data['waste_date'],
                 'reason' => $data['reason'],
                 'notes' => $data['notes'] ?? null,
-                'total_cost' => $cost,
+                'total_cost' => 0,
                 'status' => 'recorded',
             ]);
+
+            $deducted = \App\Services\InventoryBatchService::deduct(
+                $material,
+                (int) $material->outlet_id,
+                (float) $data['quantity'],
+                'waste',
+                (int) $wastage->id,
+                'Waste '.$data['reason'].' #'.$wastage->id,
+                ['created_by' => auth()->id()]
+            );
+            $totalCost = (float) $deducted['total_cost'];
+            $unitCost = (float) $data['quantity'] > 0 ? round($totalCost / (float) $data['quantity'], 2) : 0.0;
+
+            $wastage->update(['total_cost' => $totalCost]);
             \App\Models\FoodWastageItem::create([
                 'food_wastage_id' => $wastage->id,
                 'raw_material_id' => $material->id,
                 'quantity' => $data['quantity'],
                 'unit_id' => $material->unit_id,
-                'unit_cost' => $material->cost_per_unit,
-                'total_cost' => $cost,
+                'unit_cost' => $unitCost,
+                'total_cost' => $totalCost,
             ]);
-            \App\Services\RecipeService::deductMaterial(
-                $material->outlet_id, $material->id, (float) $data['quantity'],
-                'waste', $wastage->id, 'Waste '.$data['reason'].' #'.$wastage->id
-            );
         });
 
         return back()->with('success', 'Waste dicatat, stok berkurang.');
     }
 
-    // ── Panggilan pelayan ──────────────────────────────────
     public function updateCall(Request $request, int $id)
     {
         $call = \App\Models\WaiterCall::findOrFail($id);

@@ -95,7 +95,8 @@ class RecipeService
 
         DB::transaction(function () use ($order) {
             // Idempotency: jangan konsumsi dua kali untuk order yang sama.
-            $already = IngredientMovement::where('reference_type', 'recipe_consume')
+            $already = IngredientMovement::withoutGlobalScopes()
+                ->where('reference_type', 'recipe_consume')
                 ->where('reference_id', $order->id)
                 ->exists();
             if ($already) {
@@ -103,7 +104,13 @@ class RecipeService
             }
 
             foreach ($order->orderItems as $item) {
-                static::consumeProductQty($order, (int) $item->product_id, (float) $item->quantity, $order->order_number, 0);
+                $totalCost = static::consumeProductQty($order, (int) $item->product_id, (float) $item->quantity, $order->order_number, 0);
+                if ($totalCost !== null && (float) $item->quantity > 0) {
+                    // Biaya aktual layer FIFO/FEFO menjadi snapshot HPP item.
+                    \App\Models\OrderItem::whereKey($item->id)->update([
+                        'unit_cost' => round($totalCost / (float) $item->quantity, 2),
+                    ]);
+                }
             }
 
             // Stok tampil menu mengikuti sisa bahan (anti angka ngaco di kasir).
@@ -301,38 +308,42 @@ class RecipeService
      * Kombo (is_combo) diledakkan ke tiap isi paket — dapur hanya masak
      * komponennya, jadi bahan yang berkurang adalah bahan komponen.
      */
-    protected static function consumeProductQty(Order $order, int $productId, float $qty, string $context, int $depth): void
+    protected static function consumeProductQty(Order $order, int $productId, float $qty, string $context, int $depth): ?float
     {
         if ($qty <= 0 || $depth > 3) {
-            return;
+            return null;
         }
 
         $product = \App\Models\Product::find($productId);
         if (! $product) {
-            return;
+            return null;
         }
 
         if ($product->is_combo) {
             $combo = \App\Models\MenuCombo::with('items.product')->where('product_id', $product->id)->where('active', true)->first();
             if ($combo && $combo->items->isNotEmpty()) {
+                $total = null;
                 foreach ($combo->items as $ci) {
-                    static::consumeProductQty($order, (int) $ci->product_id, (float) $ci->quantity * $qty, $context.' [kombo '.$combo->name.']', $depth + 1);
+                    $cost = static::consumeProductQty($order, (int) $ci->product_id, (float) $ci->quantity * $qty, $context.' [kombo '.$combo->name.']', $depth + 1);
+                    if ($cost !== null) {
+                        $total = ($total ?? 0.0) + $cost;
+                    }
                 }
 
-                return;
+                return $total;
             }
         }
 
         $headers = $product->recipeHeaders;
         if (! $headers || $headers->isEmpty()) {
-            return;
+            return null;
         }
 
         $header = $headers->firstWhere('status', 'active') ?? $headers->first();
         $version = $header->versions()->where('status', 'active')->latest()->first()
             ?? $header->versions()->latest()->first();
         if (! $version) {
-            return;
+            return null;
         }
 
         $recipeItems = \App\Models\RecipeItem::where(function ($q) use ($version, $header) {
@@ -342,6 +353,8 @@ class RecipeService
                 });
         })->with('rawMaterial')->get();
 
+        $totalCost = 0.0;
+        $consumed = false;
         foreach ($recipeItems as $ri) {
             if ($ri->is_optional) {
                 continue;
@@ -352,15 +365,21 @@ class RecipeService
             }
             // Satuan resep -> satuan stok bahan (mis. resep pakai gram, stok kg).
             $need = static::convertQty($ri->unit_id ?? null, $ri->rawMaterial?->unit_id, $need, "resep {$header->name}");
-            static::consumeMaterialRecursive($order, $ri, $need, $header->name.' untuk order #'.$context, 0, []);
+            $cost = static::consumeMaterialRecursive($order, $ri, $need, $header->name.' untuk order #'.$context, 0, []);
+            if ($cost !== null) {
+                $consumed = true;
+                $totalCost += $cost;
+            }
         }
+
+        return $consumed ? round($totalCost, 2) : null;
     }
 
     /**
      * Konsumsi satu bahan; bila bahan setengah-jadi tertaut ke produk
      * beresep aktif, ledakkan ke komponennya (maks 3 level, anti-siklus).
      */
-    protected static function consumeMaterialRecursive(Order $order, \App\Models\RecipeItem $ri, float $need, string $context, int $depth, array $visited): void
+    protected static function consumeMaterialRecursive(Order $order, \App\Models\RecipeItem $ri, float $need, string $context, int $depth, array $visited): ?float
     {
         $material = $ri->rawMaterial;
         if ($depth < 3 && $material && $material->is_semi_finished && $material->product_id && ! in_array($material->id, $visited, true)) {
@@ -373,6 +392,7 @@ class RecipeService
                 $scale = $need / $yield;
                 $components = \App\Models\RecipeItem::where('recipe_version_id', $subVersion->id)->with('rawMaterial')->get();
                 if ($components->isNotEmpty()) {
+                    $total = 0.0;
                     foreach ($components as $comp) {
                         if ($comp->is_optional) {
                             continue;
@@ -380,91 +400,46 @@ class RecipeService
                         // Waste tiap komponen diterapkan di level leaf (sekali saja).
                         $compNeed = (float) $comp->quantity * $scale;
                         if ($compNeed > 0) {
-                            static::consumeMaterialRecursive($order, $comp, $compNeed, $subHeader->name.' (sub-resep '.$context.')', $depth + 1, [...$visited, $material->id]);
+                            $total += (float) static::consumeMaterialRecursive($order, $comp, $compNeed, $subHeader->name.' (sub-resep '.$context.')', $depth + 1, [...$visited, $material->id]);
                         }
                     }
 
-                    return;
+                    return round($total, 2);
                 }
             }
         }
 
         $need *= (1 + (float) $ri->waste_percent / 100);
-        static::deductMaterial($order, $ri->raw_material_id, $need, 'recipe_consume', $order->id, 'Konsumsi resep '.$context);
+
+        return static::deductMaterial($order, $ri->raw_material_id, $need, 'recipe_consume', $order->id, 'Konsumsi resep '.$context);
     }
 
-    /** Kurangi stok bahan dengan FIFO/FEFO batch bila dilacak, else current_stock. */
-    public static function deductMaterial(Order|int $orderOrOutlet, int $rawMaterialId, float $qty, string $refType = 'adjustment', ?int $refId = null, ?string $notes = null): void
+    /** Kurangi stok bahan dengan FIFO/FEFO batch; return total biaya aktual layer yang terpakai. */
+    public static function deductMaterial(Order|int $orderOrOutlet, int $rawMaterialId, float $qty, string $refType = 'adjustment', ?int $refId = null, ?string $notes = null, array $options = []): float
     {
-        $material = \App\Models\RawMaterial::find($rawMaterialId);
+        $result = static::deductMaterialDetailed($orderOrOutlet, $rawMaterialId, $qty, $refType, $refId, $notes, $options);
+
+        return (float) $result['total_cost'];
+    }
+
+    /** Detail pengurangan bahan: total biaya + layer batch yang dikonsumsi. */
+    public static function deductMaterialDetailed(Order|int $orderOrOutlet, int $rawMaterialId, float $qty, string $refType = 'adjustment', ?int $refId = null, ?string $notes = null, array $options = []): array
+    {
+        $material = \App\Models\RawMaterial::withoutGlobalScopes()->find($rawMaterialId);
         if (! $material) {
             throw ValidationException::withMessages(['raw_material_id' => 'Bahan baku tidak ditemukan.']);
         }
 
-        $outletId = $orderOrOutlet instanceof Order ? $orderOrOutlet->outlet_id : (int) $orderOrOutlet;
+        $outletId = $orderOrOutlet instanceof Order ? (int) $orderOrOutlet->outlet_id : (int) $orderOrOutlet;
 
-        DB::transaction(function () use ($material, $outletId, $qty, $refType, $refId, $notes) {
-            // Karantina otomatis: batch kedaluwarsa tidak boleh dipakai lagi.
-            IngredientBatch::where('raw_material_id', $material->id)
-                ->where('outlet_id', $outletId)
-                ->where('status', 'available')
-                ->whereNotNull('expiry_date')
-                ->whereDate('expiry_date', '<', today())
-                ->update(['status' => 'expired']);
-            $remaining = $qty;
-
-            if ($material->track_batch) {
-                $batches = IngredientBatch::where('raw_material_id', $material->id)
-                    ->where('outlet_id', $outletId)
-                    ->where('status', 'available')
-                    ->where('quantity_remaining', '>', 0)
-                    ->where(function ($q) {
-                        $q->whereNull('expiry_date')->orWhere('expiry_date', '>=', today());
-                    })
-                    ->orderByRaw(
-                        DB::connection()->getDriverName() === 'sqlite'
-                            ? "COALESCE(expiry_date, date('now', '+10 years')) ASC"
-                            : 'COALESCE(expiry_date, DATE_ADD(CURDATE(), INTERVAL 10 YEAR)) ASC'
-                    )
-                    ->orderBy('received_date')
-                    ->lockForUpdate()
-                    ->get();
-
-                foreach ($batches as $batch) {
-                    if ($remaining <= 0) {
-                        break;
-                    }
-                    $take = min((float) $batch->quantity_remaining, $remaining);
-                    $batch->decrement('quantity_remaining', $take);
-                    if ((float) $batch->fresh()->quantity_remaining <= 0) {
-                        $batch->update(['status' => 'depleted']);
-                    }
-                    $remaining -= $take;
-                }
-
-                if ($remaining > 0.0001 && ! $material->allow_negative) {
-                    throw ValidationException::withMessages(['stock' => 'Stok bahan '.$material->name.' kurang ('.($qty - $remaining).'/'.$qty.' terpenuhi).']);
-                }
-            }
-
-            $material->refresh();
-            $newStock = (float) $material->current_stock - $qty;
-            if ($newStock < 0 && ! $material->allow_negative) {
-                throw ValidationException::withMessages(['stock' => 'Stok bahan '.$material->name.' tidak mencukupi.']);
-            }
-            $material->update(['current_stock' => $newStock]);
-            $balanceAfter = (float) $material->fresh()->current_stock;
-
-            IngredientMovement::create([
-                'raw_material_id' => $material->id,
-                'outlet_id' => $outletId,
-                'type' => $refType === 'recipe_consume' ? 'consume' : $refType,
-                'quantity' => $qty,
-                'balance_after' => $balanceAfter,
-                'reference_type' => $refType,
-                'reference_id' => $refId,
-                'notes' => $notes ?? 'Konsumsi bahan '.$material->name,
-            ]);
-        });
+        return \App\Services\InventoryBatchService::deduct(
+            $material,
+            $outletId,
+            (float) $qty,
+            $refType,
+            $refId,
+            $notes ?? ('Konsumsi bahan '.$material->name),
+            $options
+        );
     }
 }

@@ -3,6 +3,27 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.35.0] - 2026-12-15
+
+### Auto FIFO/FEFO batch bahan baku + valuasi biaya aktual
+- Semua bahan baku default `track_batch` + `track_expiry` aktif dengan
+  valuasi FIFO; migrasi membuat batch `OPENING` dari stok eksisting dan
+  menambah kolom `unit_cost`/`total_cost` di `ingredient_movements`.
+- Service terpusat `InventoryBatchService`: penerimaan batch, pemotongan
+  FEFO lalu FIFO, karantina otomatis batch kedaluwarsa, harga rata-rata
+  tertimbang sisa batch, dan audit mutasi per batch.
+- Semua jalur stok otomatis sinkron batch: terima bahan, transfer antar
+  outlet (batch + expiry + biaya ikut pindah), stock opname plus/minus,
+  waste, penyesuaian stok manual web/API, serta update bahan via API.
+- FIFO costing penuh: konsumsi resep mengembalikan biaya layer aktual,
+  snapshot `order_items.unit_cost` dan jurnal HPP memakai biaya FIFO/FEFO
+  aktual (bukan rata-rata resep).
+- Form bahan baku punya toggle Lacak Batch/Lacak Kedaluwarsa, metode
+  valuasi, dan izin stok negatif; halaman Batch Bahan menampilkan info
+  otomatisasi.
+- Tes baru `FifoBatchAutoTest` (6 skenario); suite lengkap 557/557 hijau
+  (2691 assertions).
+
 ## [2.34.0] - 2026-12-15
 
 ### Revamp UI web — arah "Ink & Cobalt" premium modern

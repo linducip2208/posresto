@@ -659,9 +659,11 @@ class CheckoutService
             $fresh = $order->fresh();
             KitchenService::routeOrder($fresh);
             if ($fresh->order_status === 'completed') {
+                // Konsumsi resep dulu agar snapshot unit_cost memakai biaya FIFO/FEFO aktual.
+                RecipeService::consumeForOrder($fresh);
+                $fresh = $fresh->fresh(['orderItems.product']);
                 // Jurnal pendapatan: item sudah lengkap di titik ini (HPP benar).
                 JournalService::postOrderRevenue($fresh->loadMissing('orderItems.product'));
-                RecipeService::consumeForOrder($fresh);
                 // Order besar wajib persetujuan manager (→ pending_approval).
                 try {
                     if (app(\App\Services\ApprovalService::class)->needsApproval($fresh)) {

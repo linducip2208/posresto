@@ -14,8 +14,8 @@
         $heroSub = \App\Models\SystemSetting::getValue('hero_subheadline', 'Kelola menu, order meja, dapur (KDS), QR ordering, inventori bahan, dan laporan food cost — semua dalam satu dashboard.');
         $wa = \App\Models\SystemSetting::getValue('whatsapp_number', '6281296052010');
         $logoUrl = \App\Models\SystemSetting::getLogoUrl();
-        $landingBadge = \App\Models\SystemSetting::getValue('landing_hero_badge', 'Sistem operasional restoran');
-        $landingTitle = \App\Models\SystemSetting::getValue('landing_hero_title', 'Aplikasi kasir restoran<br><span class="text-[#2563eb]">modern &amp; terlengkap</span>');
+        $landingBadge = \App\Models\SystemSetting::getValue('landing_hero_badge', 'Solusi Lengkap untuk Bisnis Restoran');
+        $landingTitle = \App\Models\SystemSetting::getValue('landing_hero_title', 'Aplikasi Kasir Restoran<br><span class="text-[#2563eb]">Modern &amp; Terlengkap</span>');
         $landingSubtitle = \App\Models\SystemSetting::getValue('landing_hero_subtitle', $heroSub);
         $landingCta1Label = \App\Models\SystemSetting::getValue('landing_cta_primary_label', 'Mulai Sekarang');
         $landingCta1Url = \App\Models\SystemSetting::getValue('landing_cta_primary_url', '#harga');
@@ -291,7 +291,7 @@
                 <span class="pf-eyebrow">Fitur lengkap</span>
                 <h2 class="pf-title mt-4 text-3xl sm:text-4xl">Semua yang dibutuhkan restoran modern.</h2>
                 <p class="mt-4 text-ink-400 leading-relaxed max-w-md">Modul yang saling terhubung, tanpa perlu input data dua kali. Dipakai dari kasir, dapur, gudang, sampai owner.</p>
-                <a href="#harga" class="pf-btn pf-btn-ink mt-7">Lihat lisensi</a>
+                <a href="{{ $showPricing ? '#harga' : '/login' }}" class="pf-btn pf-btn-ink mt-7">Lihat lisensi</a>
             </div>
             <div class="grid sm:grid-cols-2 gap-x-10">
                 @foreach($capabilities as $i => $cap)
@@ -498,7 +498,7 @@
                         <li class="flex items-start gap-2.5"><x-ti name="check" class="w-4 h-4 mt-0.5 text-amber-400 flex-shrink-0" /><span>{{ $feat }}</span></li>
                         @endforeach
                     </ul>
-                    <a href="{{ $waBuy }}" target="_blank" rel="noopener" class="pf-btn pf-btn-light pf-btn-block mt-8">Beli lisensi</a>
+                    <a href="{{ $waBuy }}" target="_blank" rel="noopener" class="pf-btn pf-btn-light pf-btn-block mt-8">Beli Lisensi</a>
                 </div>
             </article>
             <article class="pf-card p-7 sm:p-8 flex flex-col">
@@ -515,7 +515,7 @@
                 <a href="{{ $waConsult }}" target="_blank" rel="noopener" class="pf-btn pf-btn-secondary pf-btn-block mt-8">Konsultasi</a>
             </article>
             <article class="pf-card p-7 sm:p-8 flex flex-col">
-                <h3 class="font-bold text-xl text-ink-900">Lihat demo</h3>
+                <h3 class="font-bold text-xl text-ink-900">Lihat Demo</h3>
                 <p class="mt-2 text-sm text-ink-400">Coba langsung dengan akun demo.</p>
                 <div class="mt-7 pb-6 border-b border-ink-100">
                     <span class="pf-title text-4xl">Demo</span>
@@ -526,7 +526,7 @@
                     <li class="flex items-start gap-2.5"><x-ti name="check" class="w-4 h-4 mt-0.5 text-brand-600 flex-shrink-0" /><span>{{ $feat }}</span></li>
                     @endforeach
                 </ul>
-                <a href="#demo" class="pf-btn pf-btn-secondary pf-btn-block mt-8">Lihat demo</a>
+                <a href="#demo" class="pf-btn pf-btn-secondary pf-btn-block mt-8">Lihat Demo</a>
             </article>
         </div>
         <p class="mt-6 text-xs text-ink-300">Harga dapat berubah sewaktu-waktu. Hubungi penjualan untuk penawaran terkini. Tidak ada biaya langganan bulanan.</p>

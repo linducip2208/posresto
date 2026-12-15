@@ -52,20 +52,17 @@ class Order extends Model
             if ($order->wasChanged('order_status') && $order->order_status === 'completed') {
                 // Pakai fresh: instance pemanggil bisa membawa relasi basi.
                 $fresh = $order->fresh() ?? $order;
-                JournalService::postOrderRevenue($fresh->loadMissing('orderItems.product'));
-                ReferralService::awardIfEligible($order);
                 // QR/waiter pending → bayar belakangan: konsumsi resep saat lunas.
-                // Pakai fresh: instance pemanggil bisa membawa relasi basi
-                // (mis. orderItems ter-load kosong saat OrderCreated dispatch).
+                // Dilakukan sebelum jurnal agar snapshot unit_cost memakai biaya FIFO/FEFO aktual.
                 // Idempotent; stok kurang dicatat tanpa menggagalkan pembayaran.
                 try {
-                    $fresh = $order->fresh();
-                    if ($fresh) {
-                        \App\Services\RecipeService::consumeForOrder($fresh);
-                    }
+                    \App\Services\RecipeService::consumeForOrder($fresh);
+                    $fresh = $order->fresh() ?? $fresh;
                 } catch (\Throwable $e) {
                     \Log::warning('Konsumsi resep tertunda untuk order #'.$order->order_number.': '.$e->getMessage());
                 }
+                JournalService::postOrderRevenue($fresh->loadMissing('orderItems.product'));
+                ReferralService::awardIfEligible($order);
             }
 
             if ($order->wasChanged('order_status') && $order->order_status === 'cancelled') {

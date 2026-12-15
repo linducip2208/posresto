@@ -63,10 +63,43 @@
                 <input type="number" name="min_stock" min="0" step="0.01" class="form-control" value="{{ old('min_stock', $material->min_stock ?? 0) }}">
             </div>
         </div>
-        <div class="mt-3">
+        <div class="row g-3 mt-1">
+            <div class="col-md-6">
+                <label class="form-label">Metode valuasi</label>
+                <select name="valuation_method" class="form-select">
+                    <option value="fifo" {{ old('valuation_method', $material->valuation_method ?? 'fifo') === 'fifo' ? 'selected' : '' }}>FIFO / FEFO per batch (otomatis)</option>
+                    <option value="average" {{ old('valuation_method', $material->valuation_method ?? 'fifo') === 'average' ? 'selected' : '' }}>Rata-rata tertimbang</option>
+                    <option value="latest" {{ old('valuation_method', $material->valuation_method ?? 'fifo') === 'latest' ? 'selected' : '' }}>Harga terakhir</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label d-block">Pelacakan stok</label>
+                <div class="d-flex flex-wrap gap-3 pt-1">
+                    <div class="form-check form-switch">
+                        <input type="hidden" name="track_batch" value="0">
+                        <input class="form-check-input" type="checkbox" role="switch" id="matTrackBatch" name="track_batch" value="1" {{ old('track_batch', $material->track_batch ?? true) ? 'checked' : '' }}>
+                        <label class="form-check-label" for="matTrackBatch">Lacak batch</label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input type="hidden" name="track_expiry" value="0">
+                        <input class="form-check-input" type="checkbox" role="switch" id="matTrackExpiry" name="track_expiry" value="1" {{ old('track_expiry', $material->track_expiry ?? true) ? 'checked' : '' }}>
+                        <label class="form-check-label" for="matTrackExpiry">Lacak kedaluwarsa</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-2 small text-muted">
+            Batch FIFO/FEFO aktif otomatis: stok awal dibuatkan batch OPENING, penerimaan barang membuat batch baru, dan pemakaian memotong batch dengan kedaluwarsa terdekat lebih dulu.
+        </div>
+        <div class="mt-3 d-flex flex-wrap gap-4">
             <div class="form-check form-switch">
                 <input class="form-check-input" type="checkbox" role="switch" id="matActive" name="active" value="1" {{ old('active', $material->active ?? true) ? 'checked' : '' }}>
                 <label class="form-check-label" for="matActive">Aktif</label>
+            </div>
+            <div class="form-check form-switch">
+                <input type="hidden" name="allow_negative" value="0">
+                <input class="form-check-input" type="checkbox" role="switch" id="matAllowNegative" name="allow_negative" value="1" {{ old('allow_negative', $material->allow_negative ?? false) ? 'checked' : '' }}>
+                <label class="form-check-label" for="matAllowNegative">Izinkan stok negatif</label>
             </div>
         </div>
         <div class="mt-3 d-flex gap-2">

@@ -11,7 +11,7 @@
             </ol>
         </nav>
         <h1 class="page-title">Batch Bahan (FIFO/FEFO)</h1>
-        <p class="page-subtitle">Terima bahan per batch + pantau kedaluwarsa.</p>
+        <p class="page-subtitle">Otomatis: stok awal, penerimaan, transfer, dan opname tercatat per batch; pemakaian memotong FEFO lalu FIFO.</p>
     </div>
 </div>
 

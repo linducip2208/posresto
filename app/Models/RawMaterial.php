@@ -13,6 +13,23 @@ class RawMaterial extends Model
 {
     use HasFactory, SoftDeletes, HasOutletScope;
 
+    protected $attributes = [
+        'track_batch' => true,
+        'track_expiry' => true,
+        'valuation_method' => 'fifo',
+        'allow_negative' => false,
+    ];
+
+    protected static function booted(): void
+    {
+        static::created(function (RawMaterial $material) {
+            if ((bool) $material->track_batch && (float) $material->current_stock > 0) {
+                // Stok awal otomatis punya batch OPENING agar FIFO/FEFO langsung berlaku.
+                \App\Services\InventoryBatchService::ensureOpeningBatch($material);
+            }
+        });
+    }
+
     protected $fillable = [
         'name', 'code', 'outlet_id', 'unit_id', 'product_id',
         'cost_per_unit', 'current_stock', 'min_stock', 'active',
@@ -47,5 +64,15 @@ class RawMaterial extends Model
     public function recipeItems(): HasMany
     {
         return $this->hasMany(RecipeItem::class);
+    }
+
+    public function batches(): HasMany
+    {
+        return $this->hasMany(IngredientBatch::class);
+    }
+
+    public function movements(): HasMany
+    {
+        return $this->hasMany(IngredientMovement::class);
     }
 }
