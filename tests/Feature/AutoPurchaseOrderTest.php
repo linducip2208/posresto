@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Models\Outlet;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
+use App\Models\RawMaterial;
 use App\Models\Supplier;
 use App\Models\SystemSetting;
+use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -55,5 +57,39 @@ class AutoPurchaseOrderTest extends TestCase
         SystemSetting::setValue('auto_po_enabled', '0');
         $this->artisan('pos:auto-po')->assertSuccessful();
         $this->assertEquals(0, PurchaseOrder::count());
+    }
+
+    public function test_auto_po_mencakup_bahan_baku_menipis_dan_idempoten(): void
+    {
+        $outlet = Outlet::firstOrFail();
+        $unit = Unit::create(['name' => 'Kilogram', 'code' => 'KGAUTO']);
+        $material = RawMaterial::create([
+            'name' => 'Tepung stok rendah',
+            'code' => 'RM-AUTO-01',
+            'outlet_id' => $outlet->id,
+            'unit_id' => $unit->id,
+            'cost_per_unit' => 1200,
+            'current_stock' => 2,
+            'min_stock' => 10,
+            'active' => true,
+        ]);
+
+        $this->artisan('pos:auto-po')->assertSuccessful();
+
+        $po = PurchaseOrder::where('notes', 'like', 'Auto-generated:%')->firstOrFail();
+        $this->assertSame(1, $po->materialItems()->count());
+        $this->assertEquals(18, (float) $po->materialItems()->first()->quantity);
+        $this->assertEquals(261600, (float) $po->total_amount); // produk 240,000 + bahan 21,600
+        $this->assertDatabaseHas('purchase_order_material_items', [
+            'purchase_order_id' => $po->id,
+            'raw_material_id' => $material->id,
+            'quantity' => 18,
+            'unit_price' => 1200,
+        ]);
+
+        // Item bahan baku sudah ter-cover draft PO; tidak membuat PO kedua.
+        $this->artisan('pos:auto-po')->assertSuccessful();
+        $this->assertSame(1, PurchaseOrder::where('notes', 'like', 'Auto-generated:%')->count());
+        $this->assertSame(1, $material->fresh()->batches()->count()); // hanya batch opening; PO belum diterima
     }
 }

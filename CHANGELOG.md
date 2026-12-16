@@ -3,6 +3,23 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.38.0] - 2026-12-16
+
+### Purchase order kini mendukung penerimaan bahan baku FIFO
+- PO campuran kini bisa berisi produk jual dan bahan baku; item bahan
+  menyimpan qty desimal, biaya beli, batch, dan tanggal kedaluwarsa.
+- Penerimaan PO otomatis memperbarui stok produk dan membuat batch FIFO
+  bahan baku melalui `InventoryBatchService`, termasuk supplier dan
+  referensi PO di ledger.
+- `pos:auto-po` kini membuat draft pembelian untuk bahan baku di bawah stok
+  minimum juga; bahan yang sudah tercakup PO terbuka tidak diduplikasi.
+- `stock_received_at` kini disimpan sebagai marker internal non-mass-assignable
+  dengan `forceFill`, sehingga penerimaan PO idempoten dan stok tidak ganda.
+- Form web dan API lama untuk PO produk tetap kompatibel; endpoint receive
+  transaksi membungkus perubahan status, stok, dan jurnal secara atomik.
+- Tambah migrasi `purchase_order_material_items`, tes PO campuran web/API,
+  penerimaan/idempotency dan isolasi outlet; auto-PO bahan baku juga diuji.
+
 ## [2.37.0] - 2026-12-16
 
 ### Mode API mobile untuk auto FIFO/FEFO bahan baku

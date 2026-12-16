@@ -9,7 +9,9 @@ use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use App\Models\SystemSetting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Aksi simpan sederhana untuk form POS Resto (100% Tillora).
@@ -208,33 +210,82 @@ class RetailStoreController extends Controller
         $this->need('create-pembelian');
         $v = $request->validate([
             'supplier_id' => ['required', 'exists:suppliers,id'],
+            'outlet_id' => ['nullable', 'integer', 'exists:outlets,id'],
             'notes' => ['nullable', 'string'],
             'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => ['required', 'exists:products,id'],
-            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.type' => ['nullable', 'in:product,raw_material'],
+            'items.*.product_id' => ['nullable', 'integer', 'exists:products,id'],
+            'items.*.raw_material_id' => ['nullable', 'integer', 'exists:raw_materials,id'],
+            'items.*.quantity' => ['required', 'numeric', 'gt:0'],
             'items.*.unit_price' => ['required', 'numeric', 'min:0'],
+            'items.*.batch_number' => ['nullable', 'string', 'max:50'],
+            'items.*.expiry_date' => ['nullable', 'date', 'after_or_equal:today'],
         ]);
 
-        $total = collect($v['items'])->sum(fn ($i) => $i['quantity'] * $i['unit_price']);
-
-        $po = PurchaseOrder::create([
-            'po_number' => PurchaseOrder::generateNumber(),
-            'supplier_id' => $v['supplier_id'],
-            'outlet_id' => $this->defaultOutletId(),
-            'user_id' => auth()->id(),
-            'total_amount' => $total,
-            'status' => 'draft',
-            'notes' => $v['notes'] ?? null,
-        ]);
-
-        foreach ($v['items'] as $i) {
-            $po->purchaseOrderItems()->create([
-                'product_id' => $i['product_id'],
-                'quantity' => $i['quantity'],
-                'unit_price' => $i['unit_price'],
-                'subtotal' => $i['quantity'] * $i['unit_price'],
-            ]);
+        $outletId = (int) ($v['outlet_id'] ?? $this->defaultOutletId());
+        $this->authorizeOutlet($outletId);
+        $lines = [];
+        foreach ($v['items'] as $index => $line) {
+            $type = $line['type'] ?? (! empty($line['raw_material_id']) ? 'raw_material' : 'product');
+            $qty = (float) $line['quantity'];
+            if ($type === 'product') {
+                if (empty($line['product_id'])) {
+                    throw ValidationException::withMessages(["items.{$index}.product_id" => 'Pilih produk untuk baris ini.']);
+                }
+                if (floor($qty) !== $qty || $qty < 1) {
+                    throw ValidationException::withMessages(["items.{$index}.quantity" => 'Qty produk harus berupa bilangan bulat minimal 1.']);
+                }
+                $product = Product::findOrFail($line['product_id']);
+                if ($product->outlet_id && (int) $product->outlet_id !== $outletId) {
+                    throw ValidationException::withMessages(["items.{$index}.product_id" => 'Produk tidak termasuk outlet PO.']);
+                }
+            } else {
+                if (empty($line['raw_material_id'])) {
+                    throw ValidationException::withMessages(["items.{$index}.raw_material_id" => 'Pilih bahan baku untuk baris ini.']);
+                }
+                $material = \App\Models\RawMaterial::withoutGlobalScopes()->findOrFail($line['raw_material_id']);
+                if ((int) $material->outlet_id !== $outletId) {
+                    throw ValidationException::withMessages(["items.{$index}.raw_material_id" => 'Bahan baku tidak termasuk outlet PO.']);
+                }
+            }
+            $lines[] = array_merge($line, ['type' => $type, 'quantity' => $qty]);
         }
+
+        $total = collect($lines)->sum(fn ($line) => (float) $line['quantity'] * (float) $line['unit_price']);
+        $po = DB::transaction(function () use ($v, $outletId, $lines, $total) {
+            $po = PurchaseOrder::create([
+                'po_number' => PurchaseOrder::generateNumber(),
+                'supplier_id' => $v['supplier_id'],
+                'outlet_id' => $outletId,
+                'user_id' => auth()->id(),
+                'total_amount' => $total,
+                'status' => 'draft',
+                'notes' => $v['notes'] ?? null,
+            ]);
+
+            foreach ($lines as $line) {
+                $subtotal = round((float) $line['quantity'] * (float) $line['unit_price'], 2);
+                if ($line['type'] === 'raw_material') {
+                    $po->materialItems()->create([
+                        'raw_material_id' => $line['raw_material_id'],
+                        'quantity' => $line['quantity'],
+                        'unit_price' => $line['unit_price'],
+                        'subtotal' => $subtotal,
+                        'batch_number' => $line['batch_number'] ?? null,
+                        'expiry_date' => $line['expiry_date'] ?? null,
+                    ]);
+                } else {
+                    $po->purchaseOrderItems()->create([
+                        'product_id' => $line['product_id'],
+                        'quantity' => (int) $line['quantity'],
+                        'unit_price' => $line['unit_price'],
+                        'subtotal' => $subtotal,
+                    ]);
+                }
+            }
+
+            return $po;
+        });
 
         return redirect('/app/purchase-order-details?id='.$po->id)->with('success', 'PO '.$po->po_number.' berhasil dibuat.');
     }

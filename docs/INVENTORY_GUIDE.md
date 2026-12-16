@@ -5,8 +5,14 @@
 - Bahan: `ingredient_movements` + batch (FIFO/FEFO).
 
 ## Terima barang
-PO → Receiving (produk) atau `/app/ingredient-batches` (bahan per batch +
-tanggal kedaluwarsa). Stok bertambah + ledger tercatat.
+Produk jual diterima melalui PO → **Terima barang**.
+Bahan baku juga bisa dimasukkan sebagai baris bahan baku di PO. Saat PO
+diterima, aplikasi otomatis menambah stok dan membuat batch FIFO, membawa
+harga beli, supplier, nomor batch, dan tanggal kedaluwarsa bila diisi.
+
+Penerimaan batch manual tetap tersedia di `/app/ingredient-batches` untuk
+stok awal/koreksi khusus. Bahan yang dibuat dengan saldo awal akan otomatis
+mendapat batch `OPENING`.
 
 ## Pakai bahan
 Otomatis saat order completed (resep aktif; sub-resep meledak ke bahan dasar).
@@ -17,5 +23,7 @@ Catat setiap buangan (`/app/food-wastage`, alasan wajib). Opname berkala;
 selisih tercatat sebagai adjustment, bukan edit diam-diam.
 
 ## Batas aman
-Set `min_stock` + `track_expiry` per bahan; pantau batch kedaluwarsa di
-halaman batch. Stok minus ditolak kecuali diizinkan eksplisit.
+Semua bahan baru default melacak batch dan kedaluwarsa. Urutan pakai:
+FEFO (kedaluwarsa terdekat) lalu FIFO (tanggal terima paling lama). Batch
+kedaluwarsa otomatis dikarantina. Pantau stok dan batch di
+`/app/ingredient-batches`. Stok minus ditolak kecuali diizinkan eksplisit.

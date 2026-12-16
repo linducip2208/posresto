@@ -23,6 +23,18 @@ dapat dilanjutkan tanpa mengulang pekerjaan.
 - [x] Phase 17: Bug fixing and regression testing (relasi-basi, race lock, validasi — suite tetap hijau)
 - [x] Phase 18: Documentation and finalization (audit set + panduan komersial + FINAL_RELEASE_REPORT)
 
+## Checkpoint lanjutan (2026-12-16, POS Resto v2.38.0)
+- [x] FIFO/FEFO bahan baku: batch opening, batch purchase, transfer antar
+  outlet, waste, opname, stok manual web/API; HPP memakai biaya batch aktual.
+- [x] API mobile aditif untuk penerimaan batch, transfer, waste, dan ledger mutasi.
+- [x] PO campuran produk + bahan baku web/API; penerimaan PO otomatis
+  memperbarui stok, membuat batch, menulis ledger/jurnal, idempoten via
+  `stock_received_at`.
+- [x] `pos:auto-po` membuat draft untuk produk dan bahan baku di bawah
+  minimum; item yang sudah tercakup PO terbuka tidak diduplikasi.
+- [x] Migrasi baru lokal sudah diterapkan: `2026_12_16_000001_add_raw_material_items_to_purchase_orders`.
+- [x] Tes penuh terakhir: 564/564 hijau, 2773 assertions.
+
 ## Audit findings (Phase 1)
 - Laravel 13, PHP ^8.3, MySQL, Tillora UI (Blade+Tailwind4+Alpine), Vite.
 - 72 migrations, 88 models, 52 controllers, 209 blade views, 78 test files.

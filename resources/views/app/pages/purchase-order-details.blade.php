@@ -24,7 +24,7 @@
     <div class="col-6 col-xl-3">
         <div class="card kpi-card grad-indigo">
             <div class="kpi-top"><div class="min-w-0"><div class="kpi-label">Total amount</div><div class="kpi-value">{{ tillora_rp($po->total_amount) }}</div></div><span class="icon-box tone-primary"><i class="bi bi-receipt"></i></span></div>
-            <div class="kpi-foot"><span>{{ $po->purchaseOrderItems->sum('quantity') }} items qty</span></div>
+            <div class="kpi-foot"><span>{{ $po->purchaseOrderItems->count() + $po->materialItems->count() }} baris pesanan</span></div>
         </div>
     </div>
     <div class="col-6 col-xl-3">
@@ -57,18 +57,37 @@
     <div class="table-toolbar"><h2 class="h6 mb-0">Items</h2></div>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
-            <thead><tr><th>Product</th><th class="table-num">Qty</th><th class="table-num">Unit price</th><th class="table-num">Subtotal</th></tr></thead>
+            <thead><tr><th>Jenis item</th><th>Item</th><th class="table-num">Qty</th><th class="table-num">Biaya / unit</th><th class="table-num">Subtotal</th><th>Batch</th></tr></thead>
             <tbody>
-                @forelse($po->purchaseOrderItems as $it)
+                @foreach($po->purchaseOrderItems as $it)
                 <tr>
-                    <td><span class="cell-title">{{ $it->product->name ?? 'Product #'.$it->product_id }}</span><small class="d-block text-muted">{{ $it->product->sku ?? '' }}</small></td>
+                    <td><span class="status-badge status-info">Produk jual</span></td>
+                    <td><span class="cell-title">{{ $it->product?->name ?? 'Product #'.$it->product_id }}</span><small class="d-block text-muted">{{ $it->product?->sku ?? '' }}</small></td>
                     <td class="table-num">{{ number_format($it->quantity) }}</td>
                     <td class="table-num">{{ tillora_rp($it->unit_price) }}</td>
                     <td class="table-num fw-semibold">{{ tillora_rp($it->subtotal) }}</td>
+                    <td class="text-muted">—</td>
                 </tr>
-                @empty
-                <tr><td colspan="4" class="text-center text-muted py-4">Tidak ada item pada PO ini.</td></tr>
-                @endforelse
+                @endforeach
+                @foreach($po->materialItems as $it)
+                <tr>
+                    <td><span class="status-badge status-primary">Bahan baku</span></td>
+                    <td>
+                        <span class="cell-title">{{ $it->rawMaterial?->name ?? 'Bahan #'.$it->raw_material_id }}</span>
+                        <small class="d-block text-muted">{{ $it->rawMaterial?->code ?? '' }} · Batch FIFO</small>
+                    </td>
+                    <td class="table-num">{{ number_format((float) $it->quantity, 4, ',', '.') }} {{ $it->rawMaterial?->unit?->code ?? '' }}</td>
+                    <td class="table-num">{{ tillora_rp($it->unit_price) }}</td>
+                    <td class="table-num fw-semibold">{{ tillora_rp($it->subtotal) }}</td>
+                    <td>
+                        <span class="d-block">{{ $it->batch_number ?: 'Auto-generate' }}</span>
+                        <small class="text-muted">{{ $it->expiry_date?->format('d M Y') ?? 'Tanpa expiry' }}</small>
+                    </td>
+                </tr>
+                @endforeach
+                @if($po->purchaseOrderItems->isEmpty() && $po->materialItems->isEmpty())
+                <tr><td colspan="6" class="text-center text-muted py-4">Tidak ada item pada PO ini.</td></tr>
+                @endif
             </tbody>
         </table>
     </div>

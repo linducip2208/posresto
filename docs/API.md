@@ -137,6 +137,15 @@ Semua validasi akses outlet user (403 bila tak berhak).
 
 - `GET /categories`, `GET /inventory/forecast?weeks?&outlet_id?`,
   `GET /payment/presets`.
+- Purchase order menerima dua jenis baris item:
+  - Produk lama tetap valid: `{product_id, quantity:integer, unit_price}`.
+  - Bahan baku: `{type:"raw_material", raw_material_id, quantity, unit_price,
+    batch_number?, expiry_date?}`. `type` opsional untuk baris produk lama.
+  - Contoh mixed PO:
+    `{"supplier_id":1,"outlet_id":1,"items":[{"product_id":5,"quantity":3,"unit_price":8000},{"type":"raw_material","raw_material_id":8,"quantity":2.5,"unit_price":12000,"expiry_date":"2027-03-01"}]}`
+  - Penerimaan `POST /purchase-orders/{id}/receive` otomatis menambah stok
+    produk dan membuat batch FIFO bahan baku; `stock_received_at` menjaga
+    idempotency. Outlet bahan baku harus sama dengan outlet PO.
 - `GET /raw-materials/{id}` — detail bahan baku (butuh `inventori/view`,
   403 bila outlet di luar akses).
 - **Bahan baku FIFO/FEFO otomatis (aditif, outlet-checked):**

@@ -504,6 +504,21 @@ class SupplyController extends Controller
             'notes' => 'nullable|string|max:1000',
         ]);
         $this->authorizeOutlet($data['outlet_id'] ?? null);
+        $order->loadMissing(['purchaseOrderItems.product', 'materialItems.rawMaterial']);
+        foreach ($order->purchaseOrderItems as $index => $item) {
+            if ($item->product?->outlet_id && (int) $item->product->outlet_id !== (int) $data['outlet_id']) {
+                throw ValidationException::withMessages([
+                    'outlet_id' => 'Outlet tidak bisa diubah karena produk PO baris '.($index + 1).' berasal dari outlet lain.',
+                ]);
+            }
+        }
+        foreach ($order->materialItems as $index => $item) {
+            if ((int) $item->raw_material?->outlet_id !== (int) $data['outlet_id']) {
+                throw ValidationException::withMessages([
+                    'outlet_id' => 'Outlet tidak bisa diubah karena bahan baku PO baris '.($index + 1).' berasal dari outlet lain.',
+                ]);
+            }
+        }
         $order->update($data);
 
         return redirect('/app/purchase-orders')->with('success', 'PO disimpan.');
@@ -540,7 +555,17 @@ class SupplyController extends Controller
     public function poReceive(PurchaseOrder $order)
     {
         // Model event otomatis memposting jurnal persediaan/hutang.
-        return $this->poStatus($order, 'ordered', 'received', 'edit-pembelian');
+        $this->need('edit-pembelian');
+        $this->authorizeOutlet($order->outlet_id);
+
+        abort_if($order->status !== 'ordered', 422, 'Hanya PO yang sudah dipesan (ordered) yang bisa diterima.');
+        DB::transaction(function () use ($order) {
+            $locked = PurchaseOrder::withoutGlobalScopes()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+            abort_if($locked->status !== 'ordered', 422, 'Hanya PO yang sudah dipesan (ordered) yang bisa diterima.');
+            $locked->update(['status' => 'received']);
+        });
+
+        return redirect('/app/purchase-orders')->with('success', "PO {$order->po_number} diterima; stok dan jurnal diperbarui.");
     }
 
     public function poCancel(PurchaseOrder $order)

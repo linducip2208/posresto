@@ -180,7 +180,7 @@ class PeopleData
     public static function purchaseOrderDetails(Request $r): array
     {
         $id = $r->query('id');
-        $po = PurchaseOrder::with(['supplier', 'outlet', 'user', 'purchaseOrderItems.product'])->find($id);
+        $po = PurchaseOrder::with(['supplier', 'outlet', 'user', 'purchaseOrderItems.product', 'materialItems.rawMaterial.unit'])->find($id);
         abort_if(! $po, 404);
         $steps = ['draft', 'ordered', 'received'];
         $currentStep = array_search($po->status, $steps, true);
@@ -194,9 +194,23 @@ class PeopleData
     public static function purchaseCreateForm(Request $r): array
     {
         $suppliers = Supplier::where('active', true)->orderBy('name')->get();
-        $products = Product::orderBy('name')->limit(200)->get(['id', 'name', 'sku', 'cost_price', 'selling_price']);
+        $outlets = auth()->user()?->accessibleOutlets()->get(['outlets.id', 'outlets.name']) ?? collect();
+        $accessibleIds = auth()->user()?->getAccessibleOutletIds() ?? [];
+        $requestedOutlet = (int) $r->query('outlet_id', 0);
+        $selectedOutletId = $requestedOutlet > 0 && in_array($requestedOutlet, $accessibleIds, true)
+            ? $requestedOutlet
+            : (int) ($accessibleIds[0] ?? 0);
+        $products = Product::where(function ($q) use ($selectedOutletId) {
+            $q->whereNull('outlet_id')->orWhere('outlet_id', $selectedOutletId);
+        })->orderBy('name')->limit(200)->get(['id', 'name', 'sku', 'cost_price', 'selling_price', 'outlet_id']);
+        $materials = \App\Models\RawMaterial::with('unit')
+            ->where('outlet_id', $selectedOutletId)
+            ->where('active', true)
+            ->orderBy('name')
+            ->limit(300)
+            ->get(['id', 'name', 'code', 'outlet_id', 'unit_id', 'cost_per_unit', 'current_stock']);
 
-        return compact('suppliers', 'products');
+        return compact('suppliers', 'products', 'materials', 'outlets', 'selectedOutletId');
     }
 
     public static function suppliersList(Request $r): array

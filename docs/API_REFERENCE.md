@@ -5,9 +5,10 @@ Rujukan otoritatif ringkas; kontrak penuh: `docs/API.md`,
 
 Base `/api/v1`, auth Sanctum `auth:api`, throttle 120/mnt.
 
-## Retail (kontrak lama, utuh)
+## Retail (kontrak lama, tetap kompatibel)
 Auth, products, categories, orders (+split, sync-batch), payments, shifts,
-inventory, purchasing, loyalty, reports, deliveries, webhooks.
+inventory, purchasing (PO produk + PO bahan baku), loyalty, reports,
+deliveries, webhooks.
 
 ## Resto (aditif, outlet-checked)
 - `GET /resto/menu?outlet_id=&channel=` — menu + modifier + harga channel.
@@ -26,5 +27,8 @@ inventory, purchasing, loyalty, reports, deliveries, webhooks.
 - Bahan baku FIFO/FEFO: `GET /resto/ingredients/batches`,
   `POST /resto/ingredients/batches|transfer|waste`,
   `GET /resto/ingredients/movements` (izin `inventori/view|create|edit`).
+- PO API menerima baris produk lama atau `{type:"raw_material",
+  raw_material_id, quantity, unit_price, batch_number?, expiry_date?}`.
+  Penerimaan otomatis membuat batch FIFO dan memperbarui stok bahan.
 
 Semua angka uang desimal string "15.00"; waktu ISO-8601 Asia/Jakarta.
