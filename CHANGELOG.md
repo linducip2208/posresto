@@ -3,6 +3,22 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [2.37.0] - 2026-12-16
+
+### Mode API mobile untuk auto FIFO/FEFO bahan baku
+- Endpoint aditif baru di `/api/v1/resto/ingredients/*`:
+  - `POST /resto/ingredients/batches` — terima batch bahan.
+  - `POST /resto/ingredients/transfer` — transfer antar outlet dengan batch,
+    expiry, dan biaya layer FEFO/FIFO ikut pindah.
+  - `POST /resto/ingredients/waste` — waste dengan biaya batch aktual.
+  - `GET /resto/ingredients/movements` — riwayat mutasi per batch
+    (batch id, unit_cost, total_cost).
+  - `GET /resto/ingredients/batches` mendapat filter `raw_material_id` & `status`.
+- Logika transfer & waste diekstrak ke `InventoryBatchService`
+  (`transferBetweenOutlets`, `recordWaste`) dan dipakai bersama web + API.
+- Izin API: view/create/edit `inventori`; akses outlet tetap diisolasi.
+- Docs API diperbarui; tes baru `FifoApiTest` (3 skenario).
+
 ## [2.36.1] - 2026-12-15
 
 ### Perbaikan hasil pemeriksaan error

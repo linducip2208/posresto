@@ -27,8 +27,18 @@ memakai isolasi outlet: `outlet_id` tidak valid/asing → 403.
 - `POST /resto/kitchen/tickets/{id}/recall`
 - `GET /resto/recipes`, `POST /resto/recipes/versions/{id}/calculate`
 - `POST /resto/recipes`, `POST /resto/recipes/items`
-- `GET /resto/ingredients?outlet_id=`, `GET /resto/ingredients/batches?outlet_id=`
-- Total 17 endpoint resto (lihat `route:list --path=resto`).
+- `GET /resto/ingredients?outlet_id=`, `GET /resto/ingredients/batches?outlet_id=&raw_material_id=&status=`
+- FIFO/FEFO otomatis (butuh izin `inventori/view|create|edit`):
+  - `POST /resto/ingredients/batches` — terima batch
+    `{raw_material_id*, quantity*, unit_cost*, received_date?, expiry_date?, batch_number?, notes?}`.
+  - `POST /resto/ingredients/transfer` — transfer antar outlet
+    `{raw_material_id*, to_outlet_id*, quantity*, notes?}`; batch, expiry,
+    dan biaya layer FEFO/FIFO ikut pindah.
+  - `POST /resto/ingredients/waste` — catat waste
+    `{raw_material_id*, quantity*, waste_date*, reason*, notes?}`; biaya aktual batch.
+  - `GET /resto/ingredients/movements?outlet_id=&raw_material_id=&type=&limit=` —
+    riwayat mutasi per batch dengan `ingredient_batch_id`, `unit_cost`, `total_cost`.
+- Total 21 endpoint resto (lihat `route:list --path=resto`).
 
 ## Web UI
 - `/app/floor-plan`, `/app/waiter`, `/app/kitchen-display` (refresh 60 dtk),

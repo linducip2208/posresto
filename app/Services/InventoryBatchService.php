@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\FoodWastage;
+use App\Models\FoodWastageItem;
 use App\Models\IngredientBatch;
 use App\Models\IngredientMovement;
 use App\Models\RawMaterial;
@@ -390,6 +392,121 @@ class InventoryBatchService
             return static::deduct($material, (int) $material->outlet_id, abs($delta), $refType, $refId, $notes, array_merge($options, [
                 'allow_negative' => true,
             ]));
+        });
+    }
+
+    /**
+     * Transfer bahan antar outlet: potong batch asal (FEFO/FIFO) lalu
+     * buat batch di outlet tujuan dengan expiry dan biaya layer yang sama.
+     */
+    public static function transferBetweenOutlets(RawMaterial $material, int $toOutletId, float $qty, ?int $userId = null, ?string $notes = null): array
+    {
+        if ($qty <= 0) {
+            throw ValidationException::withMessages(['quantity' => 'Qty transfer harus lebih dari 0.']);
+        }
+        if ((int) $toOutletId === (int) $material->outlet_id) {
+            throw ValidationException::withMessages(['to_outlet_id' => 'Outlet tujuan sama dengan asal.']);
+        }
+
+        return DB::transaction(function () use ($material, $toOutletId, $qty, $userId, $notes) {
+            $source = RawMaterial::withoutGlobalScopes()->whereKey($material->id)->lockForUpdate()->firstOrFail();
+            $transferNo = 'TRM-'.now()->format('Ymd').'-'.strtoupper(substr(uniqid(), -4));
+
+            $deducted = static::deduct(
+                $source,
+                (int) $source->outlet_id,
+                $qty,
+                'transfer_out',
+                null,
+                'Transfer ke outlet #'.$toOutletId.' ['.$transferNo.']'.($notes ? ' - '.$notes : ''),
+                ['reference_number' => $transferNo, 'created_by' => $userId]
+            );
+
+            $dest = RawMaterial::withoutGlobalScopes()
+                ->where('outlet_id', $toOutletId)
+                ->where('code', $source->code)
+                ->first();
+            if (! $dest) {
+                $dest = $source->replicate(['current_stock']);
+                $dest->outlet_id = $toOutletId;
+                $dest->current_stock = 0;
+                $dest->save();
+            }
+
+            foreach ($deducted['layers'] as $layer) {
+                $layerQty = (float) ($layer['quantity'] ?? 0);
+                if ($layerQty <= 0) {
+                    continue;
+                }
+                static::receive(
+                    $dest->fresh(),
+                    $layerQty,
+                    (float) ($layer['unit_cost'] ?? $source->cost_per_unit),
+                    [
+                        'type' => 'transfer_in',
+                        'reference_type' => 'transfer',
+                        'reference_number' => $transferNo,
+                        'notes' => 'Transfer dari outlet #'.$source->outlet_id.' ('.$source->code.')'
+                            .(! empty($layer['batch_number']) ? ' batch '.$layer['batch_number'] : ''),
+                        'received_date' => today(),
+                        'expiry_date' => $layer['expiry_date'] ?? null,
+                        'created_by' => $userId,
+                        'force_track' => (bool) $source->track_batch,
+                        'sync_cost' => true,
+                    ]
+                );
+            }
+
+            return [
+                'transfer_number' => $transferNo,
+                'source' => $source->fresh(),
+                'destination' => $dest->fresh(),
+                'deducted' => $deducted,
+            ];
+        });
+    }
+
+    /**
+     * Catat food waste + potong batch FEFO/FIFO + simpan biaya aktual.
+     */
+    public static function recordWaste(RawMaterial $material, float $qty, string $wasteDate, string $reason, ?string $notes = null, ?int $userId = null): FoodWastage
+    {
+        return DB::transaction(function () use ($material, $qty, $wasteDate, $reason, $notes, $userId) {
+            $material = RawMaterial::withoutGlobalScopes()->whereKey($material->id)->lockForUpdate()->firstOrFail();
+
+            $wastage = FoodWastage::create([
+                'outlet_id' => $material->outlet_id,
+                'recorded_by' => $userId,
+                'waste_date' => $wasteDate,
+                'reason' => $reason,
+                'notes' => $notes,
+                'total_cost' => 0,
+                'status' => 'recorded',
+            ]);
+
+            $deducted = static::deduct(
+                $material,
+                (int) $material->outlet_id,
+                $qty,
+                'waste',
+                (int) $wastage->id,
+                'Waste '.$reason.' #'.$wastage->id,
+                ['created_by' => $userId]
+            );
+            $totalCost = (float) $deducted['total_cost'];
+            $unitCost = $qty > 0 ? round($totalCost / $qty, 2) : 0.0;
+
+            $wastage->update(['total_cost' => $totalCost]);
+            FoodWastageItem::create([
+                'food_wastage_id' => $wastage->id,
+                'raw_material_id' => $material->id,
+                'quantity' => $qty,
+                'unit_id' => $material->unit_id,
+                'unit_cost' => $unitCost,
+                'total_cost' => $totalCost,
+            ]);
+
+            return $wastage->fresh('items');
         });
     }
 

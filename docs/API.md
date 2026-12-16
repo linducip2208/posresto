@@ -139,6 +139,22 @@ Semua validasi akses outlet user (403 bila tak berhak).
   `GET /payment/presets`.
 - `GET /raw-materials/{id}` — detail bahan baku (butuh `inventori/view`,
   403 bila outlet di luar akses).
+- **Bahan baku FIFO/FEFO otomatis (aditif, outlet-checked):**
+  - `GET /resto/ingredients/batches?outlet_id=&raw_material_id=&status=`
+    — daftar batch (butuh `inventori/view`).
+  - `POST /resto/ingredients/batches` — `{raw_material_id*, quantity*,
+    unit_cost*, received_date?, expiry_date?, batch_number?, notes?}`
+    → `201 {data:batch, meta:{current_stock,cost_per_unit}}` (butuh `inventori/create`).
+  - `POST /resto/ingredients/transfer` — `{raw_material_id*, to_outlet_id*,
+    quantity*, notes?}` → `200 {data:{transfer_number,source,destination,layers,total_cost}}`
+    (butuh `inventori/edit`; batch + expiry + biaya pindah ke outlet tujuan).
+  - `POST /resto/ingredients/waste` — `{raw_material_id*, quantity*,
+    waste_date*, reason*, notes?}` (`reason`: spoiled/overcooked/expired/
+    customer_return/prep_waste/other) → `201 {data:food_wastage}`.
+  - `GET /resto/ingredients/movements?outlet_id=&raw_material_id=&type=&limit=`
+    — mutasi bahan per batch berisi `unit_cost` & `total_cost` aktual.
+  - Semua endpoint memakai engine yang sama dengan web (`InventoryBatchService`),
+    FEFO (expiry terdekat) lalu FIFO (`received_date`), batch expired dikarantina.
 - `GET /users/me` — alias `GET /user` (profil + outlet milik token).
 - `GET /stock-opnames/{id}`, `GET /stock-transfers/{id}`, `GET /returns/{id}` —
   detail + items (403 bila outlet di luar akses).

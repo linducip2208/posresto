@@ -23,5 +23,8 @@ inventory, purchasing, loyalty, reports, deliveries, webhooks.
 - Resep: `GET /resto/recipes`, `POST /resto/recipes|items|calculate`.
 - `DELETE /resto/order-items/{id}` — batal item (order aktif saja).
 - `PATCH /resto/order-items/{id}` — ubah qty item (order aktif saja).
+- Bahan baku FIFO/FEFO: `GET /resto/ingredients/batches`,
+  `POST /resto/ingredients/batches|transfer|waste`,
+  `GET /resto/ingredients/movements` (izin `inventori/view|create|edit`).
 
 Semua angka uang desimal string "15.00"; waktu ISO-8601 Asia/Jakarta.

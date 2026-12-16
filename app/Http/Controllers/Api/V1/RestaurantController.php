@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DiningArea;
 use App\Models\DiningTable;
 use App\Models\IngredientBatch;
+use App\Models\IngredientMovement;
 use App\Models\KitchenStation;
 use App\Models\KitchenTicket;
 use App\Models\ModifierGroup;
@@ -17,6 +18,7 @@ use App\Models\RecipeVersion;
 use App\Models\Reservation;
 use App\Models\TableSession;
 use App\Services\CheckoutService;
+use App\Services\InventoryBatchService;
 use App\Services\KitchenService;
 use App\Services\RecipeService;
 use App\Services\TableService;
@@ -465,8 +467,14 @@ class RestaurantController extends Controller
         return response()->json(['data' => $version->fresh()]);
     }
 
+    protected function guardInventory(Request $request, string $action = 'view'): void
+    {
+        abort_unless($request->user()->canAccess('inventori', $action), 403, 'Akses ditolak untuk modul ini.');
+    }
+
     public function ingredients(Request $request): JsonResponse
     {
+        $this->guardInventory($request, 'view');
         $outletId = $this->outletOrFail($request, null);
         $rows = RawMaterial::with('unit')->where('outlet_id', $outletId)->orderBy('name')->take(500)->get();
 
@@ -475,10 +483,146 @@ class RestaurantController extends Controller
 
     public function ingredientBatches(Request $request): JsonResponse
     {
+        $this->guardInventory($request, 'view');
         $outletId = $this->outletOrFail($request, null);
-        $rows = IngredientBatch::with('rawMaterial')->where('outlet_id', $outletId)
-            ->orderBy('expiry_date')->take(200)->get();
+        $query = IngredientBatch::with('rawMaterial')->where('outlet_id', $outletId);
+        if ($request->filled('raw_material_id')) {
+            $query->where('raw_material_id', (int) $request->input('raw_material_id'));
+        }
+        if ($request->filled('status')) {
+            $query->where('status', (string) $request->input('status'));
+        }
+        $rows = $query->orderBy('expiry_date')->orderByDesc('id')->take(200)->get();
 
         return response()->json(['data' => $rows]);
+    }
+
+    /**
+     * POST /resto/ingredients/batches ? terima batch bahan (auto FIFO/FEFO).
+     */
+    public function receiveIngredientBatch(Request $request): JsonResponse
+    {
+        $this->guardInventory($request, 'create');
+        $data = $request->validate([
+            'outlet_id' => 'nullable|integer|exists:outlets,id',
+            'raw_material_id' => 'required|integer|exists:raw_materials,id',
+            'quantity' => 'required|numeric|min:0.01|max:1000000000',
+            'unit_cost' => 'required|numeric|min:0|max:1000000000',
+            'received_date' => 'nullable|date',
+            'expiry_date' => 'nullable|date|after_or_equal:today',
+            'batch_number' => 'nullable|string|max:50',
+            'notes' => 'nullable|string|max:255',
+        ]);
+        $material = RawMaterial::withoutGlobalScopes()->findOrFail($data['raw_material_id']);
+        $this->outletOrFail($request, (int) $material->outlet_id);
+
+        $batch = InventoryBatchService::receive($material, (float) $data['quantity'], (float) $data['unit_cost'], [
+            'type' => 'purchase',
+            'reference_type' => 'purchase',
+            'notes' => 'Penerimaan batch'.(! empty($data['notes']) ? ' - '.$data['notes'] : ''),
+            'received_date' => $data['received_date'] ?? today(),
+            'expiry_date' => $data['expiry_date'] ?? null,
+            'batch_number' => $data['batch_number'] ?? null,
+            'created_by' => $request->user()->id,
+            'force_track' => true,
+            'sync_cost' => true,
+        ]);
+
+        return response()->json([
+            'data' => $batch->load('rawMaterial'),
+            'meta' => [
+                'current_stock' => (float) $material->fresh()->current_stock,
+                'cost_per_unit' => (float) $material->fresh()->cost_per_unit,
+            ],
+        ], 201);
+    }
+
+    /**
+     * POST /resto/ingredients/transfer ? pindahkan bahan antar outlet
+     * dengan batch, expiry, dan biaya layer FIFO/FEFO ikut berpindah.
+     */
+    public function transferIngredient(Request $request): JsonResponse
+    {
+        $this->guardInventory($request, 'edit');
+        $data = $request->validate([
+            'outlet_id' => 'nullable|integer|exists:outlets,id',
+            'raw_material_id' => 'required|integer|exists:raw_materials,id',
+            'to_outlet_id' => 'required|integer|exists:outlets,id',
+            'quantity' => 'required|numeric|min:0.01|max:1000000000',
+            'notes' => 'nullable|string|max:255',
+        ]);
+        $material = RawMaterial::withoutGlobalScopes()->findOrFail($data['raw_material_id']);
+        $this->outletOrFail($request, (int) $material->outlet_id);
+        $this->outletOrFail($request, (int) $data['to_outlet_id']);
+        abort_if((int) $data['to_outlet_id'] === (int) $material->outlet_id, 422, 'Outlet tujuan sama dengan asal.');
+
+        $result = InventoryBatchService::transferBetweenOutlets(
+            $material,
+            (int) $data['to_outlet_id'],
+            (float) $data['quantity'],
+            (int) $request->user()->id,
+            $data['notes'] ?? null
+        );
+
+        return response()->json(['data' => [
+            'transfer_number' => $result['transfer_number'],
+            'source' => $result['source'],
+            'destination' => $result['destination'],
+            'layers' => $result['deducted']['layers'],
+            'total_cost' => $result['deducted']['total_cost'],
+        ]]);
+    }
+
+    /**
+     * POST /resto/ingredients/waste ? catat waste + potong batch FIFO/FEFO.
+     */
+    public function wasteIngredient(Request $request): JsonResponse
+    {
+        $this->guardInventory($request, 'create');
+        $data = $request->validate([
+            'outlet_id' => 'nullable|integer|exists:outlets,id',
+            'raw_material_id' => 'required|integer|exists:raw_materials,id',
+            'quantity' => 'required|numeric|min:0.01|max:1000000000',
+            'waste_date' => 'required|date',
+            'reason' => 'required|string|in:spoiled,overcooked,expired,customer_return,prep_waste,other',
+            'notes' => 'nullable|string|max:255',
+        ]);
+        $material = RawMaterial::withoutGlobalScopes()->findOrFail($data['raw_material_id']);
+        $this->outletOrFail($request, (int) $material->outlet_id);
+
+        $wastage = InventoryBatchService::recordWaste(
+            $material,
+            (float) $data['quantity'],
+            $data['waste_date'],
+            $data['reason'],
+            $data['notes'] ?? null,
+            (int) $request->user()->id
+        );
+
+        return response()->json(['data' => $wastage], 201);
+    }
+
+    /**
+     * GET /resto/ingredients/movements ? riwayat mutasi bahan per batch
+     * (termasuk unit_cost & total_cost aktual FIFO/FEFO).
+     */
+    public function ingredientMovements(Request $request): JsonResponse
+    {
+        $this->guardInventory($request, 'view');
+        $outletId = $this->outletOrFail($request, $request->filled('outlet_id') ? (int) $request->input('outlet_id') : null);
+        $request->validate([
+            'raw_material_id' => 'nullable|integer|exists:raw_materials,id',
+            'type' => 'nullable|string|max:50',
+            'limit' => 'nullable|integer|min:1|max:500',
+        ]);
+
+        $query = IngredientMovement::with(['rawMaterial', 'batch'])
+            ->where('outlet_id', $outletId)
+            ->when($request->filled('raw_material_id'), fn ($q) => $q->where('raw_material_id', (int) $request->input('raw_material_id')))
+            ->when($request->filled('type'), fn ($q) => $q->where('type', (string) $request->input('type')))
+            ->latest('id');
+        $limit = min(500, max(1, (int) ($request->input('limit') ?? 100)));
+
+        return response()->json(['data' => $query->take($limit)->get()]);
     }
 }

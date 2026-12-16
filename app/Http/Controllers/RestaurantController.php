@@ -695,56 +695,12 @@ class RestaurantController extends Controller
             return back()->withErrors(['to_outlet_id' => 'Outlet tujuan sama dengan asal.']);
         }
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($material, $data) {
-            $transferNo = 'TRM-' . now()->format('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
-            $deducted = \App\Services\InventoryBatchService::deduct(
-                $material,
-                (int) $material->outlet_id,
-                (float) $data['quantity'],
-                'transfer_out',
-                null,
-                'Transfer ke outlet #' . $data['to_outlet_id'] . " [{$transferNo}]",
-                [
-                    'reference_number' => $transferNo,
-                    'created_by' => auth()->id(),
-                ]
-            );
-
-            $dest = \App\Models\RawMaterial::withoutGlobalScopes()
-                ->where('outlet_id', $data['to_outlet_id'])
-                ->where('code', $material->code)
-                ->first();
-            if (! $dest) {
-                $dest = $material->replicate(['current_stock']);
-                $dest->outlet_id = $data['to_outlet_id'];
-                $dest->current_stock = 0;
-                $dest->save();
-            }
-
-            foreach ($deducted['layers'] as $layer) {
-                $qty = (float) ($layer['quantity'] ?? 0);
-                if ($qty <= 0) {
-                    continue;
-                }
-                \App\Services\InventoryBatchService::receive(
-                    $dest->fresh(),
-                    $qty,
-                    (float) ($layer['unit_cost'] ?? $material->cost_per_unit),
-                    [
-                        'type' => 'transfer_in',
-                        'reference_type' => 'transfer',
-                        'reference_number' => $transferNo,
-                        'notes' => 'Transfer dari outlet #'.$material->outlet_id.' ('.$material->code.')'
-                            . (! empty($layer['batch_number']) ? ' batch '.$layer['batch_number'] : ''),
-                        'received_date' => today(),
-                        'expiry_date' => $layer['expiry_date'] ?? null,
-                        'created_by' => auth()->id(),
-                        'force_track' => (bool) $material->track_batch,
-                        'sync_cost' => true,
-                    ]
-                );
-            }
-        });
+        \App\Services\InventoryBatchService::transferBetweenOutlets(
+            $material,
+            (int) $data['to_outlet_id'],
+            (float) $data['quantity'],
+            auth()->id()
+        );
 
         return back()->with('success', 'Transfer bahan dicatat.');
     }
@@ -798,39 +754,14 @@ class RestaurantController extends Controller
         $material = \App\Models\RawMaterial::findOrFail($data['raw_material_id']);
         $this->authorizeOutlet($material->outlet_id);
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($material, $data) {
-            $wastage = \App\Models\FoodWastage::create([
-                'outlet_id' => $material->outlet_id,
-                'recorded_by' => auth()->id(),
-                'waste_date' => $data['waste_date'],
-                'reason' => $data['reason'],
-                'notes' => $data['notes'] ?? null,
-                'total_cost' => 0,
-                'status' => 'recorded',
-            ]);
-
-            $deducted = \App\Services\InventoryBatchService::deduct(
-                $material,
-                (int) $material->outlet_id,
-                (float) $data['quantity'],
-                'waste',
-                (int) $wastage->id,
-                'Waste '.$data['reason'].' #'.$wastage->id,
-                ['created_by' => auth()->id()]
-            );
-            $totalCost = (float) $deducted['total_cost'];
-            $unitCost = (float) $data['quantity'] > 0 ? round($totalCost / (float) $data['quantity'], 2) : 0.0;
-
-            $wastage->update(['total_cost' => $totalCost]);
-            \App\Models\FoodWastageItem::create([
-                'food_wastage_id' => $wastage->id,
-                'raw_material_id' => $material->id,
-                'quantity' => $data['quantity'],
-                'unit_id' => $material->unit_id,
-                'unit_cost' => $unitCost,
-                'total_cost' => $totalCost,
-            ]);
-        });
+        \App\Services\InventoryBatchService::recordWaste(
+            $material,
+            (float) $data['quantity'],
+            $data['waste_date'],
+            $data['reason'],
+            $data['notes'] ?? null,
+            auth()->id()
+        );
 
         return back()->with('success', 'Waste dicatat, stok berkurang.');
     }
